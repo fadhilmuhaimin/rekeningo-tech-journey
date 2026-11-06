@@ -1114,6 +1114,37 @@ describe("angka dan label M di prosa berasal dari sumber (peninjau 6.5, seri mut
     const asing = [...new Set((prosa.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((t) => !boleh.has(t)))];
     expect(asing, "angka di prosa yang tidak berasal dari sumber").toEqual([]);
   });
+  test("kalimat yang menyebut nilai dari naskah: minggu, jendela menit, langkah canary, butir ADR 60, P0 dan P1, dan daftar bernomor berurutan", () => {
+    const kode = m54[0]!, minggu = m54[1]!;
+    expect(minggu).toMatch(/^\d+$/);
+    harus(`Minggu ${minggu} Tahap ${reg.tahap}.`);
+    const jendela = cocok(gejala, /dalam (\d+) menit terakhir/)[1]!;
+    for (const k of [`apa yang berubah dalam ${jendela} menit terakhir`, `membaca ${jendela} menit terakhir`, `Di ${kode} tiga flag berubah dalam ${jendela} menit`, `dari lima tim dalam ${jendela} menit tanpa garis waktu`]) harus(k);
+    harus(`per ${hariSLO} hari, jadi jendela kebijakan mengikuti ${hariSLO} hari`);
+    // tabel Yang tidak dijalankan menyebut langkah 5% yang direkam lab (diperiksa di tes sel tabel di atas), jadi dikeluarkan dari pemeriksaan ini
+    const tanpaTabel = badan.replace(paham.split("### Yang tidak dijalankan")[1]!, "");
+    for (const m of tanpaTabel.matchAll(/\blangkah (\d+)%/gi)) expect(m[1], m[0]).toBe(String(canary * 100));
+    harus(`paparan paling banyak ${canary * 100}% lalu lintas (Asumsi). Paparan itu`);
+    harus(`Paparan ${canary * 100}% berarti`);
+    harus(`Rekaman lab Tahap ${dari("t5-rollout").tahap} untuk satu service, yaitu service kartu`);
+    harus(`di langkah canary ${canary * 100}%`);
+    harus("PRD v6 menaruh SLO per tim sebagai P0 dan perubahan aman di skala sebagai P1");
+    expect(dari("t6-prd").judul).toContain("PRD v6");
+    expect(t61).toContain("| P0 | Platform internal |");
+    expect(t61).toContain("| P1 | Perubahan aman di skala |");
+    harus(`${rilisHari} rilis per hari menunggu satu rapat, dan ${bukanDeploy} dari ${totalPerubahan} perubahan bukan deploy (Penalaran).`);
+    const butir = cocok(opsiAdr, /ADR 60 butir (\d+)/)[1]!;
+    harus(`satu dari dua syarat butir ${butir} ADR 60`);
+    let sebelum = 0;
+    for (const l of badan.split("\n")) {
+      const n = l.match(/^(\d+)\. /);
+      if (n) {
+        const no = Number(n[1]);
+        expect(no, `daftar bernomor tidak berurutan: ${l.slice(0, 40)}`).toBe(sebelum + 1);
+        sebelum = no;
+      } else if (l.trim() !== "") sebelum = 0;
+    }
+  });
 });
 
 describe("sidik teks halaman, JSON widget, dan baris riset", () => {
