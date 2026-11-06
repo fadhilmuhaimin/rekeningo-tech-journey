@@ -1065,6 +1065,57 @@ describe("kunci frasa klaim dan sel tabel yang lolos mutasi tanpa kunci baris (p
   });
 });
 
+describe("angka dan label M di prosa berasal dari sumber (peninjau 6.5, seri mutasi angka otomatis tanpa kunci baris)", () => {
+  test("sel berangka di tabel opsi, Yang tidak dijalankan, dan daftar review diturunkan dari naskah, hitungan, dan registry", () => {
+    const t1 = putuskan.split("Tabel pertama membandingkan cara membatasi risiko perubahan:")[1]!.split("Tabel kedua membandingkan pengelolaan flag:")[0]!;
+    const t2 = putuskan.split("Tabel kedua membandingkan pengelolaan flag:")[1]!.split("**Keputusan:")[0]!;
+    const baris = (t: string) => Object.fromEntries(t.split("\n").filter((l) => l.startsWith("|") && !l.startsWith("|---") && !l.startsWith("| |")).map(sel).map((r) => [r[0]!, r.slice(1)]));
+    const a = baris(t1), f = baris(t2);
+    const langkah = cocok(butirAdr, /\((\d+%(?:, \d+%)+)\)/)[1]!;
+    const kode = m54[0]!;
+    expect(a["Cara kerja"]![4]).toContain(`Langkah ${langkah} dengan bobot Gateway API`);
+    expect(a["Kelebihan"]![4]).toContain(`cacat ${id(persenGagal, 1)}% di langkah ${canary * 100}% menggagalkan ${id(gagalCanary, 2)}% pembayaran (Hitungan atas Ilustrasi)`);
+    expect(a["Kekurangan"]![0]).toContain(`${rilisHari} rilis per hari menunggu satu rapat, dan ${bukanDeploy} dari ${totalPerubahan} perubahan ${kode} bukan deploy (Penalaran)`);
+    expect(a["Kekurangan"]![2]).toContain(`anggaran habis di hari ke-${hariKe} (${kode})`);
+    expect(a["Bukti"]![0]).toContain(`Penalaran atas ${kode}, Tidak dijalankan`);
+    expect(a["Bukti"]![2]).toContain(`${kode} dan burn rate ${id(burnRate, 1)} (Hitungan atas Ilustrasi)`);
+    expect(a["Bukti"]![4]).toContain(`Rekaman lab Tahap ${dari("t5-rollout").tahap} \`gateway.txt\` bagian B dan \`analisis.txt\` bagian C`);
+    expect(f["Bukti"]![1]).toContain(`Rekaman lab Tahap ${dari("t5-rollout").tahap} \`sakelar.txt\` bagian D untuk satu primary`);
+    const tabel = paham.split("### Yang tidak dijalankan")[1]!.split("\n").filter((b) => b.startsWith("|")).slice(2).map(sel);
+    expect(tabel.map((b) => b[1])).toEqual([
+      `Lab \`t5-rollout\` merekam satu langkah ${5}% dan analisis rasio tolak untuk service kartu, tanpa Prometheus`,
+      `Tahap ${reg.tahap} tanpa lab`,
+      `Tahap ${reg.tahap} tanpa lab, dan Chaos Mesh tidak dijalankan`,
+      `Tahap ${reg.tahap} tanpa lab, dan organisasinya fiktif`,
+      `Tahap ${reg.tahap} tanpa lab dan tanpa app yang dirilis`,
+    ]);
+    expect(tabel[2]![0]).toContain(`paparan ${canary * 100}%`);
+    expect(gateway.join("\n")).toContain(`bobot sekarang: {"kartu-stable": 95, "kartu-canary": ${5}}`);
+    harus(`Percobaan gangguan punya hipotesis steady state, paparan paling banyak ${canary * 100}%, dan cara menghentikan yang sudah dicoba di staging.`);
+  });
+  test("label M di prosa selalu M54, tahap yang disebut hanya 5 dan 6, dan angka di prosa ada di himpunan nilai yang diturunkan dari sumber", () => {
+    const prosa = badan
+      .replace(/\]\(https?:\/\/[^)]*\)/g, "]")
+      .replace(/\[\[[^\]]*\]\]/g, "")
+      .replace(/lines="[^"]*"/g, "")
+      .replace(/^\d+\. /gm, "");
+    for (const m of prosa.matchAll(/\bM(\d+)\b/g)) expect(m[0], "label masalah di prosa").toBe(m54[0]);
+    expect([...new Set([...prosa.matchAll(/\bTahap (\d)\b/g)].map((m) => m[1]))].sort()).toEqual([String(dari("t5-rollout").tahap), String(reg.tahap)].sort());
+    const boleh = new Set<string>();
+    const tambah = (x: string) => { for (const t of x.match(/\d+(?:[.,]\d+)*/g) ?? []) boleh.add(t); };
+    [m54.join(" "), adr63.join(" "), ...barisRiset, gateway.slice(6, 11).join("\n"), analisis.slice(10, 18).join("\n")].forEach(tambah);
+    [id(kejadianSetara, 2), id(kejadianPersen, 1), id(terpakaiPersen, 1), id(burnRate, 1), id(persenBukan, 1), String(rilisHari), id(rilisJam, 1), id(ketersediaan, 4), id(ketersediaan * 100, 1),
+      id(menitBerantai, 1), id(kaliBerantai, 1), id(sloPerService * 100, 3), id(anggaranPerService, 1), id(gagalCanary, 2), id(menitCanary, 4), id(100 / pod30, 1), id(sampel3, 3), id(sampel3, 1),
+      id(sampel2, 3), id(detik1000, 0), id(detik1000b, 0), id(rtoPersen, 1), id(puncak3, 1), id(puncak2, 1), id(reqPuncak, 1), String(pod30), "43.200", "0,99975", "0,999", "1.000", "99,9",
+      "6", "7", "10", "400", "420", "2,3", "8", "11", "4", "3", String(hariKe), String(terpakai), id(anggaran, 1), String(menitKejadian), id(persenGagal, 1), "0,02", "5"].forEach(tambah);
+    // nomor ADR dari registry halaman yang dirujuk, dan bagian pod tanpa router dari kalimat halaman 5.23
+    for (const id2 of ["t5-pooler", "t5-rollout", "t5-tim-infra", "t5-adr-60", "t6-residensi", "t6-adr-69", "t6-m54"]) for (const n of dari(id2).adr ?? []) tambah(String(n));
+    tambah(cocok(t523, /dengan tiga replika memberi bagian pod [^.]*\./)[0]);
+    const asing = [...new Set((prosa.match(/\d+(?:[.,]\d+)*/g) ?? []).filter((t) => !boleh.has(t)))];
+    expect(asing, "angka di prosa yang tidak berasal dari sumber").toEqual([]);
+  });
+});
+
 describe("sidik teks halaman, JSON widget, dan baris riset", () => {
   test.skipIf(!SIDIK)("tiap baris isi mdx persis sama dengan sidik; mdx berakhir dengan satu baris baru", () => {
     expect(mdx.split("\n").filter((b) => b.trim())).toEqual(BARIS_MDX);
