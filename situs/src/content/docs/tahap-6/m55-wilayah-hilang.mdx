@@ -9,7 +9,7 @@ import Snippet from "../../../components/Snippet.astro";
 import SkripLama from "../../../components/SkripLama.astro";
 import intiDiagram from "../../../../data/diagram/t6-m55-inti.json";
 
-<p class="meta">Baca 21 menit · coba 3 menit · Prasyarat: [[t6-m54]], [[t5-rpo-rto]] · Jalur inti</p>
+<p class="meta">Baca 22 menit · coba 3 menit · Prasyarat: [[t6-m54]], [[t5-rpo-rto]] · Jalur inti</p>
 
 <Blok nama="Mulai" buka>
 
@@ -101,13 +101,15 @@ Pilihan lainnya konsistensi kuat: dua wilayah sepakat dulu atas urutan tulisan k
 
 Isi tabel Hitungan atas Asumsi. Rumus batas satu akun sendiri adalah Penalaran [perlu verifikasi], jadi kolom persen ikut label itu. Satu merchant besar di negara pertama menerima 5% dari puncak 694,4 transaksi uang ketiga negara, jadi 34,7 per detik, dari nilai tepat 34,722 (Asumsi cerita). Dengan 2 transaksi nilai tepatnya 23,148.
 
-Tiap pembayaran ke merchant itu mengubah baris akun yang sama. Dokumentasi PostgreSQL 17 menulis bahwa waktu tunggu minimum sebuah commit adalah RTT antara primary dan standby. Ia menulis juga bahwa transaction lock tetap ditahan sampai pengiriman dikonfirmasi ([PostgreSQL 17: replikasi sinkron](https://www.postgresql.org/docs/17/warm-standby.html), dibuka 2026-11-06, Tidak dijalankan). Kode PostgreSQL 17.11 menulis hal yang sama di komentar fungsi `RecordTransactionCommit`: saat menunggu standby, transaksi masih tampak berjalan dan `continue to hold locks` (`src/backend/access/transam/xact.c`, dibuka 2026-11-06).
+Tiap pembayaran ke merchant itu mengubah baris akun yang sama. Akun seramai itu disebut *akun panas*, istilah yang sama dengan di [[t6-fitur-teknis]].
+
+Dokumentasi PostgreSQL 17 menulis bahwa waktu tunggu minimum sebuah commit adalah RTT antara primary dan standby. Ia menulis juga bahwa transaction lock tetap ditahan sampai pengiriman dikonfirmasi ([PostgreSQL 17: replikasi sinkron](https://www.postgresql.org/docs/17/warm-standby.html), dibuka 2026-11-06, Tidak dijalankan). Kode PostgreSQL 17.11 menulis hal yang sama di komentar fungsi `RecordTransactionCommit`: saat menunggu standby, transaksi masih tampak berjalan dan `continue to hold locks` (`src/backend/access/transam/xact.c`, dibuka 2026-11-06).
 
 Bila transaksi berikutnya ke baris yang sama menunggu lock itu, satu baris menerima paling banyak satu commit per RTT. Itu Penalaran dari kedua sumber, dan batas per baris belum diukur [perlu verifikasi]. Batasnya datang dari jarak, jadi ia berlaku juga untuk aktif-pasif dengan standby sinkron sejauh itu.
 
 Aktif-aktif menambah kerja di atas harga itu. AWS menulisnya sebagai pendekatan pemulihan bencana yang paling kompleks dan paling besar biayanya. Waktu pemulihannya dapat hampir nol untuk kebanyakan bencana, bila teknologi dan implementasinya tepat (sumber AWS yang sama).
 
-**Failover otomatis bisa salah, dan tanpa fencing hasilnya dua primary.** Dokumentasi AWS menulis bahwa failover yang dipicu otomatis dari health check atau alarm harus dipakai dengan hati-hati. Bila sistem berpindah padahal tidak perlu, kehilangan ketersediaan dan data tetap terjadi. Karena itu failover yang dipicu manual sering dipakai, dengan langkah yang tetap diotomatiskan supaya pemicunya seperti menekan tombol (sumber AWS yang sama).
+**Failover otomatis bisa salah, dan tanpa fencing hasilnya dua primary.** Dokumentasi AWS menulis bahwa failover yang dipicu otomatis dari health check atau alarm harus dipakai dengan hati-hati. Bila sistem berpindah padahal tidak perlu, sebagian ketersediaan dan data tetap hilang. Karena itu failover yang dipicu manual sering dipakai, dengan langkah yang tetap diotomatiskan supaya pemicunya seperti menekan tombol (sumber AWS yang sama).
 
 Dokumentasi PostgreSQL 17 menulis bahwa primary lama yang hidup kembali harus diberi tahu ia bukan primary lagi. Tanpa itu dua sistem sama-sama merasa primary. Dokumentasi itu menyebutnya STONITH ([PostgreSQL 17: failover](https://www.postgresql.org/docs/17/warm-standby-failover.html), dibuka 2026-11-06). Lab Tahap 5 merekam akibatnya bila langkah itu tidak ada:
 
@@ -126,10 +128,14 @@ Tabel berikut membaca lima bentuk daftar dari dokumentasi yang sama. Isinya Pena
 | Bentuk daftar | Commit dilepas bila | Wilayah utama hilang | Satu standby putus |
 |---|---|---|---|
 | `ANY 1 (lokal, pasangan)` | Salah satu menjawab | RPO nol tidak terjamin: commit yang hanya dijawab standby lokal hilang bersama wilayahnya | Commit jalan terus |
-| `ANY 2 (lokal, pasangan)` | Keduanya menjawab | Tiap commit yang dijawab sudah ada di pasangan | COMMIT tidak selesai sampai manusia menurunkan jumlah di daftar |
+| `ANY 2 (lokal, pasangan)` | Keduanya menjawab | Tiap commit yang dijawab sudah ada di pasangan | COMMIT tidak selesai sampai manusia mengeluarkan standby itu dari daftar |
 | `FIRST 1 (pasangan, lokal)` | Pasangan menjawab, karena prioritasnya tertinggi | Terjamin selama pasangan terhubung | Bila pasangan putus, lokal menggantikan segera dan jaminan itu berhenti tanpa galat |
-| `ANY 1 (pasangan_a, pasangan_b)` | Salah satu dari dua standby di pasangan menjawab | Terjamin | Commit jalan terus, tetapi standby lokal tidak di daftar dan bisa belum lengkap |
-| `ANY 2 (lokal, pasangan_a, pasangan_b)` | Dua dari tiga menjawab | Terjamin: hanya satu standby yang lokal, jadi sedikitnya satu di pasangan ikut menjawab | Commit jalan terus, dengan satu server tambahan per negara |
+| `ANY 1 (pasangan_a, pasangan_b)` | Salah satu dari dua standby di pasangan menjawab | Terjamin bila SRE mempromosikan standby pasangan yang lebih maju | Commit jalan terus, tetapi standby lokal tidak di daftar dan bisa belum lengkap |
+| `ANY 2 (lokal, pasangan_a, pasangan_b)` | Dua dari tiga menjawab | Terjamin dengan syarat yang sama: hanya satu standby yang lokal, jadi sedikitnya satu di pasangan ikut menjawab | Commit jalan terus, dengan satu server tambahan per negara |
+
+Syarat di dua baris terakhir muncul karena commit cukup dijawab satu dari dua standby di pasangan. Standby yang satu lagi bisa tertinggal. SRE harus membandingkan posisi WAL keduanya, seperti aturan 4 ADR 48. `ANY 2 (lokal, pasangan)` tidak butuh langkah itu, karena kedua standby-nya memuat tiap commit yang sudah dijawab.
+
+Kolom terakhir hanya membahas satu standby yang putus. Bila jaringan ke wilayah pasangan yang putus, kedua bentuk `ANY 2` dan `ANY 1 (pasangan_a, pasangan_b)` menahan COMMIT. `ANY 1 (lokal, pasangan)` dan `FIRST 1` jalan terus, tetapi tanpa salinan di pasangan. Jadi bentuk yang menjaga RPO nol lintas wilayah berhenti saat pasangan tidak terjangkau, berapa pun jumlah standby-nya.
 
 Dokumentasi menulis bahwa commit bisa tidak pernah selesai bila salah satu standby sinkron yang diminta mati. Ia menyarankan kandidat lebih banyak dari jumlah yang diminta. Bila itu tidak mungkin, jumlahnya diturunkan di `synchronous_standby_names` atau dinonaktifkan, lalu konfigurasi dimuat ulang ([PostgreSQL 17: replikasi sinkron](https://www.postgresql.org/docs/17/warm-standby.html), dibuka 2026-11-06).
 
@@ -139,7 +145,13 @@ Lab Tahap 5 merekam satu kasus serupa dengan satu standby: COMMIT menunggu di `S
 
 Daftar di lab itu memuat satu nama. Bahwa `ANY 2` dari dua standby macet dengan cara yang sama adalah Penalaran dari rekaman itu dan dokumentasi (Tidak dijalankan).
 
-`ANY 2 (lokal, pasangan)` punya satu sifat lagi yang berguna. Bila wilayah utama terputus dari pasangannya, primary lama tidak lagi mendapat jawaban pasangan. Ia bisa menerima request, tetapi COMMIT-nya macet dan tidak ada jawaban sukses baru untuk tulisan (Penalaran, Tidak dijalankan). Sifat itu hilang begitu daftarnya diturunkan.
+`ANY 2 (lokal, pasangan)` punya satu sifat lagi yang berguna. Bila wilayah utama terputus dari pasangannya, primary lama tidak lagi mendapat jawaban pasangan. Ia bisa menerima request, tetapi COMMIT-nya menunggu dan tidak ada jawaban sukses baru untuk tulisan (Penalaran, Tidak dijalankan). Sifat itu hilang begitu daftarnya diturunkan.
+
+Yang tertahan hanya jawabannya, bukan tulisannya. Lab Tahap 5 memutus satu-satunya standby sinkron, dan pengirim pembayaran pergi sesudah 3 detik tanpa jawaban:
+
+<Snippet file="labs/t5-replika/output/promosi.txt" lines="101:105" title="Rekaman lab Tahap 5: labs/t5-replika/output/promosi.txt, bagian B (penantian dibatalkan)" />
+
+Penantiannya dibatalkan, dan transaksinya ter-commit di primary lama saja. Jadi primary lama yang terputus tetap bisa menambah jurnal yang tidak ada di pasangan (Penalaran). Jurnal itu tidak dijawab sukses, jadi RPO nol tidak dilanggar, tetapi ia tetap harus dicocokkan.
 
 ### Yang masih terbuka sesudah failover wilayah
 
@@ -147,9 +159,12 @@ Dua hal sudah ditulis di Tahap 5 dan belum punya jawaban penuh. Hal pertama adal
 
 App mengirim kembali posisi WAL dari tulisan terakhirnya, yang diterimanya di kepala `X-Lsn-Tulis`. Menurut aturan itu, sesudah failover semua bacaan tampil dibaca dari primary selama app masih menyimpan posisi lama. Posisi dari primary lama mungkin tidak bisa dibandingkan dengan replica baru (Asumsi, belum diuji [perlu verifikasi]).
 
-Hal kedua adalah efek samping dari primary lama. Dokumentasi PostgreSQL 17 menulis bahwa transaction yang menunggu konfirmasi dianggap ter-commit penuh sesudah primary pulih. Sebagian bisa tampak ter-commit di primary tetapi tidak di standby. Itu bisa terjadi bila wilayah utama kembali dan primary lamanya dinyalakan.
+Hal kedua adalah efek samping dari primary lama. Selama COMMIT menunggu, barisnya belum terlihat oleh sesi lain (`sinkron.txt` bagian C). Baris itu lalu bisa terlihat lewat dua jalan:
 
-Rekaman `sinkron.txt` menunjukkan bahwa selama COMMIT menunggu, barisnya belum terlihat oleh sesi lain. Sesudah primary lama dinyalakan, baris itu terlihat. Bila relay outbox-nya ikut berjalan, app menerima notifikasi untuk pembayaran yang tidak ada di primary baru (Penalaran, Tidak dijalankan).
+- **Penantiannya dibatalkan** selagi wilayah utama masih terputus, seperti di `promosi.txt` bagian B.
+- **Primary lama dinyalakan lagi.** Dokumentasi PostgreSQL 17 menulis bahwa transaction yang menunggu konfirmasi dianggap ter-commit penuh sesudah primary pulih. Sebagian bisa tampak ter-commit di primary tetapi tidak di standby.
+
+*Relay outbox* adalah proses yang mengirim baris outbox keluar dari database, misalnya sebagai notifikasi. Bila relay di wilayah itu masih berjalan, app menerima notifikasi untuk pembayaran yang tidak ada di primary baru (Penalaran, Tidak dijalankan).
 
 Pak Hadi meminta tiap rupiah tertelusur, jadi baris itu butuh pemilik. Kedelapan aturan ADR 48 tidak membahasnya, dan ADR 64 hanya menutup sebagian.
 
@@ -177,12 +192,15 @@ Pak Hadi meminta tiap rupiah tertelusur, jadi baris itu butuh pemilik. Kedelapan
 
 1. Ledger tiap negara punya satu primary di wilayah negara itu. Daftar `synchronous_standby_names` berisi `ANY 2 (lokal, pasangan)`, dan `synchronous_commit` bernilai `on`. Nama `lokal` dan `pasangan` adalah `application_name` dua standby: satu di wilayah primary dan satu di wilayah pasangan (Asumsi, Tidak dijalankan).
 2. Wilayah pasangan paling jauh 1.000 km: RTT paling sedikit 10 ms, dan batas satu akun 100 per detik. Pasangan 3.000 km hanya bila daftar izin negara mengizinkan ([[t6-residensi]], dibahas di 6.8). Standby sinkron memegang salinan data lengkap, jadi wilayah pasangan mana pun harus ada di daftar itu. Pada 3.000 km batas satu akun 33,3 per detik, dan alert menyala di 50% batas, yaitu 16,7 per detik.
-3. Alert menyala bila jumlah standby sinkron yang terhubung kurang dari dua, dibaca dari `pg_stat_replication`. Bila satu standby putus atau dirawat, SRE memilih satu: failover wilayah (aturan 5), atau menurunkan jumlah di daftar dan memuat ulang konfigurasi. Daftar yang diturunkan dicatat sebagai insiden. Jaminan RPO nol untuk wilayah yang hilang berhenti selama itu. Keputusan yang memakan 15 menit memakai 15 ÷ 43,2 = 34,7% anggaran, seperti di ADR 48.
+3. Alert menyala bila jumlah standby sinkron yang terhubung kurang dari dua, dibaca dari `pg_stat_replication`. Selama itu COMMIT menunggu, dan pembayaran negara itu berhenti. Keputusan yang memakan 15 menit memakai 15 ÷ 43,2 = 34,7% anggaran, seperti di ADR 48. SRE memilih satu tindakan menurut bagian yang putus, dan daftar yang diturunkan dicatat sebagai insiden (Penalaran, Tidak dijalankan):
+   - **Standby lokal putus:** daftar menjadi `ANY 1 (pasangan)`, lalu konfigurasi dimuat ulang. RPO nol saat wilayah hilang tetap terjaga. Failover satu mesin berakhir di keadaan ini juga, karena standby lokal sudah menjadi primary.
+   - **Pasangan putus dan wilayah utama sehat:** daftar menjadi `ANY 1 (lokal)`. Jaminan RPO nol untuk wilayah yang hilang berhenti sampai pasangan kembali.
+   - **Wilayah utama yang terputus:** daftar tidak disentuh, dan SRE menjalankan failover wilayah (aturan 5).
 4. Replica asinkron untuk laporan tetap boleh di wilayah mana pun dan tidak masuk daftar sinkron ([[t5-read-replica]]). ADR 66 kemudian mempersempitnya menjadi wilayah yang ada di daftar izin negara, karena replica itu memuat data identitas yang sama (Penalaran, dibahas di 6.8: [[t6-residensi]]).
-5. Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol. Fencing lebih dulu: lalu lintas negara itu dialihkan, dan primary lama beserta relay outbox-nya dilarang menyala lagi sebelum dibangun ulang. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar. Karena itu daftar di primary lama tidak boleh diturunkan selagi failover diputuskan: selama `ANY 2` berlaku, COMMIT-nya macet (Penalaran). ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah.
-6. Sesudah promosi, pasangan menjadi primary tanpa standby, yaitu keadaan degenerate di dokumentasi PostgreSQL. SRE mengosongkan daftar sebelum menerima lalu lintas, karena daftar yang menyebut standby yang tidak ada menahan COMMIT transaksi tulis. RPO nol tidak berlaku sampai standby baru terpasang dan daftar diisi lagi, dan itu dicatat sebagai insiden.
+5. Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol. Fencing lebih dulu: rute ke wilayah lama ditutup, dan primary lama beserta relay outbox-nya dilarang menyala lagi sebelum dibangun ulang. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar. Karena itu daftar di primary lama tidak boleh diturunkan selagi failover diputuskan dan sesudah pasangan dipromosikan, oleh orang atau oleh alat failover. COMMIT yang menunggu di sana juga tidak dibatalkan dengan tangan. Selama `ANY 2` berlaku, primary lama tidak menjawab tulisan dengan sukses (Penalaran). ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah.
+6. Sesudah promosi, pasangan menjadi primary tanpa standby, yaitu keadaan degenerate di dokumentasi PostgreSQL. SRE mengosongkan daftar sebelum membuka lalu lintas ke sana, karena daftar yang menyebut standby yang tidak ada menahan COMMIT transaksi tulis. RPO nol tidak berlaku sampai standby baru terpasang dan daftar diisi lagi, dan itu dicatat sebagai insiden.
 7. SRE melatih failover wilayah tiap kuartal dan mencatat waktunya terhadap RTO wilayah 30 menit (Asumsi produk). Latihan satu mesin tiap bulan dari ADR 48 tetap berjalan.
-8. Dua hal tetap terbuka. Aturan 8 ADR 47 berlaku sesudah failover wilayah: bacaan tampil dibaca dari primary baru selama jendela posisi WAL (Asumsi, belum diuji [perlu verifikasi]). Efek samping dari primary lama belum punya aturan sejak ADR 48. Aturan 5 menahan primary lama dan relay-nya sampai dibangun ulang, tetapi tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana.
+8. Dua hal tetap terbuka. Aturan 8 ADR 47 berlaku sesudah failover wilayah: bacaan tampil dibaca dari primary baru selama jendela posisi WAL (Asumsi, belum diuji [perlu verifikasi]). Efek samping dari primary lama belum punya aturan sejak ADR 48. Aturan 5 menahan primary lama dan relay-nya sesudah wilayah itu terjangkau lagi, bukan selagi terputus. Aturan itu juga tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana.
 
 **Kenapa G, bukan A sampai F.**
 
@@ -201,7 +219,7 @@ Alasannya menurut makalah: aplikasi itu memilih latensi lebih rendah, selama sel
 
 1. Jaringan ke pasangan putus padahal wilayah utama sehat. COMMIT menunggu, dan pembayaran negara itu berhenti sampai SRE menurunkan daftar. Pencegahannya aturan 3: alert dan runbook. Harganya, commit yang dijawab selama daftar turun bisa hilang bila wilayah utama lalu ikut hilang.
 2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Pencegahannya larangan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.
-3. Primary lama pulih dan efek sampingnya lolos: notifikasi atau baris outbox untuk pembayaran yang tidak ada di primary baru. Pencegahannya hanya sebagian, yaitu aturan 5 dan 6 menjaga primary lama dari lalu lintas. Aturan untuk baris yang hanya ada di sana masih terbuka (aturan 8).
+3. Efek samping primary lama lolos, selagi wilayahnya terputus atau sesudah ia pulih: notifikasi atau baris outbox untuk pembayaran yang tidak ada di primary baru. Pencegahannya hanya sebagian, yaitu aturan 5 dan 6 menjaga primary lama dari lalu lintas. Aturan untuk baris yang hanya ada di sana masih terbuka (aturan 8).
 
 **Kapan keputusan ini salah.**
 
@@ -209,7 +227,7 @@ Alasannya menurut makalah: aplikasi itu memilih latensi lebih rendah, selama sel
 - Saat satu merchant melewati 50% batas satu akun. Pada 1.000 km: 34,7 ÷ 100 = 35% (2 transaksi: 23%), masih di bawah. Pada 3.000 km: 104% (2 transaksi: 69%), sudah di atas (Hitungan atas Asumsi).
 - Saat latihan failover wilayah memakan lebih dari 30 menit. Pembanding: 47 menit di M55 (Ilustrasi), atau 17 menit di atas RTO wilayah.
 - Saat negara tidak punya wilayah pasangan dalam 1.000 km yang diizinkan daftar izinnya.
-- Saat satu standby sinkron putus dan daftar baru diturunkan sesudah lebih dari 15 menit, yaitu 34,7% anggaran 43,2 menit. Bila itu berulang, pertimbangkan bentuk `ANY 2` dari tiga standby, yang tetap jalan saat satu standby putus (Penalaran, biayanya belum dihitung).
+- Saat satu standby sinkron putus dan daftar baru diturunkan sesudah lebih dari 15 menit, yaitu 34,7% anggaran 43,2 menit. Bila itu berulang, pertimbangkan bentuk `ANY 2` dari tiga standby. Bentuk itu tetap jalan saat satu standby putus, tetapi tetap berhenti saat jaringan ke pasangan putus (Penalaran, biayanya belum dihitung).
 
 **Yang akan merevisinya.** [[t6-residensi|Halaman 6.8]] membahas daftar izin negara (ADR 66), yang menentukan apakah pasangan 3.000 km boleh dan mempersempit aturan 4 untuk replica laporan. [[t6-tim-infra|Halaman 6.10]] membahas giliran jaga lintas tim (ADR 68). [[t6-adr-69|Halaman 6.11]] membahas hal yang sengaja belum dikerjakan di Tahap 6, termasuk aktif-aktif (ADR 69).
 
@@ -253,7 +271,7 @@ RTT 10 ms memberi batas 100 per detik, jadi 34,7 ÷ 100 = 35%. RTT 30 ms memberi
 <details class="success">
 <summary>Jawaban</summary>
 
-Memindahkan satu wilayah karena alarm palsu menimbulkan kehilangan ketersediaan dan data, menurut dokumentasi AWS. Karena itu keputusannya manusia, dan langkahnya tetap diotomatiskan. ADR 48 aturan 3 hanya untuk satu mesin di dalam satu wilayah.
+Memindahkan satu wilayah karena alarm palsu tetap menghilangkan sebagian ketersediaan dan data, menurut dokumentasi AWS. Karena itu keputusannya manusia, dan langkahnya tetap diotomatiskan. ADR 48 aturan 3 hanya untuk satu mesin di dalam satu wilayah.
 
 </details>
 

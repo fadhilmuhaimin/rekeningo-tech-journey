@@ -4621,7 +4621,7 @@
   "judul": "6.6 M55: Satu wilayah hilang 47 menit + ADR 64 (multi-region aktif-pasif)",
   "url": "tahap-6/m55-wilayah-hilang/",
   "tanya": "ADR 48 memakai alat dengan fencing untuk failover. Kenapa ADR 64 menyerahkan failover wilayah kepada manusia?",
-  "jawab": "Memindahkan satu wilayah karena alarm palsu menimbulkan kehilangan ketersediaan dan data, menurut dokumentasi AWS. Karena itu keputusannya manusia, dan langkahnya tetap diotomatiskan. ADR 48 aturan 3 hanya untuk satu mesin di dalam satu wilayah."
+  "jawab": "Memindahkan satu wilayah karena alarm palsu tetap menghilangkan sebagian ketersediaan dan data, menurut dokumentasi AWS. Karena itu keputusannya manusia, dan langkahnya tetap diotomatiskan. ADR 48 aturan 3 hanya untuk satu mesin di dalam satu wilayah."
  },
  {
   "id": "t6-m55-4",
