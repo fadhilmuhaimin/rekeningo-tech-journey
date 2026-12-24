@@ -390,7 +390,8 @@ describe("tebak, widget banding, dan kartu", () => {
     kartu.forEach((k, i) => {
       const [id, adr] = ASAL[i]!;
       expect(k.halaman).toBe(id);
-      expect(k.url).toBe(per(id).path.replace(/\.md$/, "/"));
+      // Selama halaman asalnya "segera", kartu menuju halaman Cerita Tahap 6. Begitu halamannya ada, tes ini gagal sampai alamatnya diganti.
+      expect(k.url).toBe(adaHalaman(id) ? per(id).path.replace(/\.md$/, "/") : "cerita/tahap-6/");
       if (adaHalaman(id)) expect(k.judul).toBe(isi(id).match(/^title: "(.*)"$/m)![1]);
       expect(k.tanya.endsWith(" Kalimat apa yang lahir?"), k.id).toBe(true);
       expect(k.jawab.startsWith(butirSemua[i]!.kalimat.replace(/\.$/, "")), `${k.id}: ${butirSemua[i]!.kalimat}`).toBe(true);

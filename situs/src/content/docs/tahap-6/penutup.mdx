@@ -175,7 +175,7 @@ ADR 69 menulis lima pengukuran yang tidak pernah dijalankan di repo ini. Keliman
 |---|---|---|
 | Kapasitas tulis satu primary | `pgbench` dengan skrip transaksi sendiri, di server sungguhan dengan dua standby sinkron | Lab berjalan di satu mesin lokal |
 | Jaringan antar wilayah | RTT antar dua wilayah, lalu transaksi ke satu baris dengan standby sinkron di wilayah pasangan | Tidak ada dua wilayah |
-| Jaringan antar host | p95 panggilan service ke ledger antar host, dengan TLS | Semua proses lab di satu mesin |
+| Jaringan antar host | p95 panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor | Semua proses lab di satu mesin |
 | Request berurutan per layar app | Trace app per layar, lalu hitung request yang menunggu request lain | Lab tidak punya app Flutter |
 | Umur event tertua di relay outbox | Query umur baris tertua tiap menit, dibandingkan dengan 30 detik | Tidak ada relay dengan beban Tahap 6 |
 
