@@ -1066,7 +1066,7 @@
   "d": "Aturan yang ditulis dalam bahasa deklaratif seperti kode, dengan program yang menanyakan keputusannya ke mesin kebijakan, bukan memuat aturannya sendiri.",
   "b": "t6-residensi",
   "n": "6.8 Keamanan 13",
-  "u": null,
+  "u": "/tahap-6/keamanan-13-data-per-negara/",
   "s": "istilah-kebijakan-sebagai-kode",
   "h": "/istilah/kebijakan-sebagai-kode/"
  },
@@ -1723,7 +1723,7 @@
   "d": "Pengenal pengganti yang dipasang menggantikan pengenal asli seseorang atau perangkat, supaya identitas aslinya tersembunyi.",
   "b": "t6-residensi",
   "n": "6.8 Keamanan 13",
-  "u": null,
+  "u": "/tahap-6/keamanan-13-data-per-negara/",
   "s": "istilah-pseudonim",
   "h": "/istilah/pseudonim/"
  },
@@ -1849,7 +1849,7 @@
   "d": "Penetapan wilayah tempat data tertentu boleh disimpan dan diproses, termasuk salinannya seperti standby dan backup. Rumusan penulis, [perlu verifikasi].",
   "b": "t6-residensi",
   "n": "6.8 Keamanan 13",
-  "u": null,
+  "u": "/tahap-6/keamanan-13-data-per-negara/",
   "s": "istilah-residensi-data",
   "h": "/istilah/residensi-data/"
  },

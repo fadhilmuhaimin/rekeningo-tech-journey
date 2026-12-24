@@ -1,0 +1,47 @@
+{
+  "id": "t6-residensi-inti",
+  "judul": "Data tinggal, jumlah melintas",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Asumsi desain ADR 66"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 17",
+      "simpul": [
+        {
+          "teks": "Skor per negara",
+          "sub": "melihat 12, 14, dan 12 akun"
+        },
+        {
+          "teks": "38 akun terlewat",
+          "sub": "di empat perangkat yang sama",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 66",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "Data di negaranya",
+          "sub": "wilayah rumah dan pasangan yang diizinkan",
+          "nada": "good"
+        },
+        {
+          "teks": "Jumlah melintas",
+          "sub": "per pseudonim perangkat",
+          "nada": "good"
+        },
+        {
+          "teks": "38 akun terlihat",
+          "sub": "tanpa nama dan nomor identitas",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 66 (Asumsi desain): tidak satu pun dijalankan di lab."
+}
