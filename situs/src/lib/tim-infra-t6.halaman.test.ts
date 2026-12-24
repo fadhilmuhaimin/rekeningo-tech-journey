@@ -110,6 +110,7 @@ describe("susunan, registry, dan meta", () => {
     expect(b.map((x) => x.nama)).toEqual(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"]);
     expect(b.map((x) => x.buka)).toEqual([true, true, false, false, false]);
     expect(hitung(badan, "aman=")).toBe(1);
+    expect(badan).toContain('aman="Kalau berhenti di sini, kamu sudah bisa menghitung waktu jaga: jumlah penjaga tiap minggu dibagi jumlah orang di rotasi.">');
     expect([hitung(badan, "<details"), hitung(badan, "</details>"), hitung(badan, "{banding.fitur.map(")]).toEqual([7, 7, 1]);
   });
   test("registry: 6.10, ada, ADR 68, prasyarat, dan peran sesuai jalur naskah", () => {
@@ -336,6 +337,109 @@ describe("hitungan di prosa, tabel, dan widget", () => {
     for (const m of prosa.matchAll(/\d[\d.]*(?:,\d+)?/g)) expect(boleh.has(m[0].replace(/\.$/, "")), `angka tanpa sumber: ${m[0]} di "${prosa.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\n/g, " ")}"`).toBe(true);
     expect(prosa).not.toMatch(/TANGGAL/);
   });
+  test("jumlah kemunculan tiap angka di isi halaman tetap, dan daftar bernomor berurutan", () => {
+    const n: Record<string, number> = {};
+    for (const m of badan.replace(/https?:\/\/[^\s)"]+/g, "").matchAll(/\d+(?:[.,]\d+)*/g)) n[m[0]] = (n[m[0]] ?? 0) + 1;
+    expect(n).toMatchInlineSnapshot(`
+      {
+        "0,1": 2,
+        "0,5": 3,
+        "0,864": 2,
+        "03.10": 5,
+        "1": 13,
+        "1,2": 1,
+        "10": 15,
+        "100": 1,
+        "11": 15,
+        "12": 13,
+        "13": 7,
+        "13,6": 1,
+        "14,4": 1,
+        "15,4": 1,
+        "16,7": 1,
+        "18,2": 6,
+        "2": 56,
+        "2,0": 3,
+        "2,4": 1,
+        "2,6": 1,
+        "20": 13,
+        "2018": 2,
+        "2026": 7,
+        "21": 5,
+        "22": 5,
+        "22,2": 1,
+        "24": 8,
+        "25": 24,
+        "26": 8,
+        "27": 1,
+        "28,6": 3,
+        "3": 9,
+        "3,3": 1,
+        "3,8": 3,
+        "30": 4,
+        "33,3": 7,
+        "35": 2,
+        "360": 1,
+        "4": 17,
+        "40": 12,
+        "43,2": 1,
+        "44": 1,
+        "47": 2,
+        "49": 2,
+        "5": 37,
+        "5,2": 1,
+        "5,864": 2,
+        "50": 10,
+        "52": 3,
+        "53": 12,
+        "54": 5,
+        "55": 2,
+        "57": 2,
+        "58": 4,
+        "6": 46,
+        "60": 1,
+        "61": 2,
+        "63": 1,
+        "64": 2,
+        "68": 10,
+        "69": 2,
+        "7": 6,
+        "7,3": 1,
+        "8": 10,
+        "88": 2,
+        "9": 1,
+        "99,9": 3,
+      }
+    `);
+    for (const b of [mulai, coba, paham, putuskan]) {
+      let k = 0;
+      for (const l of b.split("\n")) {
+        const m = l.match(/^(\d+)\. /);
+        if (m) expect(Number(m[1]), l).toBe(++k);
+        else if (l.trim()) k = 0;
+      }
+    }
+    expect(hitung(badan, "bab 11") + hitung(badan, "Bab 11")).toBe(4);
+    expect(hitung(badan, "minggu 21") + hitung(badan, "Minggu 21")).toBe(5);
+  });
+  test("kepala ketujuh tabel dan isi kolom Yang tidak dijalankan tetap di kolomnya", () => {
+    const baris = badan.split("\n");
+    const kepala = baris.filter((l, i) => l.startsWith("| ") && /^\|[-| ]+\|$/.test(baris[i + 1] ?? "")).map((l) => sel(l).join(" ¦ "));
+    expect(kepala).toEqual([
+      "Tim ¦ Orang ¦ Dijaga tim sendiri ¦ Rumpun jaga (ADR 68) ¦ Dijaga per rumpun",
+      "Rotasi ¦ Orang ¦ Waktu jaga ¦ Giliran per orang per kuartal",
+      "Isi entri ¦ Service pembayaran ¦ Dipakai untuk",
+      "Metrik ¦ Yang diukur ¦ Kelompok ¦ Sumber datanya di Rekeningo (rancangan)",
+      "Pernyataan ¦ Kenapa tidak direkam ¦ Alat ukur yang bisa kamu pakai ¦ Label",
+      ` ¦ A. Tiap tim menjaga sendiri ¦ B. SRE menjaga semuanya ¦ C. Semua ${total} orang bergilir ¦ D. Bergilir antar lokasi ¦ E. Per rumpun dua tim`,
+      "Yang ditunda ¦ Kenapa ditunda ¦ Muncul lagi di",
+    ]);
+    const y = tabel(paham, "| Pernyataan | Kenapa tidak direkam |").slice(2);
+    for (const b of y) expect(b[1]).toMatch(/^Tidak ada /);
+    expect(y.map((b) => b[0]!.split(" ")[0])).toEqual(["Waktu", "Insiden", "Panggilan", "Katalog", "Lima"]);
+    const k = tabel(paham, "| Isi entri | Service pembayaran |").slice(2);
+    expect(k.map((b) => b[2]!.split(" ")[0])).toEqual(["eskalasi", "memilih", "ambang", "langkah", "tim", "tinjauan"]);
+  });
   test("label Hitungan selalu 'atas' satu label sumber, dan jumlah tiap label tetap", () => {
     const h = [...badan.matchAll(/Hitungan(?! atas (?:Asumsi|Ilustrasi)|:\*\*)[^\n]{0,30}/g)].map((m) => m[0]);
     expect(h).toEqual([]);
@@ -560,7 +664,11 @@ describe("DORA dan sumber primer", () => {
     for (const n of [113, 122]) expect(barisRiset(n)).toContain("deployment rework rate");
     expect(sel(barisRiset(158))[1]).toContain("aturan 6)");
     expect(sel(barisRiset(155))[1]).toBe("Giliran jaga: 25%, delapan orang, dua giliran per kuartal (halaman 6.10, ADR 68)");
+    expect(sel(barisRiset(155))[3]).toContain(`batas ${batas}%, minimum delapan dan enam`);
     expect(sel(barisRiset(155))[3]).toContain("2 insiden per shift 12 jam");
+    expect(sel(barisRiset(155))[2]).toMatch(/^Google SRE Book, bab 11 "Being On-Call" \(Andrea Spadaccini, edisi 2017; sre\.google/);
+    expect(sel(barisRiset(156))[2]).toMatch(/^Google SRE Workbook, bab "On-Call" \(Ollie Cook dkk\., 2018; sre\.google/);
+    expect(sel(barisRiset(157))[3]).toBe("6.10: kasus industri ADR 68 dan batasnya (satu perusahaan, ditulis orangnya sendiri, dua sebab bersamaan)");
     expect(sel(barisRiset(156))[1] + sel(barisRiset(156))[3]).toMatch(/shift 12 jam.*shift 12 jam/);
     const r = sel(barisRiset(159));
     expect(r[1]).toBe(`Sumber internal dan Hitungan halaman ${reg.nomor} (Asumsi)`);
@@ -589,8 +697,8 @@ describe("DORA dan sumber primer", () => {
       const des = (x: string) => (x.split(",")[1] ?? "").length;
       expect(bulat(h, des(m[2]!)), b).toBe(num(m[2]!));
       if (m[4]) expect(bulat(h, des(m[4])), b).toBe(num(m[4]));
-      // tiap hitungan riset juga tertulis di halaman, sebagai persamaan atau sebagai nilainya
-      expect(badan, b).toContain(m[4] ?? m[2]!);
+      // tiap hitungan riset juga tertulis di halaman dengan ruas kiri yang sama; dua ditulis dengan kata atau dalam dua langkah
+      if (!["49 + 4", "11 × 8 − 53"].includes(m[1]!)) expect(badan, b).toContain(`${m[1]} = ${m[4] ?? m[2]}`);
     }
   });
   test("tahun, penulis, dan angka kasus Intercom sama dengan baris riset; batasnya ditulis", () => {
