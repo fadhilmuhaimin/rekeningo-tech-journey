@@ -15,8 +15,10 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import cerita from "../../data/cerita.json";
 import glosarium from "../../data/glosarium.json";
+import rantaiMentah from "../../data/diagram/t6-m54-inti.json";
 import bandingMentah from "../../lama/widgets/data/t6-m54-banding.json";
 import { cekTemplat, daftarBlok } from "./blok";
+import { DataRantai } from "./rantai";
 import { BARIS_MDX, BARIS_RISET, TEKS_BANDING } from "./m54-sembilan-perubahan.halaman.nilai";
 
 const akar = path.resolve(__dirname, "../../..");
@@ -101,6 +103,8 @@ const blokDari = (nama: string): string => {
   return m![1]!;
 };
 const mulai = blokDari("Mulai");
+const inti = mulai.split("### Gejala\n")[0]!;
+const gejalaHalaman = mulai.split("### Gejala\n")[1] ?? "";
 const coba = blokDari("Coba");
 const paham = blokDari("Paham");
 const putuskan = blokDari("Putuskan");
@@ -261,7 +265,7 @@ describe("adegan Mulai diturunkan dari baris M54 naskah", () => {
     expect(mulai).toContain("Dewi dari tim SRE bertanya apa yang berubah dalam 30 menit terakhir.");
   });
   test("adegan tanpa kalimat definisi, tanpa jawaban tebakan, dan menunjuk pertanyaan ketiga PRD v6", () => {
-    const adegan = mulai.split("\n\n").map((p) => p.trim()).filter((p) => p && !p.startsWith("*"));
+    const adegan = gejalaHalaman.split("\n\n").map((p) => p.trim()).filter((p) => p && !p.startsWith("*"));
     for (const p of adegan.slice(0, 3)) expect(p, p).not.toMatch(/\b(adalah|yaitu|artinya|berarti|merupakan|disebut)\b/);
     expect(adegan.length).toBe(4);
     for (const p of adegan.slice(0, 3)) expect(p).not.toMatch(/77,8|Tujuh:/);
@@ -275,6 +279,44 @@ describe("adegan Mulai diturunkan dari baris M54 naskah", () => {
     expect(t61).toContain("99,9% pembayaran tersedia per 30 hari");
     expect(cara).toContain("Label sumber");
     expect(mulai).toContain("[Label sumber](/cara-pakai/#label-sumber)");
+  });
+});
+
+describe("Inti dan Rantai: kalimat, dua baris ringkas, dua paragraf, lalu Gejala (pola konsep, peninjau 6.5)", () => {
+  test("Inti berisi satu kalimat, Rantai ringkas, dan dua paragraf; sesudahnya Gejala; jawaban tebakan tidak bocor di Inti atau Rantai", () => {
+    const isi = inti.split("## Inti\n")[1]!.split("\n\n").map((p) => p.trim()).filter(Boolean);
+    expect(inti.trim().startsWith("## Inti\n")).toBe(true);
+    expect(isi.length).toBe(4);
+    expect(isi[0]!.match(/[.!?](\s|$)/g)!.length).toBe(1);
+    expect(isi[1]).toBe("<Rantai data={intiDiagram} ringkas />");
+    expect(mdx).toContain('import intiDiagram from "../../../../data/diagram/t6-m54-inti.json";');
+    expect(isi[2]).toBe(`Lima tim membuat sembilan perubahan dalam 30 menit, dan ${id(persenGagal, 1)}% pembayaran di negara kedua gagal selama ${menitKejadian} menit (Ilustrasi). Kesembilannya tidak tercatat di satu tempat, jadi penyebabnya harus ditanyakan ke tiap tim.`);
+    expect(totalPerubahan).toBe(KATA.sembilan);
+    expect(timPerubahan).toBe(KATA.lima);
+    expect(isi[3]).toContain("(Asumsi desain, Tidak dijalankan).");
+    // kunci tebakan: tujuh perubahan yang tidak masuk rapat
+    for (const t of [inti, JSON.stringify(rantaiMentah)]) expect(t).not.toMatch(/tujuh|77,8|\b7\b|rapat|bukan deploy/i);
+  });
+  test("Rantai: dua baris tiga simpul, angka dari naskah, sumber Ilustrasi dan Asumsi desain, simpul akhir terbaca tanpa sub", () => {
+    const d = DataRantai.parse(rantaiMentah);
+    const jendela = cocok(gejala, /dalam (\d+) menit terakhir/)[1]!;
+    expect(d.id).toBe("t6-m54-inti");
+    expect(d.judul).toBe("Dari sembilan perubahan ke ADR 63");
+    expect(d.sumber).toEqual({ jenis: "ilustrasi", teks: "Ilustrasi dan Asumsi desain ADR 63" });
+    expect(d.baris.map((b) => [b.label, b.sub])).toEqual([["Kejadian", `cerita, minggu ${m54[1]}`], ["ADR 63", "keputusan"]]);
+    expect(d.baris[0]!.simpul).toEqual([
+      { teks: `${totalPerubahan} perubahan`, sub: `lima tim, ${jendela} menit`, nada: "biasa", kode: false },
+      { teks: `Bayar gagal ${id(persenGagal, 1)}%`, sub: `negara kedua, ${menitKejadian} menit`, nada: "warn", kode: false },
+      { teks: "Penyebab tak terbaca", sub: "tanpa satu daftar", nada: "warn", kode: false },
+    ]);
+    expect(d.baris[1]!.simpul).toEqual([
+      { teks: "Satu garis waktu", sub: "per negara, dengan pemilik", nada: "good", kode: false },
+      { teks: `Canary ${canary * 100}%`, sub: "bobot Gateway API", nada: "good", kode: false },
+      { teks: "Rollback otomatis", sub: "analisis atas SLO", nada: "good", kode: false },
+    ]);
+    expect(butirAdr).toContain("satu garis waktu per negara");
+    expect(butirAdr).toContain("dengan analisis atas SLO dan rollback otomatis");
+    expect(d.catatan).toBe("Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 63 (Asumsi desain): tidak satu pun dijalankan untuk jalur pembayaran.");
   });
 });
 
@@ -550,7 +592,7 @@ describe("blok Coba: tebak lewat lipatan, widget banding, dan jawaban yang tidak
     expect(iWidget).toBeGreaterThan(iLipat);
     expect(hitung(coba, "<details")).toBe(1);
     expect(hitung(coba, "</details>")).toBe(1);
-    expect(coba).toContain("<summary>Tebak dulu: rapat persetujuan rilis harian menyetujui deploy sebelum dirilis. Dari sembilan perubahan Kamis itu, berapa yang tidak pernah masuk rapat itu?</summary>");
+    expect(coba).toContain("<summary>Tebak dulu: rapat persetujuan rilis harian menyetujui deploy sebelum dirilis. Dari sembilan perubahan Kamis itu, berapa yang tidak akan masuk rapat itu?</summary>");
     const jawaban = coba.slice(coba.indexOf("</summary>"), coba.indexOf("</details>"));
     expect(jawaban).toContain("Tujuh:");
     expect(jawaban).toContain("77,8%");
@@ -800,9 +842,9 @@ describe("kunci kemunculan, tautan, judul bagian, sel tabel, dan catatan widget 
     expect(hitung(kunci, "](https://")).toBe(7);
     expect(kunci.split("### Bacaan lanjut")[1]!.match(/^- \[/gm)!.length).toBe(7);
   });
-  test("judul bagian: tingkat dan nama tiap heading per blok, tanpa heading di Mulai dan Coba", () => {
+  test("judul bagian: tingkat dan nama tiap heading per blok, Mulai punya Inti lalu Gejala, tanpa heading di Coba", () => {
     const judul = (b: string) => [...b.matchAll(/^(#+) (.+)$/gm)].map((m) => `${m[1]} ${m[2]}`);
-    expect(judul(mulai)).toEqual([]);
+    expect(judul(mulai)).toEqual(["## Inti", "### Gejala"]);
     expect(judul(coba)).toEqual([]);
     expect(judul(paham)).toEqual(["### Yang dikira", "### Yang sebenarnya", "### Canary: paparan sebanding dengan bobot", "### Pagar di luar deploy: flag, garis waktu, dan aturan skor", "### Kebijakan error budget", "### Chaos testing", "### Untuk app Flutter", "### Yang tidak dijalankan"]);
     expect(judul(putuskan)).toEqual(["### ADR 63: SLO per service, canary dengan analisis SLO, flag berpemilik, garis waktu, kebijakan error budget, dan percobaan gangguan kecil", "### Sengaja belum dilakukan"]);
@@ -871,6 +913,9 @@ describe("kunci kemunculan, tautan, judul bagian, sel tabel, dan catatan widget 
 // Kunci per paragraf prosa: tiap paragraf muncul persis satu kali di halaman, dan tiap frasa sumber ada di sumbernya (naskah Tahap 6, baris riset,
 // halaman 5.17, 5.23, 5.27, 5.30, 6.1, rekaman Tahap 5, glosarium, /cara-pakai/). Paragraf tanpa frasa sumber adalah navigasi atau susunan tabel.
 const KLAIM: { p: string; s: [string, string][] }[] = [
+  { p: "Sembilan perubahan tanpa satu daftar menyembunyikan penyebab gagal bayar.", s: [["m54", "Tak ada yang tahu mana penyebabnya"], ["m54", "satu garis waktu perubahan"]] },
+  { p: "Lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit (Ilustrasi). Kesembilannya tidak tercatat di satu tempat, jadi penyebabnya harus ditanyakan ke tiap tim.", s: [["m54", "sembilan perubahan dari lima tim"], ["m54", "pembayaran negara kedua gagal 2,0% selama 22 menit"]] },
+  { p: "ADR 63 mencatat perubahan di satu garis waktu per negara, yaitu daftar berurut waktu dengan pemilik tiap perubahan. Deploy mulai dari canary 1%, yaitu rilis ke sebagian kecil lalu lintas, dan kembali ke versi lama bila SLO terlanggar (Asumsi desain, Tidak dijalankan).", s: [["adr63", "satu garis waktu per negara"], ["adr63", "dengan analisis atas SLO dan rollback otomatis"], ["glos", "Rilis perubahan ke sebagian kecil lalu lintas"]] },
   { p: "Minggu 9 Tahap 6. Kamis pukul 10.00 sebanyak 2,0% pembayaran di negara kedua gagal. Kegagalan itu berlangsung 22 menit.", s: [["reg", "minggu 9"], ["m54", "Kamis 10.00 pembayaran negara kedua gagal 2,0% selama 22 menit"]] },
   { p: "Dewi dari tim SRE bertanya apa yang berubah dalam 30 menit terakhir. Lima tim menjawab satu per satu, dan jumlahnya sembilan: dua deploy, tiga flag, satu aturan skor, satu migration, dan dua perubahan konfigurasi.", s: [["m54", "Dewi bertanya apa yang berubah dalam 30 menit terakhir"], ["m54", "sembilan perubahan dari lima tim"]] },
   { p: "Tidak ada satu daftar yang memuat kesembilannya, dan tidak ada yang tahu mana penyebabnya. Pada hari ke-19 dari 30 hari, anggaran kegagalan 43,2 menit sudah terpakai 46 menit.", s: [["m54", "Tak ada yang tahu mana penyebabnya"], ["m54", "Pada hari ke-19 anggaran kegagalan 43,2 menit sudah terpakai 46 menit"]] },
@@ -895,11 +940,11 @@ const KLAIM: { p: string; s: [string, string][] }[] = [
   { p: "Itu 172,5 menit per 30 hari, yaitu 172,5 ÷ 43,2 = 4,0 kali anggaran satu service. Agar jalur itu memenuhi 99,9%, tiap service butuh akar keempat dari 0,999 = 99,975%. Anggaran tiap service jadi (1 − 0,99975) × 43.200 = 10,8 menit (Hitungan atas Asumsi).", s: [["b3", "172,5 menit per 30 hari, empat kali anggaran satu service"], ["m54", "SLO tiap tim harus lebih ketat dari SLO produk"]] },
   { p: "**Yang kurang.** Tiga hal belum ada di M54:", s: [["m54", "Yang kurang: satu garis waktu perubahan, rilis bertahap dengan analisis otomatis atas SLO dan rollback otomatis"]] },
   { p: "1. Satu garis waktu yang memuat semua jenis perubahan, dengan pemilik tiap perubahan.\n2. Rilis bertahap dengan analisis otomatis atas SLO dan rollback otomatis.\n3. Kebijakan error budget yang ditulis sebelum anggaran habis, dan yang bukan hukuman.", s: [["m54", "satu garis waktu perubahan, rilis bertahap dengan analisis otomatis atas SLO dan rollback otomatis"], ["m54", "kebijakan error budget yang ditulis sebelum anggaran habis, yang bukan hukuman"]] },
-  { p: "SRE Workbook mendefinisikan canary sebagai deployment sebagian dan sementara atas satu perubahan, beserta evaluasinya. Evaluasi itu menentukan lanjut atau tidak. Bagian yang menerima perubahan disebut canary, dan sisanya kontrol ([SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/), dibuka 2026-11-06, Tidak dijalankan).", s: [["r130", "deployment sebagian dan sementara"], ["r130", "sisanya kontrol"]] },
+  { p: "SRE Workbook mendefinisikan canary sebagai deployment sebagian dan sementara atas satu perubahan, beserta evaluasinya. Evaluasi itu menentukan lanjut atau tidak. Bagian yang menerima perubahan dibandingkan dengan sisanya, yang disebut kontrol ([SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/), dibuka 2026-11-06, Tidak dijalankan).", s: [["r130", "deployment sebagian dan sementara"], ["r130", "sisanya kontrol"]] },
   { p: "Dalam model sederhananya, dampak canary pada anggaran sebanding dengan lalu lintas yang terkena cacat. Model itu mengandaikan beban merata. Contohnya di bab itu: kegagalan 20% pada canary 5% memberi kegagalan keseluruhan 1% (sumber yang sama).", s: [["r130", "sebanding dengan lalu lintas yang terkena cacat"], ["r130", "beban merata"], ["r130", "kegagalan 20% pada canary 5% memberi kegagalan keseluruhan 1%"]] },
   { p: "Dengan angka M54, andai satu deploy membawa kegagalan 2,0%, langkah 1% membuat 2,0% × 1% = 0,02% pembayaran gagal. Dua puluh dua menit di langkah itu setara 0,44 × 0,01 = 0,0044 menit henti penuh (Hitungan atas Ilustrasi).", s: [["m54", "gagal 2,0% selama 22 menit"], ["m54", "22 × 0,02 = 0,44 menit henti penuh"]] },
-  { p: "Tanpa canary, satu-satunya pembanding adalah sebelum dan sesudah. Bab yang sama menulis bahwa evaluasi sebelum dan sesudah berisiko, karena waktu adalah salah satu sumber perubahan metrik yang terbesar. Pertanyaan Dewi, apa yang berubah dalam 30 menit terakhir, adalah evaluasi sebelum dan sesudah (Penalaran).", s: [["r130", "evaluasi sebelum dan sesudah berisiko karena waktu adalah salah satu sumber perubahan metrik yang terbesar"], ["m54", "Dewi bertanya apa yang berubah dalam 30 menit terakhir"]] },
-  { p: "Bab itu menyarankan canary bertahap. Tahap kecil memakai metrik yang paling jelas menunjukkan masalah, misalnya permintaan yang gagal, dan tahap lebih besar menambah keyakinan. Bab itu juga menyarankan SLI, yaitu ukuran mutu yang sudah dipakai untuk menilai SLO, sebagai titik mulai metrik canary. SLO dipakai sebagai ukuran mutlak, karena canary dan kontrol bisa berubah bersama (sumber yang sama).", s: [["r130", "canary bertahap memakai metrik paling jelas di tahap kecil"], ["r130", "SLI yang sudah mengukur SLO dipakai ulang"], ["r130", "ukuran mutlak seperti SLO tetap dipakai karena canary dan kontrol bisa berubah bersama"]] },
+  { p: "Bila versi baru menggantikan versi lama sekaligus, pembandingnya adalah keadaan sebelum dan sesudah. Bab yang sama menulis bahwa evaluasi sebelum dan sesudah berisiko, karena waktu adalah salah satu sumber perubahan metrik yang terbesar. Pertanyaan Dewi, apa yang berubah dalam 30 menit terakhir, adalah evaluasi sebelum dan sesudah (Penalaran).", s: [["r130", "evaluasi sebelum dan sesudah berisiko karena waktu adalah salah satu sumber perubahan metrik yang terbesar"], ["m54", "Dewi bertanya apa yang berubah dalam 30 menit terakhir"]] },
+  { p: "Bab itu menyarankan canary bertahap. Tahap kecil memakai metrik yang paling jelas menunjukkan masalah, misalnya permintaan yang gagal, dan tahap lebih besar menambah keyakinan. Bab itu juga menyarankan SLI, yaitu ukuran mutu yang sudah dipakai untuk menilai SLO, sebagai titik mulai metrik canary. SLO dipakai sebagai ukuran mutlak, karena kedua bagian bisa berubah bersama (sumber yang sama).", s: [["r130", "canary bertahap memakai metrik paling jelas di tahap kecil"], ["r130", "SLI yang sudah mengukur SLO dipakai ulang"], ["r130", "ukuran mutlak seperti SLO tetap dipakai karena canary dan kontrol bisa berubah bersama"]] },
   { p: "**Bobot datang dari Gateway API, bukan dari jumlah pod.** [[t5-m49]] merekam bahwa tanpa pengatur lalu lintas, `setWeight: 5` dengan tiga replika memberi 25,0% atau 33,3% pod versi baru. Rekaman lab Tahap 5 untuk satu service, yaitu service kartu, menunjukkan ADR 55 dengan Gateway API:", s: [["p523", "`setWeight: 5` dengan tiga replika memberi bagian pod 25,0% atau 33,3%"], ["p523", "Bobot ditulis plugin Gateway API ke HTTPRoute"], ["adr63", "bukan dari rasio pod"]] },
   { p: "Satu pod dari empat tetap 25,0% pod, tetapi bobot di HTTPRoute 5. HTTPRoute adalah objek Gateway API yang memuat bobot tiap Service ([[t5-rollout]]). Di Tahap 6, 13.888,9 request per detik memakai 30 pod tiap service (Asumsi desain, [[t6-prd]]). Satu pod adalah 1 ÷ 30 = 3,3% dari 30 pod, jadi rasio pod tidak bisa memberi langkah 1% (Hitungan atas Asumsi desain).", s: [["gateway", "Pod v1: 3, pod v2: 1"], ["p61", "memakai 3 × 10 = 30 pod tiap service"]] },
   { p: "Rekaman berikutnya memerankan versi baru yang salah. Analisis menggagalkannya, bobot kembali ke versi lama, dan 100 dari 100 permintaan berikutnya dijawab versi lama:", s: [["analisis", "100 permintaan sesudah rollback: v1 menjawab 100"], ["analisis", "Angka 31% memerankan naskah M49 (Ilustrasi)"]] },
@@ -981,11 +1026,11 @@ describe("kunci per paragraf prosa dengan frasa sumber (paragraf bersumber, di l
         expect(SUMBER[kunciSumber]!, `[${kunciSumber}] ${frasa}`).toContain(frasa);
       }
     }
-    expect(KLAIM.length).toBe(73);
+    expect(KLAIM.length).toBe(76);
     expect(KLAIM.filter((k) => k.s.length === 0).length).toBe(6);
   });
   test.skipIf(TANPA_KLAIM)("paragraf prosa halaman persis sama dengan tabel kunci, urut, dan tiap paragraf muncul tepat satu kali", () => {
-    const paragraf = badan.split("\n\n").map((p) => p.trim()).filter((p) => p && !/^(\||<|import|### |- \[ \]|- \[)/.test(p));
+    const paragraf = badan.split("\n\n").map((p) => p.trim()).filter((p) => p && !/^(\||<|import|#{2,3} |- \[ \]|- \[)/.test(p));
     expect(paragraf).toEqual(KLAIM.map((k) => k.p));
     for (const k of KLAIM) expect(hitung(badan, k.p), k.p.slice(0, 50)).toBe(1);
   });

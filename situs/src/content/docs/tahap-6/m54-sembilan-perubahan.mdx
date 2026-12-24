@@ -3,13 +3,27 @@ title: "6.5 M54: Sembilan perubahan dalam 30 menit + ADR 63"
 description: Minggu 9. Pembayaran negara kedua gagal 2,0% selama 22 menit, dan sembilan perubahan dari lima tim tidak punya satu garis waktu. ADR 63 menimbang lima cara lain dan menulis kapan pilihan ini salah.
 ---
 import Blok from "../../../components/Blok.astro";
+import Rantai from "../../../components/Rantai.astro";
 import Snippet from "../../../components/Snippet.astro";
 import WidgetLama from "../../../components/WidgetLama.astro";
 import SkripLama from "../../../components/SkripLama.astro";
+import intiDiagram from "../../../../data/diagram/t6-m54-inti.json";
 
-<p class="meta">Baca 17 menit · coba 3 menit · Prasyarat: [[t6-m53]], [[t5-rollout]], [[t5-tim-infra]] · Jalur inti</p>
+<p class="meta">Baca 18 menit · coba 3 menit · Prasyarat: [[t6-m53]], [[t5-rollout]], [[t5-tim-infra]] · Jalur inti</p>
 
 <Blok nama="Mulai" buka>
+
+## Inti
+
+Sembilan perubahan tanpa satu daftar menyembunyikan penyebab gagal bayar.
+
+<Rantai data={intiDiagram} ringkas />
+
+Lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit (Ilustrasi). Kesembilannya tidak tercatat di satu tempat, jadi penyebabnya harus ditanyakan ke tiap tim.
+
+ADR 63 mencatat perubahan di satu garis waktu per negara, yaitu daftar berurut waktu dengan pemilik tiap perubahan. Deploy mulai dari canary 1%, yaitu rilis ke sebagian kecil lalu lintas, dan kembali ke versi lama bila SLO terlanggar (Asumsi desain, Tidak dijalankan).
+
+### Gejala
 
 Minggu 9 Tahap 6. Kamis pukul 10.00 sebanyak 2,0% pembayaran di negara kedua gagal. Kegagalan itu berlangsung 22 menit.
 
@@ -35,7 +49,7 @@ Halaman ini tidak punya Rekaman lab baru, karena Tahap 6 tidak punya lab. Dua la
 - **Penalaran:** kesimpulan dari sumber atau angka di halaman, bukan hasil ukuran. Penalaran tanpa label lain berarti Tidak dijalankan, karena rekaman tidak mengukurnya.
 
 <details class="question">
-<summary>Tebak dulu: rapat persetujuan rilis harian menyetujui deploy sebelum dirilis. Dari sembilan perubahan Kamis itu, berapa yang tidak pernah masuk rapat itu?</summary>
+<summary>Tebak dulu: rapat persetujuan rilis harian menyetujui deploy sebelum dirilis. Dari sembilan perubahan Kamis itu, berapa yang tidak akan masuk rapat itu?</summary>
 
 Tujuh: tiga flag, satu aturan skor, satu migration, dan dua perubahan konfigurasi. Itu 7 ÷ 9 = 77,8% dari semua perubahan (Hitungan atas Ilustrasi), dan tidak satu pun dari tujuh itu deploy (Penalaran).
 
@@ -88,15 +102,15 @@ Itu 172,5 menit per 30 hari, yaitu 172,5 ÷ 43,2 = 4,0 kali anggaran satu servic
 
 ### Canary: paparan sebanding dengan bobot
 
-SRE Workbook mendefinisikan canary sebagai deployment sebagian dan sementara atas satu perubahan, beserta evaluasinya. Evaluasi itu menentukan lanjut atau tidak. Bagian yang menerima perubahan disebut canary, dan sisanya kontrol ([SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/), dibuka 2026-11-06, Tidak dijalankan).
+SRE Workbook mendefinisikan canary sebagai deployment sebagian dan sementara atas satu perubahan, beserta evaluasinya. Evaluasi itu menentukan lanjut atau tidak. Bagian yang menerima perubahan dibandingkan dengan sisanya, yang disebut kontrol ([SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/), dibuka 2026-11-06, Tidak dijalankan).
 
 Dalam model sederhananya, dampak canary pada anggaran sebanding dengan lalu lintas yang terkena cacat. Model itu mengandaikan beban merata. Contohnya di bab itu: kegagalan 20% pada canary 5% memberi kegagalan keseluruhan 1% (sumber yang sama).
 
 Dengan angka M54, andai satu deploy membawa kegagalan 2,0%, langkah 1% membuat 2,0% × 1% = 0,02% pembayaran gagal. Dua puluh dua menit di langkah itu setara 0,44 × 0,01 = 0,0044 menit henti penuh (Hitungan atas Ilustrasi).
 
-Tanpa canary, satu-satunya pembanding adalah sebelum dan sesudah. Bab yang sama menulis bahwa evaluasi sebelum dan sesudah berisiko, karena waktu adalah salah satu sumber perubahan metrik yang terbesar. Pertanyaan Dewi, apa yang berubah dalam 30 menit terakhir, adalah evaluasi sebelum dan sesudah (Penalaran).
+Bila versi baru menggantikan versi lama sekaligus, pembandingnya adalah keadaan sebelum dan sesudah. Bab yang sama menulis bahwa evaluasi sebelum dan sesudah berisiko, karena waktu adalah salah satu sumber perubahan metrik yang terbesar. Pertanyaan Dewi, apa yang berubah dalam 30 menit terakhir, adalah evaluasi sebelum dan sesudah (Penalaran).
 
-Bab itu menyarankan canary bertahap. Tahap kecil memakai metrik yang paling jelas menunjukkan masalah, misalnya permintaan yang gagal, dan tahap lebih besar menambah keyakinan. Bab itu juga menyarankan SLI, yaitu ukuran mutu yang sudah dipakai untuk menilai SLO, sebagai titik mulai metrik canary. SLO dipakai sebagai ukuran mutlak, karena canary dan kontrol bisa berubah bersama (sumber yang sama).
+Bab itu menyarankan canary bertahap. Tahap kecil memakai metrik yang paling jelas menunjukkan masalah, misalnya permintaan yang gagal, dan tahap lebih besar menambah keyakinan. Bab itu juga menyarankan SLI, yaitu ukuran mutu yang sudah dipakai untuk menilai SLO, sebagai titik mulai metrik canary. SLO dipakai sebagai ukuran mutlak, karena kedua bagian bisa berubah bersama (sumber yang sama).
 
 **Bobot datang dari Gateway API, bukan dari jumlah pod.** [[t5-m49]] merekam bahwa tanpa pengatur lalu lintas, `setWeight: 5` dengan tiga replika memberi 25,0% atau 33,3% pod versi baru. Rekaman lab Tahap 5 untuk satu service, yaitu service kartu, menunjukkan ADR 55 dengan Gateway API:
 
