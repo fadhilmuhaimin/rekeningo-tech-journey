@@ -694,6 +694,10 @@ describe("celah turunan dari tinjauan: Inti, nomor ADR per tautan, penulis per k
     // adopsi adalah bagian dari semua service baru, jadi tidak bisa dilaporkan per service (daftar periksa versi awal salah)
     expect(badan).toContain("- [ ] Adopsi golden path dihitung dari semua service baru dalam 90 hari terakhir, bukan per service.");
     expect(badan).not.toMatch(/adopsi dan lima metrik DORA dilaporkan per service/i);
+    expect(badan).toContain("- [ ] Lima metrik DORA dilaporkan per service dan tidak dibandingkan antar tim.");
+    expect(badan).toContain("Halaman ini tidak membuka ulang ADR 59, dan [[t6-prd]] menulis lanjutannya.");
+    expect(badan).toContain(`ADR ${selAdr61[0]} menjalankan Platform sebagai produk. Golden path memberi tim satu jalur yang didukung Platform`);
+    expect(selAdr61[1]).toContain("Platform dijalankan sebagai produk. Golden path adalah satu jalur yang didukung");
     // Platform sudah menjawab "17 hari" di adegan, jadi tim tahu kapan template-nya jadi
     expect(badan).not.toContain("tidak tahu kapan tiketnya selesai");
   });
