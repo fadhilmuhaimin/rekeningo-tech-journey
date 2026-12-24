@@ -99,7 +99,7 @@
     "id": "t6-penutup-k13",
     "halaman": "t6-tim-infra",
     "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
-    "url": "cerita/tahap-6/",
+    "url": "tahap-6/tim-infra/",
     "tanya": "Minggu 21: dua dari empat orang tim Notifikasi cuti, dan dua orang yang tersisa menjaga tiga minggu beruntun. Menambah satu orang di tiap tim tidak menurunkan satu tim pun ke 25%. Kalimat apa yang lahir?",
     "jawab": "Dua penjaga per minggu dari lima orang adalah 40%, jadi dua tim berbagi satu giliran jaga (ADR 68: lima rumpun jaga, 18,2% sampai 25% dihitung per rumpun). Batas: dibanding satu penjaga per tim di Tahap 5 waktu jaganya tidak turun, dan rotasinya Tidak dijalankan."
   },

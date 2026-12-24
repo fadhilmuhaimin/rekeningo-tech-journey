@@ -269,6 +269,8 @@ const FAKTA: [number, string, string][] = [
   [13, "hematnya bergantung pada pembandingnya", "Hematnya bergantung pada pembandingnya."],
   [13, "Dibanding dua penjaga per tim, waktu jaga turun kira-kira separuh", "Dibanding dua penjaga per tim di tabel di atas, empat rumpun pertama memotong waktu jaga tepat separuh. Rumpun Platform dan SRE memotongnya kira-kira separuh"],
   [13, "Dibanding satu penjaga per tim di Tahap 5, waktunya tidak turun, dan yang bertambah adalah sekunder, penjaga cadangan bila primer tidak menjawab", "Dibanding bentuk satu penjaga itu, waktu jaga tidak turun. Yang bertambah adalah sekunder."],
+  [13, "Di rumpun terkecil, delapan orang, satu orang cuti sudah melewati 25%: 2 ÷ 7 = 28,6%", "Rumpun Notifikasi dan Pelaporan melewati 25% begitu ada yang cuti. Satu orang cuti memberi 2 ÷ 7 = 28,6%"],
+  [13, "rumpun terkecil, delapan orang", "| Rumpun terkecil | 8 | 2 ÷ 8 = 25% |"],
   [14, "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request", "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request."],
   [14, "13.888,9 request per detik, 10 kali Tahap 5", "Request naik 10 kali"],
   [14, "Primary paling ramai menerima 416,7 (277,8) transaksi uang per detik", "Primary paling ramai: 416,7 (277,8)"],
@@ -320,7 +322,7 @@ const FAKTA_KARTU: [number, string, string][] = [
 // Label sumber tiap butir, berurutan: kejadian cerita Ilustrasi, hasil rumus ikut masukan terlemahnya, rancangan Tidak dijalankan.
 const LABEL: string[] = [
   "Ilustrasi+Hitungan atas Ilustrasi dan Asumsi", "Hitungan atas Ilustrasi", "Ilustrasi", "Ilustrasi", "Ilustrasi+Tidak dijalankan", "Ilustrasi+Hitungan atas Ilustrasi", "Hitungan atas Asumsi",
-  "Ilustrasi+Tidak dijalankan", "Ilustrasi+Asumsi, Tidak dijalankan", "Ilustrasi", "Hitungan atas Ilustrasi", "Rekaman lab, `panggilan.txt` bagian B, lab t5-gabung+Asumsi", "Ilustrasi+Hitungan atas Asumsi",
+  "Ilustrasi+Tidak dijalankan", "Ilustrasi+Asumsi, Tidak dijalankan", "Ilustrasi", "Hitungan atas Ilustrasi", "Rekaman lab, `panggilan.txt` bagian B, lab t5-gabung+Asumsi", "Ilustrasi+Hitungan atas Asumsi+Hitungan atas Asumsi",
   "Hitungan atas Asumsi+Hitungan atas Rekaman lab Tahap 5 dan Asumsi",
 ];
 // [ADR, potongan kolom Keputusan, potongan judul atau kalimat ADR di halaman asal]
