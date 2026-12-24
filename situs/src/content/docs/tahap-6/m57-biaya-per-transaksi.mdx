@@ -182,9 +182,9 @@ Tiga bentuk skor dibandingkan dengan jeda yang sama, 10 ms per panggilan (Asumsi
 | Satu service memanggil tiap domain, berurutan | 3 (Tidak dijalankan) | 3 × 694,4 = 2.083,2 | 3 × 10 = 30 ms (Tidak dijalankan) |
 | Satu proses dengan salinan fitur | 0 (Rekaman lab Tahap 5, data di memori) | 0 | 0 ms, ditambah satu pembacaan salinan yang belum diukur |
 
-Kolom per detik adalah Hitungan atas Asumsi. Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue. Bentuk itu lolos anggaran 50 ms pada jeda yang sama, dan turun ke 10 ms bila ketiganya dipanggil bersamaan (Hitungan atas Asumsi, Tidak dijalankan). Jadi alasan menolaknya di ADR 67 bukan latensi.
+Kolom per detik adalah Hitungan atas Asumsi. Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue. Bentuk itu lolos anggaran 50 ms pada jeda yang sama, jadi alasan menolaknya di ADR 67 bukan latensi. Bila ketiganya dipanggil bersamaan, batas bawahnya turun ke 10 ms (Hitungan atas Asumsi, Tidak dijalankan).
 
-**Salinan dipakai skor, bukan saldo.** Aturan Pak Hadi di PRD v5 menulis: "Salinan boleh untuk dilihat, bukan untuk memutuskan." ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani. [[t6-fitur-teknis]] mengulangnya untuk salinan, ringkasan, dan sinyal.
+**Salinan dipakai skor, bukan saldo.** Aturan Pak Hadi di PRD v5 menulis: "Salinan boleh untuk dilihat, bukan untuk memutuskan." ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani. [[t6-fitur-teknis]] mengulang larangan itu untuk salinan, ringkasan, dan sinyal.
 
 Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Dibaca kata per kata, aturan itu melarang skor membaca salinan. Halaman ini membacanya lebih sempit, sebagai aturan untuk uang dan saldo (Penalaran).
 

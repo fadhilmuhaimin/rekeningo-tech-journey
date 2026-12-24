@@ -390,7 +390,7 @@ describe("halaman yang dikutip: ADR 37, 45, 50, 59, 62, aturan Pak Hadi, dan PRD
     expect(badan).toContain(`Aturan Pak Hadi di PRD v5 menulis: "${kedua}" ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani.`);
     expect(badan).toContain("Dibaca kata per kata, aturan itu melarang skor membaca salinan. Halaman ini membacanya lebih sempit, sebagai aturan untuk uang dan saldo (Penalaran).");
     expect(hal62).toContain("Salinan, ringkasan, dan sinyal hanya untuk dilihat, bukan untuk memutuskan (syarat Pak Hadi di [[t5-prd]])");
-    expect(badan).toContain("[[t6-fitur-teknis]] mengulangnya untuk salinan, ringkasan, dan sinyal.");
+    expect(badan).toContain("[[t6-fitur-teknis]] mengulang larangan itu untuk salinan, ringkasan, dan sinyal.");
     const a2 = cari(/^2\. Semua yang memutuskan uang dibaca dari primary di dalam transaction: ([^.]+)\./m, hal55, "aturan 2 ADR 46")[1]!;
     expect(a2.split(/, (?:dan )?/)).toHaveLength(3);
     expect(a2).not.toMatch(/skor/i);
@@ -675,7 +675,7 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
     expect(baca("situs/lama/widgets/banding.js")).toContain("Pilih fitur, lihat siapa yang mengerjakannya");
     expect(coba).toContain("Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu. Permintaan skor dari Pembayaran sama di tiap bentuk, jadi tidak ikut dihitung.");
     expect(panggilan[lJedaNol]).toBe("# Panggilan dari client ke pintu masuk (satu POST per transaksi) sama di kedua versi dan tidak ikut dihitung di bawah.");
-    expect(badan).toContain(`dan turun ke ${jeda} ms bila ketiganya dipanggil bersamaan (Hitungan atas Asumsi, Tidak dijalankan). Jadi alasan menolaknya di ADR 67 bukan latensi.`);
+    expect(badan).toContain(`jadi alasan menolaknya di ADR 67 bukan latensi. Bila ketiganya dipanggil bersamaan, batas bawahnya turun ke ${jeda} ms (Hitungan atas Asumsi, Tidak dijalankan).`);
     expect(coba).toContain("Kata sesudah Asumsi menyebut asalnya: *desain* dari ADR 67, *produk* dari PRD v6, *cerita* atau *naskah* dari cerita, dan *lab* dari lab Tahap 5.");
     // hanya kata yang diartikan di sana yang boleh mengikuti "Asumsi" di dalam kurung
     expect([...new Set([...badan.matchAll(/\(Asumsi ([a-z]+)/g)].map((m) => m[1]!))].sort()).toEqual(["cerita", "desain", "lab", "naskah", "produk"]);
