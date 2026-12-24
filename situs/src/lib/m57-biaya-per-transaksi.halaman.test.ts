@@ -1,7 +1,7 @@
 // Penjaga halaman 6.9 (keputusan 1742 sampai 1744, tinjauan 1745): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim negatif,
 // diagram Rantai t6-m57-inti.json, widget banding t6-m57-banding.json, kartu Cek diri, dan baris riset di m57-biaya-per-transaksi.mdx.
 // Nilai diturunkan dari naskah Tahap 6 (baris M57, ADR 67, baris Skor risiko dan Transaksi uang di tabel beban, tabel tim, peta halaman), registry,
-// halaman yang dikutip (4.13, 4.29, 5.1, 5.5, 5.13, 5.28, 5.29, 6.1, 6.2, 6.4), rekaman labs/t5-gabung/output, kode labs/t5-gabung, dan baris riset.
+// halaman yang dikutip (4.13, 4.29, 5.1, 5.5, 5.13, 5.28, 5.29, 6.1, 6.2, 6.4, 6.8), rekaman labs/t5-gabung/output, kode labs/t5-gabung, dan baris riset.
 // Dua lapis: (1) nilai turunan dan kalimat berangka diperiksa terhadap sumbernya; (2) kata-kata halaman, JSON, dan kartu dikunci per baris di
 // m57-biaya-per-transaksi.halaman.nilai.ts. Lapis 2 bisa dimatikan (TANPA_KUNCI=1, TANPA_SIDIK=1) untuk mutasi tanpa kunci, dan dibuat ulang sesudah
 // teks sengaja diubah: PERBARUI_KUNCI=1 vitest run src/lib/m57-biaya-per-transaksi.halaman.test.ts.
@@ -55,6 +55,7 @@ const hal529 = dok("tahap-5/m51-prd-v6");
 const hal61 = dok("tahap-6/prd-v6");
 const hal62 = dok("tahap-6/fitur-ke-teknis");
 const hal64 = dok("tahap-6/m53-laporan-kosong");
+const hal68 = dok("tahap-6/keamanan-13-data-per-negara");
 interface Simpul { id: string; label: string; sub?: string }
 interface Banding {
   judul: string;
@@ -447,7 +448,10 @@ describe("ADR 67: keputusan, opsi, dan ambang sesuai baris ADR 67 naskah", () =>
     expect(aturan[5]).toContain("(Asumsi desain)");
     expect(adrKeputusan).toContain("Fitur lintas wilayah hanya sinyal pseudonim (ADR 66)");
     expect(aturan[6]).toBe("7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66: pseudonim perangkat, jumlah akun, dan jendela waktu ([[t6-residensi]]).");
-    if (dari("t6-residensi").ada) expect(dok("tahap-6/keamanan-13-data-per-negara")).toContain("pseudonim perangkat, jumlah akun, dan jendela waktu");
+    const isi66 = cari(/^3\. Sinyal fraud yang melintas berisi tiga hal: ([^.]+)\./m, hal68, "aturan 3 ADR 66")[1]!;
+    expect(aturan[6]).toContain(`hanya sinyal pseudonim dari ADR 66: ${isi66} (`);
+    expect(hal68).toContain("[[t6-m57]] menaruh skor risiko dalam satu proses yang membaca salinan fitur, termasuk jumlah lintas negara ini.");
+    expect(hal68).toContain(`Jumlahnya boleh tertinggal sampai ${batasUmur} detik (Asumsi, [[t6-m57]])`);
     expect(aturan[5]).toContain("Hal yang sama berlaku bila proses skor tidak menjawab sampai batas tunggu Pembayaran (aturan 7 di [[t5-service]]).");
     expect(hal513).toMatch(/^7\. Tiap panggilan ke service lain punya batas tunggu dan jawaban gagal yang ditentukan\./m);
     expect(aturan[5]).toContain("Transaksi yang lewat tanpa skor dicatat dan dinilai sesudah skor kembali (Asumsi desain).");
