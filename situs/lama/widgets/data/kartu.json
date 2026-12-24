@@ -4637,7 +4637,7 @@
   "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
   "url": "tahap-6/sengaja-belum/",
   "tanya": "PRD v6 meminta multi-region, dan ADR 64 memasangnya. Kenapa butir 2 tetap ada di daftar tunda?",
-  "jawab": "ADR 64 memasang aktif-pasif: satu wilayah menerima tulis, dan pasangannya menunggu sampai failover. Yang tersisa adalah aktif-aktif, dan PRD v6 menulisnya di luar lingkup. Pemicunya baru: PRD meminta RTO wilayah yang lebih pendek daripada latihan failover terbaik."
+  "jawab": "ADR 64 memasang aktif-pasif: satu wilayah menerima tulis, dan pasangannya menunggu sampai failover. Yang tersisa adalah aktif-aktif, dan PRD v6 menulisnya di luar lingkup. Pemicunya baru: PRD meminta RTO wilayah yang lebih pendek daripada waktu latihan failover terbaik."
  },
  {
   "id": "t6-adr-69-2",

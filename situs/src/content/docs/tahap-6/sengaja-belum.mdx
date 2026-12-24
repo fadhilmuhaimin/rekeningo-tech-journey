@@ -129,7 +129,7 @@ Dua belas baris itu bisa dijawab dengan tiga cara.
 
 Opsi A kalah bila angkanya memang lebih buruk, bukan karena terdengar berat. Empat baris bisa dihitung dengan masukan yang sama:
 
-- **Baris 3, server database.** Enam service di tiga negara berarti 6 × 3 = 18 database. ADR 64 memakai satu primary dan dua standby sinkron, jadi 18 × 3 = 54 server, lawan 3 × 3 = 9 sekarang. Platform dan SRE berjumlah 11 orang: 54 ÷ 11 = 4,9 server per orang, lawan 9 ÷ 11 = 0,8.
+- **Baris 3, server database.** Enam service di tiga negara berarti 6 × 3 = 18 database. ADR 64 memakai satu primary dan dua standby sinkron, jadi 18 × 3 = 54 server, lawan 3 × 3 = 9 sekarang. Untuk 11 orang di Platform dan SRE, itu 54 ÷ 11 = 4,9 server per orang, lawan 9 ÷ 11 = 0,8. Tiap server boleh lebih kecil, tetapi jumlah yang dirawat tidak berubah.
 - **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka 2026-12-24). Dengan 30 pod tiap service, itu 6 × 30 = 180 proxy. Mode ambient memakai satu proxy per node, dan jumlah node tidak ditulis di cerita.
 - **Baris 2, aktif-aktif.** Merchant besar tetap memakai 35% batas satu akun pada 1.000 km. Supaya tidak ada pembayaran yang tertimpa, dua wilayah harus sepakat dulu atas urutan tulisan ke akun yang sama. Tiap commit tetap menunggu RTT yang sama ([[t6-m55]]). Yang membaik adalah waktu pindah wilayah, dan yang bertambah adalah kerja menangani konflik tulis.
 - **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, 34,7 per detik. Azure menyarankan menimbang ulang sharding bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka 2026-12-24). Transfer antar akun di dua shard termasuk beban seperti itu.
@@ -215,6 +215,7 @@ pgbench -n -f bayar.sql -c 60 -j 4 -T 600 -R 417 -P 10 ledger
 
 Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, dengan perintah yang sama seperti `CatatJurnal` di lab: satu jurnal, dua posting, dan saldo dua buku dalam satu transaction.
 
+- `-n` melewati vacuum untuk tabel bawaan `pgbench` yang tidak dipakai di sini, `-j 4` memakai empat thread, dan `ledger` adalah nama database uji.
 - `-R 417` menjadwalkan 417 transaksi per detik, yaitu 416,7 dibulatkan ke atas.
 - `-T 600` menjalankannya 10 menit. Dokumentasinya menulis jangan percaya tes yang hanya berjalan beberapa detik.
 - `-c 60` membuka 60 sesi, sama dengan server pool di ADR 52 ([[t5-pooler]]).
@@ -269,7 +270,7 @@ Tiap baris menulis kejadian atau angka yang membuka ADR baru. Kolom terakhir ada
 | Yang ditunda | Salah saat | Alat ukur | Angka Tahap 6 | Dibaca tim |
 |---|---|---|---|---|
 | 1. Service mesh penuh | Satu tujuan kritis butuh identitas atau retry yang tidak bisa diberi template, dan service memakai cara kedua | Cara memuat sertifikat tiap service, di service catalog | Empat tujuan kritis dan satu cara di template (Ilustrasi). Sebelum ADR 61 ada tiga cara | Platform |
-| 2. Aktif-aktif | PRD meminta RTO wilayah yang lebih pendek daripada latihan failover terbaik | Catatan waktu latihan tiap kuartal (ADR 64) | PRD v6 menulis aktif-aktif di luar lingkup. RTO wilayah 30 menit (Asumsi produk), dan latihannya belum pernah dicatat | SRE |
+| 2. Aktif-aktif | PRD meminta RTO wilayah yang lebih pendek daripada waktu latihan failover terbaik | Catatan waktu latihan tiap kuartal (ADR 64) | PRD v6 menulis aktif-aktif di luar lingkup. RTO wilayah 30 menit (Asumsi produk), dan latihannya belum pernah dicatat | SRE |
 | 3. Database terpisah per service | Dua service saling memperlambat di satu database negara, terbaca dari L per schema | `pg_stat_statements` per role | L per schema belum terbaca. Seluruh request negara terbesar menahan 166,7 koneksi (Hitungan atas Asumsi) | Platform |
 | 4. Sharding di dalam satu negara | Satu primary tidak menampung tulis 416,7 transaksi uang per detik (2 transaksi: 277,8) | `pgbench` di server sungguhan. `make beban` di lab hanya memberi batas di laptop | Belum terukur | Ledger dan Tabungan |
 | 5. BFF terpisah dan GraphQL | Satu layar app butuh lebih dari 3 request berurutan | Trace app per layar | Belum diukur | Akun |
@@ -294,7 +295,7 @@ Kelima pengukuran di blok Wujud di kode dan L per schema masih kosong. Sampai an
 <details class="success">
 <summary>Jawaban</summary>
 
-ADR 64 memasang aktif-pasif: satu wilayah menerima tulis, dan pasangannya menunggu sampai failover. Yang tersisa adalah aktif-aktif, dan PRD v6 menulisnya di luar lingkup. Pemicunya baru: PRD meminta RTO wilayah yang lebih pendek daripada latihan failover terbaik.
+ADR 64 memasang aktif-pasif: satu wilayah menerima tulis, dan pasangannya menunggu sampai failover. Yang tersisa adalah aktif-aktif, dan PRD v6 menulisnya di luar lingkup. Pemicunya baru: PRD meminta RTO wilayah yang lebih pendek daripada waktu latihan failover terbaik.
 
 </details>
 
