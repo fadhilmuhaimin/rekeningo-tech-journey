@@ -5349,9 +5349,9 @@
         "t6-tim-infra",
         "t5-adr-60"
       ],
-      "menit": 20,
-      "ada": false,
-      "nomor": "6.11"
+      "ada": true,
+      "nomor": "6.11",
+      "menit": 23
     },
     {
       "id": "t6-penutup",
