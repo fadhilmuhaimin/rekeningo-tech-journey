@@ -4605,7 +4605,7 @@
   "judul": "6.8 Keamanan 13: Data per negara, kunci per wilayah, fraud lintas negara + ADR 66",
   "url": "tahap-6/keamanan-13-data-per-negara/",
   "tanya": "Tiga negara melihat 12, 14, dan 12 akun di empat perangkat yang sama. Hitungan apa yang harus digabung, dan data apa yang tetap di negaranya?",
-  "jawab": "Yang digabung jumlah akun per perangkat: paling banyak 4 di satu negara, dan 9 sampai 10 di tiga negara (Hitungan atas Ilustrasi). Nama, nomor identitas, saldo, dan daftar akun tetap di negaranya. Yang melintas hanya pseudonim perangkat, jumlah, dan jendela waktu."
+  "jawab": "Yang digabung jumlah akun per perangkat: paling banyak 4 di satu negara, dan 9 sampai 10 di tiga negara (Hitungan atas Ilustrasi). Nama, nomor identitas, saldo, dan daftar akun tetap di negaranya. Data yang melintas hanya pseudonim perangkat, jumlah, dan jendela waktu."
  },
  {
   "id": "t6-residensi-2",
@@ -4613,7 +4613,7 @@
   "judul": "6.8 Keamanan 13: Data per negara, kunci per wilayah, fraud lintas negara + ADR 66",
   "url": "tahap-6/keamanan-13-data-per-negara/",
   "tanya": "KEK dipisah per wilayah, sedangkan kunci sinyal dipakai tiga negara. Apa beda akibatnya bila salah satunya bocor?",
-  "jawab": "KEK yang bocor menyentuh arsip satu negara, 12 file per tahun. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara selama jendela rotasinya, 30 hari (Hitungan dan Asumsi desain, Tidak dijalankan)."
+  "jawab": "KEK yang bocor menyentuh backup dan arsip satu negara, dengan 12 file arsip per tahun. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara selama jendela rotasinya, 30 hari (Hitungan dan Asumsi desain, Tidak dijalankan)."
  },
  {
   "id": "t6-residensi-3",

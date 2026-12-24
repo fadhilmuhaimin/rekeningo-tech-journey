@@ -49,7 +49,7 @@
       "label": "Pemulihan wilayah",
       "sorot": { "pusat": ["graf", "kek", "arsip"], "adr66": ["cadangan", "arsip"] },
       "catatan": {
-        "pusat": "Wilayah pusat hilang: graf dan KEK hilang bersamanya. Arsip tiga negara, 36 file per tahun, menunggu satu KMS yang sama (Penalaran atas Asumsi, Tidak dijalankan).",
+        "pusat": "Wilayah pusat hilang: graf dan KMS untuk tiga negara terkena sekaligus. Arsip tiga negara, 36 file per tahun, menunggu pemulihan satu KMS yang sama, juga bila pusat punya pasangan (Penalaran atas Asumsi, Tidak dijalankan).",
         "adr66": "Wilayah satu negara hilang: ledgernya dilanjutkan standby di pasangan. Arsipnya, 12 file per tahun, menunggu cadangan KEK dibuka. Dua negara lain tidak tersentuh (Penalaran atas Asumsi, Tidak dijalankan)."
       },
       "nada": { "pusat": "warn" }
