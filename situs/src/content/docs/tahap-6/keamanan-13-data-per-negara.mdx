@@ -125,7 +125,7 @@ Bagian 4.3.1 memuat kasus yang paling dekat dengan rancangan ini. Beberapa organ
 
 Rekeningo tetap memakai pseudonim dengan dua pagar (Asumsi desain). Pseudonim diperlakukan sebagai data sensitif. Yang dikirim ke negara lain hanya jumlah akun per pseudonim, bukan daftar akunnya. Apakah pihak tanpa kunci tidak bisa membalik pseudonim ini belum bisa dijawab halaman ini [perlu verifikasi]: rancangannya belum ditinjau kriptografer.
 
-**Satu kunci dipakai bersama.** Supaya pseudonimnya cocok, tiga negara memakai kunci sinyal yang sama. KEK yang bocor menyentuh arsip satu negara. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara, dengan 10.000.000 user terdaftar (Asumsi, [[t6-prd]]).
+**Satu kunci dipakai bersama.** Supaya pseudonimnya cocok, tiga negara memakai kunci sinyal yang sama. KEK yang bocor menyentuh arsip dan backup satu negara. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara, dengan 10.000.000 user terdaftar (Asumsi, [[t6-prd]]).
 
 Kunci sinyal karena itu dirotasi tiap 30 hari (Asumsi desain). Pseudonim dari kunci lama tidak cocok dengan pseudonim dari kunci baru. Jadi rotasi membatasi umur kebocoran, dan ia sekaligus membatasi graf lintas negara ke 30 hari terakhir (Penalaran, Tidak dijalankan). Kejadian 6 menit muat di jendela itu, kecuali bila ia melewati saat kunci berganti.
 
@@ -171,7 +171,7 @@ Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final
 
 KEK yang diduga bocor adalah kejadian lain. NIST menulis bahwa semua bahan kunci yang terkena perlu diganti (bagian 8.2.2 dokumen yang sama). Data key yang pernah dibungkus KEK itu ikut diganti, jadi file arsip dan backup yang memakainya dienkripsi ulang (Penalaran).
 
-Urutannya menentukan apakah data lama masih terbuka. Pada rotasi rutin yang dibungkus ulang hanya data key, dan file lama tetap terbuka (ADR 57 aturan 5). Pada pencabutan, versi lama KEK dihapus paling akhir dengan `trim`. Rekaman Tahap 5 menunjukkan arsip yang belum dibungkus ulang tidak terbuka lagi sesudah perintah itu (`rotasi.txt` bagian E).
+Urutannya menentukan apakah data lama masih terbuka. Pada rotasi rutin, yang dibungkus ulang hanya data key, dan file lama tetap terbuka (ADR 57 aturan 5). Pada pencabutan, versi lama KEK dihapus paling akhir dengan `trim`. Rekaman Tahap 5 menunjukkan arsip yang belum dibungkus ulang tidak terbuka lagi sesudah perintah itu (`rotasi.txt` bagian E).
 
 Salinan di pasangan mengikuti urutan yang sama. Snapshot lama yang masih memuat KEK itu dibuang sesudah snapshot baru terbukti bisa dibuka (Penalaran, Tidak dijalankan).
 
@@ -181,7 +181,7 @@ ADR 57 menulis satu file arsip per bulan, yaitu 12 per tahun untuk satu negara. 
 
 ADR 66 memakai empat pecahan dengan ambang tiga: dua dipegang tim Security dan dua tim SRE. Satu tim hanya punya dua pecahan, jadi tidak bisa membukanya sendirian (Asumsi desain).
 
-Pecahan tidak disimpan di wilayah asal maupun di wilayah pasangan. Di wilayah asal ia hilang bersama kuncinya. Di pasangan ia bertemu snapshot, padahal ADR 57 meminta supaya satu salinan tidak membawa keduanya.
+Pecahan tidak disimpan di wilayah asal maupun di wilayah pasangan. Di wilayah asal ia hilang bersama kuncinya. Di pasangan ia bertemu snapshot dan file arsip, jadi satu salinan membawa semuanya. ADR 57 menulis pemisahan itu sebagai pertanyaan terbuka.
 
 Harganya dua. Bila satu tim tidak terjangkau seluruhnya, dua pecahan yang tersisa juga di bawah ambang. Dokumentasi yang sama menulis bahwa server yang dimulai ulang harus dibuka lagi dengan pecahan. Jadi tiga pemegang juga dibutuhkan tiap kali OpenBao di wilayah asal dimulai ulang (Penalaran, Tidak dijalankan).
 

@@ -349,7 +349,7 @@ describe("halaman yang dikutip: 4.25, 5.26, 5.28, 5.30, 6.1, dan rekaman labs/t5
     expect(hal526).toContain("tempat KEK dan tempat file arsip di produksi supaya satu salinan tidak membawa keduanya");
     sekali(badan, "ADR 57 menulis tempat KEK dan tempat file arsip di produksi sebagai belum diputuskan ([[t5-kms]]). ADR 59 menulis lokasi data sebagai syarat yang mendahului biaya ([[t5-onprem]]).");
     expect(hal528).toContain("Data yang harus tinggal di lokasi tertentu adalah syarat yang mendahului biaya.");
-    sekali(badan, "Pecahan tidak disimpan di wilayah asal maupun di wilayah pasangan. Di wilayah asal ia hilang bersama kuncinya. Di pasangan ia bertemu snapshot, padahal ADR 57 meminta supaya satu salinan tidak membawa keduanya.");
+    sekali(badan, "Pecahan tidak disimpan di wilayah asal maupun di wilayah pasangan. Di wilayah asal ia hilang bersama kuncinya. Di pasangan ia bertemu snapshot dan file arsip, jadi satu salinan membawa semuanya. ADR 57 menulis pemisahan itu sebagai pertanyaan terbuka.");
   });
 
   test("ADR 57 aturan 5, 7, dan 8: backup database ikut pola envelope, rotasi rutin tidak menyentuh file, dan versi yang di-trim tidak kembali", () => {
@@ -358,7 +358,7 @@ describe("halaman yang dikutip: 4.25, 5.26, 5.28, 5.30, 6.1, dan rekaman labs/t5
     expect(hal526).toMatch(/\n5\. Rotasi KEK berurutan: `rotate`, `rewrap` semua data key, .*`trim`/);
     expect(hal526).toContain("Data key terbungkus versi 2, file tidak berubah (bagian C)");
     sekali(badan, "Data key yang pernah dibungkus KEK itu ikut diganti, jadi file arsip dan backup yang memakainya dienkripsi ulang (Penalaran).");
-    sekali(badan, "Pada rotasi rutin yang dibungkus ulang hanya data key, dan file lama tetap terbuka (ADR 57 aturan 5). Pada pencabutan, versi lama KEK dihapus paling akhir dengan `trim`.");
+    sekali(badan, "Pada rotasi rutin, yang dibungkus ulang hanya data key, dan file lama tetap terbuka (ADR 57 aturan 5). Pada pencabutan, versi lama KEK dihapus paling akhir dengan `trim`.");
     const rotasi = baca("labs/t5-kms/output/rotasi.txt");
     const e = rotasi.slice(rotasi.indexOf("# --- E. trim"), rotasi.indexOf("# --- F. "));
     expect(e).toContain("posting_lalu_01, yang tidak sempat dibungkus ulang, tidak bisa dibuka lagi sesudah trim.");
@@ -516,6 +516,7 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
     const m = cari(/<p class="meta">Baca (\d+) menit · coba (\d+) menit · Prasyarat: \[\[t6-m56\]\], \[\[t5-kms\]\] · Jalur inti<\/p>/, mdx, "meta");
     expect(Number(m[1]) + Number(m[2])).toBe(h.menit);
     expect(h.masalah).toMatch(/^Skor tiap negara hanya melihat sebagian akun .* keluar dari wilayahnya \(Asumsi produk\)$/);
+    expect(front).toContain("dan satu graf pusat membawa data identitas keluar dari wilayahnya. ADR 66 menulis apa yang tinggal, apa yang melintas, dan di mana kuncinya.");
     expect(front).toContain(`Minggu ${minggu}. Skor tiap negara hanya melihat sebagian dari ${totalAkun} akun di ${KATA[perangkat]} perangkat`);
   });
 
@@ -586,6 +587,13 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
       { pusat: ["graf", "kek", "arsip"], adr66: ["cadangan", "arsip"] },
       { pusat: ["kek", "arsip"], adr66: ["kek", "arsip"] },
     ]);
+    // label dan keterangan tiap simpul: dikunci literal, karena widget menampilkannya tanpa teks halaman di sampingnya
+    expect(banding.judul).toBe("Satu tempat pusat lawan ADR 66: di mana data, catatan, dan kuncinya");
+    expect(banding.opsi.map((o) => o.nama)).toEqual(["A · Semua di wilayah pusat (yang dikira)", "ADR 66 (yang dipilih)"]);
+    expect(banding.opsi.map((o) => o.baris.flat().map((s) => `${s.id}: ${s.label} | ${s.sub}`))).toEqual([
+      ["staf: Staf dari negara mana pun | satu back office untuk tiga negara", "graf: Satu graf akun-perangkat | data identitas tiga negara di wilayah pusat", "catat: Satu audit_log | di database pusat", "kek: Satu KEK | di KMS wilayah pusat", `arsip: ${negara * filePerTahun} file arsip per tahun | tiga negara × ${filePerTahun} bulan`],
+      ["staf: Staf negara lain | meminta ke back office negara pemilik", "aturan: Kebijakan negara pemilik | paket berversi, bawaannya menolak", "catat: audit_log negara pemilik | baris ditulis sebelum data dibuka", "kek: KEK per wilayah | di KMS wilayah negara itu", "cadangan: Cadangan KEK terenkripsi | di wilayah pasangan yang diizinkan", `arsip: ${filePerTahun} file arsip per tahun | satu negara × ${filePerTahun} bulan`],
+    ]);
     expect(banding.fitur[1]!.catatan.pusat).toMatch(/^Wilayah pusat hilang: graf dan KMS untuk tiga negara terkena sekaligus\. .* menunggu pemulihan satu KMS yang sama, juga bila pusat punya pasangan \(/);
     expect(banding.fitur[0]!.catatan.adr66).toContain("Baris audit ditulis di negara pemilik sebelum data dibuka, dan penolakan juga dicatat");
   });
@@ -597,7 +605,10 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
     expect(r.sumber.teks).toBe("Ilustrasi dan Asumsi desain ADR 66");
     expect(r.baris.map((b) => b.simpul.map((s) => s.teks))).toEqual([["Skor per negara", `${totalAkun} akun terlewat`], ["Data di negaranya", "Jumlah melintas", `${totalAkun} akun terlihat`]]);
     expect(r.baris[0]!.simpul[0]!.sub).toBe(`melihat ${perNegara[0]}, ${perNegara[1]}, dan ${perNegara[2]} akun`);
-    expect(r.baris[0]!.sub).toBe(`cerita, minggu ${minggu}`);
+    expect(r.judul).toBe("Data tinggal, jumlah melintas");
+    expect(r.baris.map((b) => [b.label, b.sub])).toEqual([["Kejadian", `cerita, minggu ${minggu}`], ["ADR 66", "keputusan"]]);
+    expect(r.baris.flatMap((b) => b.simpul.map((s) => s.sub)).slice(1)).toEqual([`di ${KATA[perangkat]} perangkat yang sama`, "wilayah rumah dan pasangan yang diizinkan", "per pseudonim perangkat", "tanpa nama dan nomor identitas"]);
+    expect(r.catatan).toMatch(/Baris bawah adalah isi ADR 66 \(Asumsi desain\): tidak satu pun dijalankan di lab\.$/);
     expect(r.baris.flatMap((b) => b.simpul.map((s) => s.nada))).toEqual(["biasa", "warn", "good", "good", "good"]);
   });
 
@@ -606,6 +617,22 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
     expect(kartu.map((k) => k.id)).toEqual([1, 2, 3, 4, 5].map((n) => `t6-residensi-${n}`));
     expect(kartu.map((k) => k.tanya.replace(/`/g, ""))).toEqual(soal.map((s) => s.replace(/`/g, "")));
     for (const k of kartu) expect(k.url).toBe("tahap-6/keamanan-13-data-per-negara/");
+    const jawab = [...blok("Kunci").matchAll(/<summary>Jawaban<\/summary>\n\n([\s\S]*?)\n\n<\/details>/g)].map((m) => m[1]!);
+    const polos = (x: string) => x.replace(/`/g, "").trim();
+    expect(kartu.map((k) => polos(k.jawab)), "jawaban kartu sama dengan Cek diri").toEqual(jawab.map(polos));
+  });
+
+  test("teks tautan luar menyebut sumbernya, dan tidak ada kalimat yang tertulis dua kali di luar soal yang diulang", () => {
+    const teks = [...badan.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)].map((m) => [m[1]!, m[2]!] as const);
+    const kata: [RegExp, RegExp][] = [
+      [/NIST\.SP\.800-188/, /^NIST SP 800-188/], [/800-57|800\/57/, /^NIST SP 800-57 Part 1 Rev\. 5/], [/seal\.mdx/, /^OpenBao v2\.7\.2: seal$/], [/postgresql\.org/, /^PostgreSQL 17: /],
+      [/azure\/architecture/, /^Azure: pola Sharding/], [/opa\/releases/, /^OPA: rilis$/], [/docs\/integration/, /^OPA: integrasi$/], [/management-bundles/, /^OPA: bundles$/],
+      [/Settings\.Secure/, /^Android: Settings\.Secure$/], [/identifierforvendor/, /^Apple: identifierForVendor$/], [/geo-key-manager/, /Inside Geo Key Manager v2$/],
+    ];
+    for (const [t, u] of teks) expect(t, u).toMatch(kata.find(([k]) => k.test(u))![1]);
+    const kalimat = badan.replace(/^(\||import |<|- \[ \]).*$/gm, "").replace(/^(\d\. |\*\*\d\.\*\* |- )/gm, "").split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter((x) => x.length > 30);
+    const ganda = [...new Set(kalimat.filter((x, i) => kalimat.indexOf(x) !== i))];
+    for (const g of ganda) expect(g.endsWith("?") || /^(Tiga negara melihat|Staf negara pertama ingin membuka)/.test(g), `kalimat ganda: ${g}`).toBe(true);
   });
 
   test("istilah dan ID: tanpa kata berarti ganda, tanpa ID riset, nomor keputusan, atau PR; tanpa nama negara, regulator, atau undang-undang", () => {
@@ -717,7 +744,7 @@ describe("penutup celah mutasi: nomor, daftar, sel tabel, kata penentu, dan kuti
     ]);
   });
 
-  test("kata penentu: jumlah kata yang membalik atau membatasi arti sama dengan yang ditinjau, di halaman, banding, dan Rantai", () => {
+  test("kata penentu: jumlah kata yang membalik atau membatasi arti, kata bilangan, dan nama yang mudah tertukar sama dengan yang ditinjau, di halaman, banding, dan Rantai", () => {
     const n = (teks: string) => KATA_KUNCI.map((k) => teks.toLowerCase().split(/[^a-z-]+/).filter((x) => x === k).length);
     expect(n(front + badan)).toEqual(KATA_PENENTU.halaman);
     expect(n(JSON.stringify(banding))).toEqual(KATA_PENENTU.banding);
