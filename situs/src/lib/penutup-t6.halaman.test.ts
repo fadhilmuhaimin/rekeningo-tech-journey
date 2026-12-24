@@ -340,6 +340,15 @@ const KEPUTUSAN: [number, string, string][] = [
 const adaHalaman = (id: string): boolean => per(id).ada === true;
 
 describe("empat belas kalimat Tahap 6: naskah, halaman asal, dan rekaman", () => {
+  // Sesudah 6.12 masuk, kalimat status di halaman Cerita Rekeningo tidak boleh tertinggal dari registry (keputusan 1757).
+  test("halaman Cerita Rekeningo menulis status enam tahap menurut registry, dan rekaman yang dikutip Tahap 6 dari lab Tahap 1 sampai 5", () => {
+    const indeks = baca("situs/src/content/docs/cerita/index.mdx");
+    const bernomor = (registry.halaman as { nomor?: string; ada?: boolean }[]).filter((h) => /^[1-6]\.\d+$/.test(h.nomor ?? ""));
+    expect(bernomor.length).toBeGreaterThan(180);
+    expect(bernomor.filter((h) => !h.ada).map((h) => h.nomor)).toEqual([]);
+    expect(indeks).toContain("Keenam tahap sudah ditulis penuh, dari PRD v1 sampai [[t6-penutup]]. Tahap 6 adalah proyeksi tanpa lab sendiri, dan rekaman yang dikutipnya berasal dari Tahap 1 sampai 5: mulai dari [[T6]].");
+    expect(indeks).not.toMatch(/sedang ditulis|saat tahapnya ditulis/i);
+  });
   test("empat belas butir berurut, sejajar dengan tabel bagian 5 naskah dan kejadiannya", () => {
     expect(tabelNaskah.length).toBe(14);
     expect(butirSemua.map((b) => b.no)).toEqual(tabelNaskah.map((_, i) => i + 1));
