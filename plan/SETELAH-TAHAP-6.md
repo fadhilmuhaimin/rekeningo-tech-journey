@@ -99,3 +99,42 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - 6.8: rumah kunci sinyal di pasangan saat wilayah asal hilang belum ditulis. Skor lintas negara di pasangan butuh kunci itu.
 - 6.10: empat orang Security tidak punya rotasi jaga, sedangkan ADR 66 butuh tiga dari empat pemegang pecahan tiap kali OpenBao dimulai ulang. Halaman 6.10 bisa menyebutnya.
 - 6.8: judul H1 tiga baris di 375 px. Margin layar pertama 53 px sesudah 6.7 merge. Jangan menambah baris di atas Inti.
+
+## Dari PR subagen (dilipat tools/lipat_masuk.py)
+
+- 6.2 menulis baris Akun panas "bersandar pada satu komentar kode". Kalimat itu tidak bertentangan dengan 6.6, tetapi PostgreSQL 17 §26.2.8.3 menulis hal yang sama di dokumentasi: tambahkan tautannya di 6.2.
+- Penjaga 6.6: urutan kalimat di dalam satu paragraf hanya dijaga sidik teks, bukan tes turunan.
+- Widget alur bersama: di langkah terakhir tombol Berikutnya mati dan fokus jatuh ke `<body>` (diukur lagi di 6.6; butir lama SETELAH-TAHAP-3 dan 4).
+- Entri glosarium "Pasangan wilayah" terbalik dari pemakaian halaman 6.2 dan 6.6 ("wilayah pasangan"), jadi tooltip-nya tidak pernah menempel: ganti kunci menjadi "Wilayah pasangan".
+- Tooltip "merchant" menulis "Di Tahap 1 sampai 3 merchant adalah warung", yang tidak menolong pembaca Tahap 6 (kosmetik, berlaku juga di 6.2).
+- Rantai ringkas 6.6 punya dua baris data yang membungkus menjadi empat garis di 360 px tanpa meluap (`ukur-rantai.mjs`, dicetak saja).
+- 6.9: `banding.js` menulis "Pilih fitur, lihat siapa yang mengerjakannya" sebagai teks tetap, padahal di 6.9 fitur berarti ringkasan data skor. Halaman menambal dengan dua kalimat. Usul: judul kecil widget diambil dari JSON.
+- 6.9: banding membuka tombol pertama saat dimuat dan tebak lewat lipatan bisa dibuka tanpa memilih. Halaman menaruh jawabannya di tombol kedua (Latensi).
+- 6.9: anggaran per panggilan ditulis 8,33 ms (sama dengan rekaman dan 5.13), sedangkan 6.2 dan naskah menulis 8,3.
+- `situs/data/halaman-istilah/finops.json`: halaman FinOps Foundation kini bertanda "Updated: December 2026" dan definisinya menambah keputusan berbasis data dan akuntabilitas keuangan. Tanggal buka di halaman istilah masih 2026-11-06.
+- Glosarium tidak punya entri Broker dan serverless; 6.9 mengartikan keduanya di tempat.
+- 6.9: umur sinyal lintas negara (ADR 66) belum punya aturan di ADR 67. Aturan 5 hanya menghitung tiga domain di wilayah yang sama.
+- 6.9: ADR 67 tidak menulis dari mana salinan fitur terisi sesudah failover ke wilayah pasangan (ADR 64). Menurut aturan 6 batas nominal rendah berlaku sampai salinannya terisi.
+- 6.9: baris kedua Rantai Inti memakai panah untuk tiga isi ADR 67 yang tidak berurutan.
+- 5.13: kasus Prime Video belum menulis bahwa perpindahan itu juga mengganti serverless dengan EC2 dan ECS.
+- Subjudul widget banding selalu "Pilih fitur, lihat siapa yang mengerjakannya", padahal tombolnya pengaturan jaga; halaman menjelaskannya dengan satu kalimat. Perbaikan di komponen: subjudul dari JSON.
+- Tooltip Merchant terpasang di nama tim Merchant dan rumpunnya (8 kali), dengan arti pihak yang menerima pembayaran; sama seperti di 6.1.
+- Rantai ringkas di Inti menjadi empat garis di 360 dan 375 px, sama dengan enam halaman Tahap 6 lain (dicetak saja oleh `ukur-rantai.mjs`).
+- Tiap catatan widget banding masuk satu wilayah `role=status` berisi satu sampai dua kalimat (komponen bersama).
+- Tabel opsi ADR 68 (enam kolom) digulir horizontal di dalam wadahnya di HP, seperti 6.3 dan 6.5.
+- `eval_tahap.py adr 6` dan `bocor 6` berhenti dengan FileNotFoundError selama ada halaman Tahap 6 yang belum ditulis.
+- Kepala widget banding menulis "Pilih fitur, lihat siapa yang mengerjakannya", padahal di 6.11 pilihannya nilai K. Teksnya ada di `banding.js` dan dipakai semua halaman.
+- Tabel estimasi 6.11 punya sel rumus yang patah menjadi 8 sampai 10 baris di 375 px. Tabelnya tidak meluap, tetapi lebih enak dibaca bila rumusnya pindah ke bawah tabel.
+- 6.3 menulis rotasi sertifikat sebagai "Belum dijadwalkan". Sesudah 6.11 merge, kolom itu bisa menunjuk ke [[t6-adr-69]].
+- Catatan banding 6.11 sampai empat kalimat dalam satu wilayah `aria-live`, sedangkan skill visualisasi meminta satu. Banding lain di Tahap 5 dan 6 memakai dua atau tiga.
+- Rantai Inti 6.11 menaruh panah di antara dua hal yang tidak berurutan (Identitas service dan Aktif-pasif, 6 belum terukur dan 4 menunggu). Panahnya bawaan komponen.
+- Nilai K yang sama berlabel Ilustrasi di 5.30 dan Asumsi di 6.11 (diminta blok tugas). Pilih satu.
+- Tabel lima pengukuran di 6.12 menyalin sel Alat ukur 6.11, dan penjaganya membandingkannya. Ubah keduanya bersamaan.
+- 6.12: tombol Berikutnya menuju "Studi desain: laporan lapangan offline", di luar cerita. Halaman menjelaskannya satu kalimat. Usul: sesudah halaman terakhir Tahap 6 tampilkan beranda atau Kartu ulang.
+- 6.12: judul kecil `banding.js` ("Pilih fitur, lihat siapa yang mengerjakannya") tidak cocok untuk dimensi. Halaman menambal dengan satu kalimat, seperti 6.9 dan 6.10.
+- 6.12: baris Rantai "Uang" memakai panah untuk tiga pertanyaan yang tidak harus berurutan, dan di 360 dan 375 px Rantai menjadi tiga garis (delapan dari sebelas halaman Tahap 6 lebih dari dua garis).
+- "Asumsi desain" dipakai di sepuluh halaman Tahap 6 lain (6.10 menjelaskannya sendiri), padahal tidak ada di `/cara-pakai/`. Usul: tambahkan artinya di sana, atau ganti menjadi Asumsi.
+- `tools/cek_situs.sh`: `TAHAP_WAJIB` masih `1 2 3 4 5`. Rantai Tahap 6 diperiksa karena tahapnya lengkap, tetapi halaman Tahap 6 yang kembali "segera" tidak menggagalkan gerbang. Usul untuk DIRI-6: tambahkan 6, dan perluas `gejala` ke halaman `konsep` yang memuat kejadian.
+- 1.38 dan 2.5 masih menulis bahwa Tahap 6 belum punya asumsi (beban), padahal 6.2 dan 6.11 menulisnya sebagai Asumsi naskah. Yang benar: registry belum punya `asumsi` Tahap 6.
+- `eval_tahap.py coba` dan `bocor` berhenti dengan FileNotFoundError bila satu halaman tahap itu masih "segera".
+- `eval_tahap.py adr 6` mencetak 6.6 "opsi 0, KURANG", karena tabel opsinya disusun per baris, bukan per kolom.
