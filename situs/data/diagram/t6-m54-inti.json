@@ -1,0 +1,52 @@
+{
+  "id": "t6-m54-inti",
+  "judul": "Dari sembilan perubahan ke ADR 63",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Asumsi desain ADR 63"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 9",
+      "simpul": [
+        {
+          "teks": "9 perubahan",
+          "sub": "lima tim, 30 menit"
+        },
+        {
+          "teks": "Bayar gagal 2,0%",
+          "sub": "negara kedua, 22 menit",
+          "nada": "warn"
+        },
+        {
+          "teks": "Penyebab tak terbaca",
+          "sub": "tanpa satu daftar",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 63",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "Satu garis waktu",
+          "sub": "per negara, dengan pemilik",
+          "nada": "good"
+        },
+        {
+          "teks": "Canary 1%",
+          "sub": "bobot Gateway API",
+          "nada": "good"
+        },
+        {
+          "teks": "Rollback otomatis",
+          "sub": "analisis atas SLO",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 63 (Asumsi desain): tidak satu pun dijalankan untuk jalur pembayaran."
+}
