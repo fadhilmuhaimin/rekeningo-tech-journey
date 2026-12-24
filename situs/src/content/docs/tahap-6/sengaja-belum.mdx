@@ -43,7 +43,7 @@ Yakin dengan ketiganya? Lompat ke [[berikutnya]].
 
 ### Estimasi: angka yang berubah sesudah ADR 61 sampai 68
 
-[[t6-fitur-teknis]] menghitung beban sebelum masalah pertama datang. Sesudah itu ADR 64, 66, dan 67 mengubah beberapa hasilnya. Tabel ini memuat delapan besaran yang dipakai sebuah pemicu, dan tabel lengkapnya, tujuh belas baris, ada di 6.2.
+[[t6-fitur-teknis]] menghitung beban sebelum masalah pertama datang. Sesudah itu ADR 64, 66, dan 67 mengubah beberapa hasilnya. Tabel ini memuat delapan besaran yang dipakai dua belas butir, sebagai pemicu atau sebagai alasan menunda. Tabel lengkapnya, tujuh belas baris, ada di 6.2.
 
 Masukannya Asumsi: 10.000.000 user terdaftar, 20% aktif per hari, dan faktor puncak 10. Tiap user aktif membuat 60 request, 3 transaksi uang, dan 0,25 top-up per hari. Angka dalam kurung memakai 2 transaksi, angka registry Tahap 5 ([[t5-prd]]). Negara terbesar memegang 60% beban (Asumsi cerita).
 
@@ -76,7 +76,7 @@ Jeda 10 ms di rekaman adalah jeda buatan (Asumsi lab), bukan RTT antar wilayah d
 
 ADR 67 menghitung skor dalam satu proses, dan biayanya pindah ke pengisian salinan data ([[t6-m57]]). Di jalur skor itu tidak ada lagi lompatan antar service yang bisa dihemat gRPC (Penalaran).
 
-Batas koneksi dari pod ke pooler di ADR 52 juga sudah terlewati. Tujuh pod tiap service memberi 6 × 7 × 10 = 420 koneksi, lawan 400 ([[t6-prd]], Hitungan atas Asumsi). Perbaikannya mengubah nilai, bukan memasang komponen baru (Penalaran).
+Batas koneksi dari pod ke pooler di ADR 52 juga sudah terlewati. Tujuh pod tiap service memberi 6 × 7 × 10 = 420 koneksi, lawan 400 per instance pooler ([[t6-prd]], Hitungan atas Asumsi). Perbaikannya mengubah nilai, bukan memasang komponen baru (Penalaran).
 
 **Tiga kesimpulan.**
 
@@ -111,7 +111,7 @@ Dua terpenuhi sebagian, enam belum terukur, tiga tidak diminta, dan satu belum t
 
 ADR 69 karena itu memuat dua belas baris dengan nomor yang sama dengan ADR 60. Isinya sisa butir 1 dan 2, lalu butir 3 sampai 12. GraphQL masuk baris BFF, karena keduanya menjawab layar yang butuh banyak request.
 
-**Status:** diterima di akhir Tahap 6, sesudah ADR 68. Naskah tidak menulis tanggalnya. ADR ini meneruskan daftar tunda [[t2-adr-21]], [[t4-adr-45]], dan [[t5-adr-60]], dan tidak membatalkan ADR 61 sampai 68.
+**Status:** diterima di akhir Tahap 6, sesudah ADR 68. Naskah tidak menulis tanggalnya. ADR ini meneruskan daftar tunda [[t2-adr-21]], [[t3-adr-33]], [[t4-adr-45]], dan [[t5-adr-60]], dan tidak membatalkan ADR 61 sampai 68.
 
 </Blok>
 
@@ -132,9 +132,9 @@ Dua belas baris itu bisa dijawab dengan tiga cara.
 Opsi A kalah bila angkanya memang lebih buruk, bukan karena terdengar berat. Empat baris bisa dihitung dengan masukan yang sama:
 
 - **Baris 3, server database.** Enam service di tiga negara berarti 6 × 3 = 18 database. ADR 64 memakai satu primary dan dua standby sinkron, jadi 18 × 3 = 54 server, lawan 3 × 3 = 9 sekarang. Untuk 11 orang di Platform dan SRE, itu 54 ÷ 11 = 4,9 server per orang, lawan 9 ÷ 11 = 0,8. Tiap server boleh lebih kecil, tetapi jumlah yang dirawat tidak berubah.
-- **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka 2026-12-24). Dengan 30 pod tiap service, itu 6 × 30 = 180 proxy. Mode ambient memakai satu proxy per node, dan jumlah node tidak ditulis di cerita.
+- **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka 2026-12-24). Dengan 30 pod tiap service, itu 6 × 30 = 180 proxy. Mode ambient memakai satu proxy per node, ditambah proxy Envoy per namespace bila fitur di tingkat HTTP dibutuhkan. Jumlah node tidak ditulis di cerita.
 - **Baris 2, aktif-aktif.** Merchant besar tetap memakai 35% batas satu akun pada 1.000 km. Supaya tidak ada pembayaran yang tertimpa, dua wilayah harus sepakat dulu atas urutan tulisan ke akun yang sama. Tiap commit tetap menunggu RTT yang sama ([[t6-m55]]). Yang membaik adalah waktu pindah wilayah, dan yang bertambah adalah kerja menangani konflik tulis.
-- **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, 34,7 per detik. Azure menyarankan menimbang ulang sharding bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka 2026-12-24). Transfer antar akun di dua shard termasuk beban seperti itu.
+- **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, 34,7 per detik. Azure menyarankan menimbang ulang shard key, atau cocok tidaknya sharding, bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka 2026-12-24). Transfer antar akun di dua shard termasuk beban seperti itu.
 
 Semuanya Hitungan atas Asumsi dan Penalaran, Tidak dijalankan. Enam service berasal dari Tahap 5, dan 30 pod dari [[t6-prd]] (Asumsi desain). Service baru Tahap 6 tidak dihitung, jadi angkanya batas bawah.
 
@@ -149,7 +149,7 @@ Semuanya Hitungan atas Asumsi dan Penalaran, Tidak dijalankan. Enam service bera
 3. Pemicu yang terpenuhi membuka ADR baru dengan angka. Ia tidak otomatis memasang komponennya.
 4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit. Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.
 5. Satu komponen per masalah, dengan urutan [[t2-adr-21]]: query dan index, kerja lambat keluar dari request, cache baca, lalu instance. Sharding dan aktif-aktif ada di luar urutan itu.
-6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path.
+6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path, dan batas waktunya tanggal habis sertifikat pertama.
 7. Semua ambang berlabel Asumsi sampai ada ukuran dasar, seperti aturan 6 ADR 60.
 
 **Kenapa C, bukan A.** Enam baris belum punya angka, jadi memasangnya berarti membayar jawaban sebelum pertanyaannya diukur. A benar di satu keadaan: kapasitas satu primary ternyata di bawah 416,7, dan memecah database memakan waktu berbulan-bulan. Satu load test bisa menunjukkan keadaan itu dengan biaya lebih kecil daripada dua belas pemasangan (Penalaran).
@@ -181,11 +181,13 @@ Kalau layar app-mu memanggil tiga endpoint, periksa dulu apakah ketiganya bisa b
 
 [[t6-m52]] meninggalkan satu hal terbuka. ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya. *Rotasi* berarti mengganti sertifikat dan kuncinya sebelum masa berlakunya habis.
 
-Rotasi tidak cocok menjadi butir ke-13. Dua belas butir menunggu pemicu yang mungkin tidak pernah datang, sedangkan sertifikat punya tanggal habis. ADR 53 menulis akibatnya: semua panggilan dari service pemegangnya gagal di handshake ([[t5-mtls]]).
+ADR 53 aturan 6 sudah menulis bahwa sertifikat diputar otomatis dengan cert-manager. Issuer-nya, yaitu penerbit sertifikat, belum ditentukan, dan lab tidak menjalankannya ([[t5-mtls]]). Jadi yang terbuka adalah mengerjakannya, bukan memutuskannya.
+
+Rotasi tidak cocok menjadi butir ke-13. Dua belas butir menunggu pemicu yang mungkin tidak pernah datang, sedangkan sertifikat punya tanggal habis. ADR 53 juga menulis akibatnya: semua panggilan dari service pemegangnya gagal di handshake.
 
 Dua jalan ada di dokumentasi, dan keduanya Tidak dijalankan. cert-manager memperbarui sertifikat otomatis, secara bawaan sesudah dua pertiga masa berlakunya ([cert-manager: Certificate](https://cert-manager.io/docs/usage/certificate/), dibuka 2026-12-24). Istio merotasi kunci dan sertifikat lewat agen di sebelah tiap proxy ([Istio: Security](https://istio.io/latest/docs/concepts/security/), dibuka 2026-12-24).
 
-Jalan pertama tidak butuh mesh, jadi rotasi saja bukan alasan membuka baris 1 (Penalaran). Kode lab Tahap 5 sudah membaca file sertifikat server di tiap handshake, jadi file yang diganti berlaku tanpa restart ([[t5-mtls]]). Yang belum ada adalah alat yang menggantinya.
+Jalan pertama tidak butuh mesh, jadi rotasi saja bukan alasan membuka baris 1 (Penalaran). ADR 53 menyebut mesh atau SPIFFE lebih ringan, tetapi pembandingnya rotasi dengan tangan. Kode lab Tahap 5 sudah membaca file sertifikat server di tiap handshake, jadi file yang diganti berlaku tanpa restart ([[t5-mtls]]). Yang belum ada adalah alat yang menggantinya.
 
 **Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
 
@@ -207,7 +209,7 @@ Nama istio, linkerd, envoy, debezium, tigerbeetle, temporal, openfeature, flagd,
 
 <Snippet file="labs/api-t5/internal/repo/outbox.go" lines="200:202" lang="go" title="Kode lab: labs/api-t5/internal/repo/outbox.go, fungsi RingkasOutbox (umur baris outbox tertua)" />
 
-Rekaman lab Tahap 5 tidak memuat hasilnya. Rekaman lab Tahap 3 memuat hasil query yang sama sebagai `<detik>`, karena angkanya bergantung pada mesin (`labs/api-t3/output/outbox.txt`).
+Rekaman lab Tahap 3 memuat hasil query yang sama sebagai `<detik>`, karena angkanya bergantung pada mesin (`labs/api-t3/output/outbox.txt`). Rekaman lab Tahap 5 hanya memuat batas untuk notifikasi uang (`labs/t5-fanout/output/antrean.txt` bagian B). Pada 20 pembayaran, dengan laju pengumuman dibatasi, yang tertua tidak melewati 2 detik (batas lab, Asumsi). Itu satu laptop, bukan 451,4 per detik.
 
 **Perintah yang belum dijalankan.** Kapasitas satu primary bisa dicari dengan `pgbench`, alat bawaan PostgreSQL. Ia menjalankan urutan perintah SQL yang sama berulang lewat beberapa sesi, lalu menghitung rata-rata transaksi per detik ([PostgreSQL 17: pgbench](https://www.postgresql.org/docs/17/pgbench.html), dibuka 2026-12-24).
 
@@ -215,7 +217,7 @@ Rekaman lab Tahap 5 tidak memuat hasilnya. Rekaman lab Tahap 3 memuat hasil quer
 pgbench -n -f bayar.sql -c 60 -j 4 -T 600 -R 417 -P 10 ledger
 ```
 
-Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, dengan perintah yang sama seperti `CatatJurnal` di lab: satu jurnal, dua posting, dan saldo dua buku dalam satu transaction.
+Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, dengan perintah yang sama seperti fungsi `Bayar` di lab. Dalam satu transaction isinya lock dua buku, satu jurnal, dua posting, saldo dua buku, dan satu baris outbox. Tanpa lock dan outbox, angkanya terlalu tinggi (Penalaran).
 
 - `-n` melewati vacuum untuk tabel bawaan `pgbench` yang tidak dipakai di sini, `-j 4` memakai empat thread, dan `ledger` adalah nama database uji.
 - `-R 417` menjadwalkan 417 transaksi per detik, yaitu 416,7 dibulatkan ke atas.
@@ -223,7 +225,7 @@ Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, 
 - `-c 60` membuka 60 sesi, sama dengan server pool di ADR 52 ([[t5-pooler]]).
 - `-P 10` mencetak latensi tiap 10 detik. Dengan `-R`, latensi itu dihitung dari jadwal, jadi ketertinggalan ikut terlihat.
 
-Bila latensinya terus naik sepanjang tes, server tidak sanggup pada laju itu. Laju tertinggi yang latensinya tidak terus naik adalah kapasitas K di blok berikut. Jalankan `pgbench` dari mesin lain. Dokumentasinya menulis bahwa alat itu sendiri bisa menjadi penghambat saat menguji banyak sesi.
+Bila latensinya terus naik sepanjang tes, laju itu tidak tercapai dengan jumlah sesi dan thread yang dipilih. Laju tertinggi yang latensinya tidak terus naik adalah kapasitas K di blok berikut. Jalankan `pgbench` dari mesin lain. Dokumentasinya menulis bahwa alat itu sendiri bisa menjadi penghambat saat menguji banyak sesi.
 
 ### Lima pengukuran untuk kamu
 
@@ -232,9 +234,9 @@ Tak satu pun dijalankan di repo ini, dan halaman ini tidak menjanjikan rekamanny
 | Pengukuran | Dipakai baris | Alat ukur | Yang membuat angkanya salah |
 |---|---|---|---|
 | Kapasitas tulis satu primary | 4 dan 9 | `pgbench` dengan skrip transaksi sendiri, di server sungguhan | Laptop, tanpa standby sinkron, atau tes beberapa detik |
-| Jaringan antar wilayah | 2 | RTT antar dua wilayah, lalu transaksi ke satu baris dengan standby sinkron di wilayah pasangan | Memakai 10 ms dari hitungan, padahal itu batas bawah fisik |
-| Jaringan antar host | 7, dan anggaran 50 ms satu skor ([[t6-m57]]) | p95 panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor | Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]]) |
-| Request berurutan per layar app | 5 | Trace app per layar, lalu hitung request yang menunggu request lain | Ikut menghitung request paralel |
+| Jaringan antar wilayah | 2, sebagai alasan menunda: batas satu akun di ADR 64 | `ping` antar dua wilayah untuk RTT, lalu `pgbench` ke satu baris dengan standby sinkron di wilayah pasangan | Memakai 10 ms dari hitungan, padahal itu batas bawah fisik |
+| Jaringan antar host | 7, dan anggaran 50 ms satu skor ([[t6-m57]]) | p95 dari trace panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor | Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]]) |
+| Request berurutan per layar app | 5 | Trace app per layar, misalnya dari [Network view di Flutter DevTools](https://docs.flutter.dev/tools/devtools/network), dibuka 2026-12-24, lalu hitung request yang menunggu request lain | Ikut menghitung request paralel |
 | Umur event tertua di relay | 8 | Query di atas tiap menit, lalu bandingkan dengan 30 detik | Membaca sekali di jam sepi |
 
 Baris 3 butuh satu angka lagi, yaitu L per schema dari `pg_stat_statements` per role. Daftar lima pengukuran di [[t5-adr-60]] memuatnya dan belum memuat jaringan antar wilayah. Di sini keduanya bertukar tempat mengikuti naskah Tahap 6, jadi L per schema ditulis terpisah.
@@ -278,13 +280,15 @@ Tiap baris menulis kejadian atau angka yang membuka ADR baru. Kolom terakhir ada
 | 5. BFF terpisah dan GraphQL | Satu layar app butuh lebih dari 3 request berurutan | Trace app per layar | Belum diukur | Akun |
 | 6. Login sosial | PRD memintanya | Isi PRD berikutnya | PRD v6 tidak memintanya | Akun |
 | 7. gRPC | Tambahan p95 satu lompatan HTTP melewati 50 ms antar host, dan sebabnya bukan jarak | p95 panggilan service ke ledger antar host, dengan TLS | Belum diukur. Antar wilayah RTT saja sudah 10 sampai 30 ms, dan format panggilan tidak mengubahnya (Penalaran) | Platform |
-| 8. CDC dengan Debezium | Relay outbox tertinggal lebih dari 30 detik terus-menerus | Umur event tertua di relay, tiap menit | Belum diukur. Di puncak negara terbesar, 30 detik berarti 451,4 × 30 = 13.542 event (Hitungan atas Asumsi) | Notifikasi |
+| 8. CDC dengan Debezium | Relay outbox tertinggal lebih dari 30 detik terus-menerus | Umur event tertua di relay, tiap menit | Belum diukur. Di puncak negara terbesar, 30 detik berarti paling sedikit 451,4 × 30 = 13.542 event, dari notifikasi uang saja (Hitungan atas Asumsi) | Notifikasi |
 | 9. TigerBeetle dan Temporal | Ledger di PostgreSQL tidak menampung tulis, atau jenis alur panjang lebih dari tiga | Load test baris 4, dan daftar jenis alur | Tulis belum terukur. Dua jenis alur (Asumsi cerita) | Ledger dan Tabungan |
 | 10. Provenance SLSA, HTTP Message Signatures, atestasi app | Pihak luar atau auditor memintanya | Permintaan tertulis dari pihak itu | PRD v6 tidak memuatnya | Security |
 | 11. Event sourcing penuh | PRD atau auditor meminta keadaan entitas selain saldo pada titik waktu mana pun, yang tidak terjawab posting, snapshot saldo, dan `audit_log` | Daftar permintaan di PRD dan pertanyaan auditor | PRD v6 tidak memuatnya. Riwayat sinyal risiko dijawab tabel append-only (Penalaran) | Pelaporan |
 | 12. OpenFeature dan flagd | Spesifikasi OpenFeature mencapai 1.0 dan flag aktif lebih dari satu | Tag rilis spesifikasi dan daftar flag aktif | v0.9.0, terbit 2026-07-29 ([rilis spesifikasi](https://github.com/open-feature/spec/releases), dibuka 2026-12-24). Flag aktif lebih dari satu: satu dari dua syarat | Platform |
 
 Baris 4 hanya untuk memecah satu negara karena kapasitas. Tiga database negara sudah memenuhi definisi sharding di [[t5-adr-60]]: skemanya sama, datanya berbeda, dan negara menjadi shard key. Alasannya residensi data ([[t6-residensi]]), jadi pemicu kapasitasnya belum dibuka.
+
+Baris 7 dan 8 butuh sebabnya diperiksa lebih dulu. gRPC tidak memperpendek jarak, dan CDC tidak mempercepat Kafka atau penerima event yang lambat (Penalaran).
 
 Kelima pengukuran di blok Wujud di kode dan L per schema masih kosong. Sampai angkanya ada, enam baris yang belum terukur hanya bisa dibuka oleh kejadian.
 

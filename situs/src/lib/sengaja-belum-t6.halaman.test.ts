@@ -1,4 +1,4 @@
-// Penjaga halaman 6.11 (keputusan 1750 sampai 1752): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim "tidak ada",
+// Penjaga halaman 6.11 (keputusan 1750 sampai 1752, ditinjau 1753): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim "tidak ada",
 // diagram Rantai t6-adr69-inti.json, data widget t6-adr69-banding.json, kartu Cek diri, dan baris riset di sengaja-belum.mdx (tahap-6).
 // Nilai diturunkan dari naskah Tahap 6 (tabel angka beban, tabel pemicu ADR 60, baris ADR 69, tabel Yang tidak bisa dibuktikan tanpa lab, tabel tim),
 // PROPOSAL, registry, halaman 5.17, 5.29, 5.30, 6.1, dan 6.2, rekaman labs/t5-gabung/output, kode labs/api-t5, dan baris riset R6-160 sampai R6-164.
@@ -38,6 +38,7 @@ const naskah = baca("plan/CERITA-TAHAP-6.md");
 const proposal = baca("plan/PROPOSAL.md");
 const riset6 = baca("plan/RISET-TAHAP-6.md");
 const hal517 = baca("situs/src/content/docs/tahap-5/pooler-koneksi.mdx");
+const hal515 = baca("situs/src/content/docs/tahap-5/fan-out.mdx");
 const hal519 = baca("situs/src/content/docs/tahap-5/mtls-antar-service.mdx");
 const hal529 = baca("situs/src/content/docs/tahap-5/m51-prd-v6.mdx");
 const hal530 = baca("situs/src/content/docs/tahap-5/sengaja-belum.mdx");
@@ -52,6 +53,7 @@ const hal69 = baca("situs/src/content/docs/tahap-6/m57-biaya-per-transaksi.mdx")
 const panggilan = baca("labs/t5-gabung/output/panggilan.txt").split("\n");
 const latensi = baca("labs/t5-gabung/output/latensi.txt").split("\n");
 const outboxGo = baca("labs/api-t5/internal/repo/outbox.go").split("\n");
+const antrean = baca("labs/t5-fanout/output/antrean.txt").split("\n");
 const tanpaKunci = process.env.TANPA_KUNCI === "1";
 const tanpaSidik = process.env.TANPA_SIDIK === "1";
 
@@ -143,7 +145,7 @@ describe("estimasi: delapan baris dihitung ulang dari masukan naskah, dan sama d
     expect(t[0]).toEqual(["Besaran di puncak", "Hitungan di 6.2", "Sesudah ADR Tahap 6", "Dipakai butir"]);
     expect(t.slice(2).map((r) => [r[0], r[3]])).toEqual([["Request per detik", "3"], ["Transaksi uang per detik", "4 dan 9"], ["Notifikasi uang per detik", "8"], ["Koneksi tertahan", "3"], ["Satu merchant besar per detik", "2 dan 4"], ["RTT antar wilayah", "2 dan 7"], ["Wilayah mati lawan anggaran 43,2 menit", "2"], ["Panggilan skor risiko per detik", "7"]]);
     expect(t.slice(2)).toHaveLength(8);
-    sekali(`Tabel ini memuat ${kata(8)} besaran yang dipakai sebuah pemicu, dan tabel lengkapnya, ${kata(17)} baris, ada di 6.2.`);
+    sekali(`Tabel ini memuat ${kata(8)} besaran yang dipakai ${kata(12)} butir, sebagai pemicu atau sebagai alasan menunda. Tabel lengkapnya, ${kata(17)} baris, ada di 6.2.`);
     expect(tabelDari(hal62, "| Besaran | Rumus |").slice(2)).toHaveLength(17);
   });
   test("tiap sel dihitung ulang", () => {
@@ -182,7 +184,7 @@ describe("estimasi: delapan baris dihitung ulang dari masukan naskah, dan sama d
     const pool = 10; const maks = Number(cari(/dari bawaan 100 ke (\d+) per instance/, hal517, "max_client_conn")[1]);
     let pod = 1; while (SERVICE * pod * pool <= maks) pod++;
     expect(pod).toBe(7);
-    sekali(`Batas koneksi dari pod ke pooler di ADR 52 juga sudah terlewati. ${besar(kata(pod))} pod tiap service memberi ${SERVICE} × ${pod} × ${pool} = ${SERVICE * pod * pool} koneksi, lawan ${maks} ([[t6-prd]], Hitungan atas Asumsi). Perbaikannya mengubah nilai, bukan memasang komponen baru (Penalaran).`);
+    sekali(`Batas koneksi dari pod ke pooler di ADR 52 juga sudah terlewati. ${besar(kata(pod))} pod tiap service memberi ${SERVICE} × ${pod} × ${pool} = ${SERVICE * pod * pool} koneksi, lawan ${maks} per instance pooler ([[t6-prd]], Hitungan atas Asumsi). Perbaikannya mengubah nilai, bukan memasang komponen baru (Penalaran).`);
     expect(hal61).toContain(`${SERVICE} × ${pod} × ${pool} = ${SERVICE * pod * pool} client`);
   });
   test("tiga kesimpulan sama arahnya dengan 6.2: koneksi melewati batas Tahap 5, kapasitas belum diukur, batas tanpa pemilik", () => {
@@ -222,7 +224,17 @@ describe("rekaman Tahap 5 di baris Skor risiko, dan query umur event tertua", ()
     const keluaran = fs.readdirSync(path.join(akar, "labs")).filter((d) => /^(api-t5|t5-)/.test(d) && fs.existsSync(path.join(akar, "labs", d, "output")));
     for (const d of keluaran) for (const x of fs.readdirSync(path.join(akar, "labs", d, "output")).filter((x) => x.endsWith(".txt"))) expect(baca(`labs/${d}/output/${x}`), `${d}/${x}`).not.toContain("tertua_detik");
     expect(baca("labs/api-t3/output/outbox.txt")).toContain('"tertua_detik":<detik>');
-    sekali("Rekaman lab Tahap 5 tidak memuat hasilnya. Rekaman lab Tahap 3 memuat hasil query yang sama sebagai `<detik>`, karena angkanya bergantung pada mesin (`labs/api-t3/output/outbox.txt`).");
+    // satu-satunya batas umur outbox di rekaman Tahap 5: notifikasi uang di t5-fanout, pada versi yang laju pengumumannya dibatasi (keputusan 1753)
+    const umur = keluaran.flatMap((d) => fs.readdirSync(path.join(akar, "labs", d, "output")).filter((x) => x.endsWith(".txt")).filter((x) => /umur notifikasi uang tertua/.test(baca(`labs/${d}/output/${x}`))).map((x) => `labs/${d}/output/${x}`));
+    expect(umur).toEqual(["labs/t5-fanout/output/antrean.txt"]);
+    const awalFan = antrean.findIndex((b) => b.startsWith("# --- B. Pengumuman lewat Kafka dan uang lewat outbox"));
+    const bagianB = antrean.slice(awalFan, antrean.findIndex((b) => b.startsWith("-- mode rentan:")));
+    const bayarLab = Number(cari(/(\d+) pembayaran Rp5\.000/, bagianB.join("\n"), "pembayaran di t5-fanout")[1]);
+    const batasLab = Number(cari(/umur notifikasi uang tertua yang masih menunggu, diukur tiap 100 ms, tidak pernah melebihi (\d+) detik \(batas lab\): ya/, bagianB.join("\n"), "batas umur")[1]);
+    expect(bagianB.join("\n")).toContain("versi benar: tiap consumer dibatasi 200 pesan per detik");
+    expect(baca("labs/t5-fanout/run.py")).toContain("extract(epoch FROM now() - min(dibuat)), 0) FROM outbox WHERE tujuan = 'push' AND kelas = 0 AND status = 'menunggu'");
+    expect(hal515).toContain(`umur uang tertua tidak melewati ${batasLab} detik (batas lab, Asumsi)`);
+    sekali(`Rekaman lab Tahap 3 memuat hasil query yang sama sebagai \`<detik>\`, karena angkanya bergantung pada mesin (\`labs/api-t3/output/outbox.txt\`). Rekaman lab Tahap 5 hanya memuat batas untuk notifikasi uang (\`${umur[0]}\` bagian B). Pada ${bayarLab} pembayaran, dengan laju pengumuman dibatasi, yang tertua tidak melewati ${batasLab} detik (batas lab, Asumsi). Itu satu laptop, bukan ${f(notif * BAGI[0], 1)} per detik.`);
     sekali("**Query yang sudah ada.** Alat ukur baris 8 adalah umur event tertua yang masih menunggu. Kode lab Tahap 5 sudah memuatnya:");
   });
   test("komponen yang tidak ada: sembilan nama tidak ditemukan di sebelas folder lab Tahap 5, grpc dan protobuf hanya tidak langsung", () => {
@@ -330,7 +342,7 @@ describe("dua belas butir: naskah, 5.30, 6.2, dan dua tabel halaman", () => {
       ["5. BFF terpisah dan GraphQL", "Satu layar app butuh lebih dari 3 request berurutan", "Trace app per layar", "Belum diukur", "Akun"],
       ["6. Login sosial", "PRD memintanya", "Isi PRD berikutnya", "PRD v6 tidak memintanya", "Akun"],
       ["7. gRPC", "Tambahan p95 satu lompatan HTTP melewati 50 ms antar host, dan sebabnya bukan jarak", "p95 panggilan service ke ledger antar host, dengan TLS", "Belum diukur. Antar wilayah RTT saja sudah 10 sampai 30 ms, dan format panggilan tidak mengubahnya (Penalaran)", "Platform"],
-      ["8. CDC dengan Debezium", "Relay outbox tertinggal lebih dari 30 detik terus-menerus", "Umur event tertua di relay, tiap menit", `Belum diukur. Di puncak negara terbesar, 30 detik berarti ${f(relay, 1)} × 30 = ${f(relay * 30)} event (Hitungan atas Asumsi)`, "Notifikasi"],
+      ["8. CDC dengan Debezium", "Relay outbox tertinggal lebih dari 30 detik terus-menerus", "Umur event tertua di relay, tiap menit", `Belum diukur. Di puncak negara terbesar, 30 detik berarti paling sedikit ${f(relay, 1)} × 30 = ${f(relay * 30)} event, dari notifikasi uang saja (Hitungan atas Asumsi)`, "Notifikasi"],
       ["9. TigerBeetle dan Temporal", "Ledger di PostgreSQL tidak menampung tulis, atau jenis alur panjang lebih dari tiga", "Load test baris 4, dan daftar jenis alur", "Tulis belum terukur. Dua jenis alur (Asumsi cerita)", "Ledger dan Tabungan"],
       ["10. Provenance SLSA, HTTP Message Signatures, atestasi app", "Pihak luar atau auditor memintanya", "Permintaan tertulis dari pihak itu", "PRD v6 tidak memuatnya", "Security"],
       ["11. Event sourcing penuh", "PRD atau auditor meminta keadaan entitas selain saldo pada titik waktu mana pun, yang tidak terjawab posting, snapshot saldo, dan `audit_log`", "Daftar permintaan di PRD dan pertanyaan auditor", "PRD v6 tidak memuatnya. Riwayat sinyal risiko dijawab tabel append-only (Penalaran)", "Pelaporan"],
@@ -343,6 +355,7 @@ describe("dua belas butir: naskah, 5.30, 6.2, dan dua tabel halaman", () => {
     expect(naskah).toContain("tiga cara memuat sertifikat mTLS di sebelas tim (Ilustrasi)");
     sekali("Kolom terakhir adalah tim yang memeriksanya tiap kuartal (Asumsi desain). Ambang 3 request, 50 ms, 30 detik, dan tiga jenis alur diteruskan dari ADR 60 (Asumsi naskah).");
     sekali("Baris 4 hanya untuk memecah satu negara karena kapasitas. Tiga database negara sudah memenuhi definisi sharding di [[t5-adr-60]]: skemanya sama, datanya berbeda, dan negara menjadi shard key. Alasannya residensi data ([[t6-residensi]]), jadi pemicu kapasitasnya belum dibuka.");
+    sekali("Baris 7 dan 8 butuh sebabnya diperiksa lebih dulu. gRPC tidak memperpendek jarak, dan CDC tidak mempercepat Kafka atau penerima event yang lambat (Penalaran).");
     sekali("Kelima pengukuran di blok Wujud di kode dan L per schema masih kosong. Sampai angkanya ada, enam baris yang belum terukur hanya bisa dibuka oleh kejadian.");
   });
 });
@@ -366,9 +379,9 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
   });
   test("proxy, aktif-aktif, dan sharding: tiga baris lain opsi A", () => {
     const pod = Number(cari(/3 × 10 = (\d+) pod tiap service/, hal61, "pod")[1]);
-    sekali(`- **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka ${T}). Dengan ${pod} pod tiap service, itu ${SERVICE} × ${pod} = ${SERVICE * pod} proxy. Mode ambient memakai satu proxy per node, dan jumlah node tidak ditulis di cerita.`);
+    sekali(`- **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka ${T}). Dengan ${pod} pod tiap service, itu ${SERVICE} × ${pod} = ${SERVICE * pod} proxy. Mode ambient memakai satu proxy per node, ditambah proxy Envoy per namespace bila fitur di tingkat HTTP dibutuhkan. Jumlah node tidak ditulis di cerita.`);
     sekali(`- **Baris 2, aktif-aktif.** Merchant besar tetap memakai ${persen(merchant, batasAkun)} batas satu akun pada 1.000 km. Supaya tidak ada pembayaran yang tertimpa, dua wilayah harus sepakat dulu atas urutan tulisan ke akun yang sama. Tiap commit tetap menunggu RTT yang sama ([[t6-m55]]). Yang membaik adalah waktu pindah wilayah, dan yang bertambah adalah kerja menangani konflik tulis.`);
-    sekali(`- **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, ${f(merchant, 1)} per detik. Azure menyarankan menimbang ulang sharding bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka ${T}). Transfer antar akun di dua shard termasuk beban seperti itu.`);
+    sekali(`- **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, ${f(merchant, 1)} per detik. Azure menyarankan menimbang ulang shard key, atau cocok tidaknya sharding, bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka ${T}). Transfer antar akun di dua shard termasuk beban seperti itu.`);
     sekali(`Semuanya Hitungan atas Asumsi dan Penalaran, Tidak dijalankan. Enam service berasal dari Tahap 5, dan ${pod} pod dari [[t6-prd]] (Asumsi desain). Service baru Tahap 6 tidak dihitung, jadi angkanya batas bawah.`);
     sekali("Opsi A kalah bila angkanya memang lebih buruk, bukan karena terdengar berat. Empat baris bisa dihitung dengan masukan yang sama:");
   });
@@ -392,7 +405,7 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
       "3. Pemicu yang terpenuhi membuka ADR baru dengan angka. Ia tidak otomatis memasang komponennya.",
       "4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit. Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.",
       "5. Satu komponen per masalah, dengan urutan [[t2-adr-21]]: query dan index, kerja lambat keluar dari request, cache baca, lalu instance. Sharding dan aktif-aktif ada di luar urutan itu.",
-      "6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path.",
+      "6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path, dan batas waktunya tanggal habis sertifikat pertama.",
       "7. Semua ambang berlabel Asumsi sampai ada ukuran dasar, seperti aturan 6 ADR 60.",
     ]);
     expect(hal530).toContain("6. Semua ambang berlabel Asumsi sampai ada ukuran dasar.");
@@ -413,6 +426,8 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
     const adr45 = tabelDari(hal530, "| Komponen ADR 45 |").slice(2);
     expect([adr45.length, adr45.filter((r) => r[4] !== "Tetap di sini").length]).toEqual([11, 7]);
     sekali("**Daftar seperti ini pernah dipakai.** Keempat komponen yang ditunda ADR 21 dipasang di Tahap 3 ([[t3-adr-33]]), dan tujuh dari sebelas baris ADR 45 dilanjutkan di Tahap 5 ([[t5-adr-60]]). Dari dua belas butir ADR 60, dua dikerjakan sebagian di Tahap 6. Riwayat itu berasal dari cerita (Ilustrasi), bukan ukuran bahwa cara ini lebih baik.");
+    // ADR 33 juga daftar tunda: 5.30 menyebutnya sebagai pendahulu bersama ADR 21 dan ADR 45 (keputusan 1753)
+    expect(hal530).toContain("ADR ini menulis ulang daftar tertunda dari [[t4-adr-45]], [[t3-adr-33]], dan [[t2-adr-21]]");
     expect(hal314).toContain("Di cerita, tidak ada pekerjaan yang dijadwalkan untuknya sampai Rabu itu (Ilustrasi).");
     sekali("**Kenapa C, bukan B.** ADR 21 menulis pemicu server kedua, dan PRD v3 memenuhinya. Tidak ada pekerjaan yang dijadwalkan sampai satu proses mati menghentikan pembayaran ([[t3-m21]], Ilustrasi). Pemicu yang tertulis saja bisa terlambat dikerjakan, apalagi yang tidak tertulis (Penalaran), dan itu alasan aturan 2.");
     sekali(`**Kenapa C, bukan A.** Enam baris belum punya angka, jadi memasangnya berarti membayar jawaban sebelum pertanyaannya diukur. A benar di satu keadaan: kapasitas satu primary ternyata di bawah ${f(uang * BAGI[0], 1)}, dan memecah database memakan waktu berbulan-bulan. Satu load test bisa menunjukkan keadaan itu dengan biaya lebih kecil daripada dua belas pemasangan (Penalaran).`);
@@ -448,12 +463,16 @@ describe("empat hal di PROPOSAL, rotasi sertifikat, dan lima pengukuran", () => 
   test("rotasi sertifikat: bukan butir ke-13, dua jalan bersumber, dan yang belum ada", () => {
     expect(hal519).toContain("- Saat sertifikat kedaluwarsa tanpa rotasi otomatis, karena semua panggilan dari service pemegangnya gagal di handshake.");
     expect(hal519).toContain("`GetCertificate` membaca sertifikat server dari file tiap handshake, jadi file yang diganti berlaku tanpa restart.");
+    // aturan 6 dan kalimat "lebih ringan" dibaca ke halaman ADR 53, bukan ke 6.3 (keputusan 1753)
+    expect(hal519).toContain("6. Sertifikat berasal dari CA internal dan diputar otomatis. Naskah menulis cert-manager v1.21.3, dan jenis issuer-nya belum ditentukan (Tidak dijalankan).");
+    expect(hal519).toContain("mesh atau SPIFFE lebih ringan daripada rotasi dengan tangan.");
     const b = badan.slice(badan.indexOf("### Rotasi sertifikat tidak ikut ditunda"), badan.indexOf("**Pre-mortem.**")).trim().split("\n\n").slice(1);
     expect(b).toEqual([
       "[[t6-m52]] meninggalkan satu hal terbuka. ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya. *Rotasi* berarti mengganti sertifikat dan kuncinya sebelum masa berlakunya habis.",
-      "Rotasi tidak cocok menjadi butir ke-13. Dua belas butir menunggu pemicu yang mungkin tidak pernah datang, sedangkan sertifikat punya tanggal habis. ADR 53 menulis akibatnya: semua panggilan dari service pemegangnya gagal di handshake ([[t5-mtls]]).",
+      "ADR 53 aturan 6 sudah menulis bahwa sertifikat diputar otomatis dengan cert-manager. Issuer-nya, yaitu penerbit sertifikat, belum ditentukan, dan lab tidak menjalankannya ([[t5-mtls]]). Jadi yang terbuka adalah mengerjakannya, bukan memutuskannya.",
+      "Rotasi tidak cocok menjadi butir ke-13. Dua belas butir menunggu pemicu yang mungkin tidak pernah datang, sedangkan sertifikat punya tanggal habis. ADR 53 juga menulis akibatnya: semua panggilan dari service pemegangnya gagal di handshake.",
       `Dua jalan ada di dokumentasi, dan keduanya Tidak dijalankan. cert-manager memperbarui sertifikat otomatis, secara bawaan sesudah dua pertiga masa berlakunya ([cert-manager: Certificate](https://cert-manager.io/docs/usage/certificate/), dibuka ${T}). Istio merotasi kunci dan sertifikat lewat agen di sebelah tiap proxy ([Istio: Security](https://istio.io/latest/docs/concepts/security/), dibuka ${T}).`,
-      "Jalan pertama tidak butuh mesh, jadi rotasi saja bukan alasan membuka baris 1 (Penalaran). Kode lab Tahap 5 sudah membaca file sertifikat server di tiap handshake, jadi file yang diganti berlaku tanpa restart ([[t5-mtls]]). Yang belum ada adalah alat yang menggantinya.",
+      "Jalan pertama tidak butuh mesh, jadi rotasi saja bukan alasan membuka baris 1 (Penalaran). ADR 53 menyebut mesh atau SPIFFE lebih ringan, tetapi pembandingnya rotasi dengan tangan. Kode lab Tahap 5 sudah membaca file sertifikat server di tiap handshake, jadi file yang diganti berlaku tanpa restart ([[t5-mtls]]). Yang belum ada adalah alat yang menggantinya.",
     ]);
   });
   test("lima pengukuran: naskah ADR 69, tabel per sel, dan L per schema di luar daftar", () => {
@@ -463,9 +482,9 @@ describe("empat hal di PROPOSAL, rotasi sertifikat, dan lima pengukuran", () => 
       ["Pengukuran", "Dipakai baris", "Alat ukur", "Yang membuat angkanya salah"],
       ["---", "---", "---", "---"],
       ["Kapasitas tulis satu primary", "4 dan 9", "`pgbench` dengan skrip transaksi sendiri, di server sungguhan", "Laptop, tanpa standby sinkron, atau tes beberapa detik"],
-      ["Jaringan antar wilayah", "2", "RTT antar dua wilayah, lalu transaksi ke satu baris dengan standby sinkron di wilayah pasangan", "Memakai 10 ms dari hitungan, padahal itu batas bawah fisik"],
-      ["Jaringan antar host", "7, dan anggaran 50 ms satu skor ([[t6-m57]])", "p95 panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor", "Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]])"],
-      ["Request berurutan per layar app", "5", "Trace app per layar, lalu hitung request yang menunggu request lain", "Ikut menghitung request paralel"],
+      ["Jaringan antar wilayah", "2, sebagai alasan menunda: batas satu akun di ADR 64", "`ping` antar dua wilayah untuk RTT, lalu `pgbench` ke satu baris dengan standby sinkron di wilayah pasangan", "Memakai 10 ms dari hitungan, padahal itu batas bawah fisik"],
+      ["Jaringan antar host", "7, dan anggaran 50 ms satu skor ([[t6-m57]])", "p95 dari trace panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor", "Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]])"],
+      ["Request berurutan per layar app", "5", `Trace app per layar, misalnya dari [Network view di Flutter DevTools](https://docs.flutter.dev/tools/devtools/network), dibuka ${T}, lalu hitung request yang menunggu request lain`, "Ikut menghitung request paralel"],
       ["Umur event tertua di relay", "8", "Query di atas tiap menit, lalu bandingkan dengan 30 detik", "Membaca sekali di jam sepi"],
     ]);
     const bukti = naskah.slice(naskah.indexOf("### Yang tidak bisa dibuktikan tanpa lab"));
@@ -489,12 +508,19 @@ describe("empat hal di PROPOSAL, rotasi sertifikat, dan lima pengukuran", () => 
     ]);
     const r = barisRiset("R6-162");
     for (const k of ['"never believe any test that runs for only a few seconds"', "`-P` di bawah `-R` menghitung latensi dari jadwal, termasuk schedule lag", '"can itself become the bottleneck when trying to test a large number of client sessions"', "`-n` perlu untuk skenario tanpa tabel standar"]) expect(r, k).toContain(k);
-    sekali("Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, dengan perintah yang sama seperti `CatatJurnal` di lab: satu jurnal, dua posting, dan saldo dua buku dalam satu transaction.");
-    sekali("Bila latensinya terus naik sepanjang tes, server tidak sanggup pada laju itu. Laju tertinggi yang latensinya tidak terus naik adalah kapasitas K di blok berikut. Jalankan `pgbench` dari mesin lain. Dokumentasinya menulis bahwa alat itu sendiri bisa menjadi penghambat saat menguji banyak sesi.");
+    sekali("Contoh ini Ilustrasi dan Tidak dijalankan. File `bayar.sql` kamu tulis sendiri, dengan perintah yang sama seperti fungsi `Bayar` di lab. Dalam satu transaction isinya lock dua buku, satu jurnal, dua posting, saldo dua buku, dan satu baris outbox. Tanpa lock dan outbox, angkanya terlalu tinggi (Penalaran).");
+    sekali("Bila latensinya terus naik sepanjang tes, laju itu tidak tercapai dengan jumlah sesi dan thread yang dipilih. Laju tertinggi yang latensinya tidak terus naik adalah kapasitas K di blok berikut. Jalankan `pgbench` dari mesin lain. Dokumentasinya menulis bahwa alat itu sendiri bisa menjadi penghambat saat menguji banyak sesi.");
     sekali(`**Perintah yang belum dijalankan.** Kapasitas satu primary bisa dicari dengan \`pgbench\`, alat bawaan PostgreSQL. Ia menjalankan urutan perintah SQL yang sama berulang lewat beberapa sesi, lalu menghitung rata-rata transaksi per detik ([PostgreSQL 17: pgbench](https://www.postgresql.org/docs/17/pgbench.html), dibuka ${T}).`);
     const go = baca("labs/api-t5/internal/repo/ledger.go");
     const fn = go.slice(go.indexOf("CatatJurnal("), go.indexOf("[end:catat-jurnal]"));
     for (const k of ["INSERT INTO jurnal", "INSERT INTO posting", "UPDATE buku b SET saldo_cache"]) expect(fn, k).toContain(k);
+    const bayarGo = baca("labs/api-t5/internal/service/bayar.go"); // isi bayar.sql dibaca dari fungsi Bayar (keputusan 1753)
+    const fb = bayarGo.slice(bayarGo.indexOf("[start:bayar]"), bayarGo.indexOf("[end:bayar]"));
+    const urut = ["s.repo.DalamTx(", "tx.KunciBukuAkun(", "tx.CatatJurnal(", "s.beritahu("].map((k) => fb.indexOf(k));
+    expect(urut.every((x) => x > 0)).toBe(true);
+    expect(urut).toEqual([...urut].sort((a, b) => a - b));
+    expect(go.slice(go.indexOf("KunciBukuAkun("), go.indexOf("[end:kunci-buku]"))).toContain("FOR UPDATE");
+    expect(baca("labs/api-t5/internal/service/notif.go")).toContain("return tx.TulisOutbox(");
   });
 });
 
@@ -586,7 +612,7 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     const id = [...badan.matchAll(/\[\[([^\]|\\]+)(?:\\?\|[^\]]+)?\]\]/g)].map((m) => m[1]!);
     for (const x of new Set(id)) if (x !== "berikutnya") expect(hal.some((y) => y.id === x), x).toBe(true);
     const n: Record<string, number> = {}; for (const x of id) n[x] = (n[x] ?? 0) + 1;
-    expect(n).toEqual({ "t5-adr-60": 8, berikutnya: 1, "t6-fitur-teknis": 2, "t5-prd": 2, "t6-m55": 3, "t5-pooler": 2, "t6-prd": 3, "t6-m57": 2, "t6-m52": 2, "t6-m56": 1, "t6-m54": 1, "t2-adr-21": 2, "t4-adr-45": 1, "t3-m21": 2, "t3-adr-33": 1, "t5-m51": 1, "t2-ledger": 1, "t2-n-plus-1": 1, "t5-mtls": 2, "t6-residensi": 1, "t6-penutup": 1 });
+    expect(n).toEqual({ "t5-adr-60": 8, berikutnya: 1, "t6-fitur-teknis": 2, "t5-prd": 2, "t6-m55": 3, "t5-pooler": 2, "t6-prd": 3, "t6-m57": 2, "t6-m52": 2, "t6-m56": 1, "t6-m54": 1, "t2-adr-21": 2, "t4-adr-45": 1, "t3-m21": 2, "t3-adr-33": 2, "t5-m51": 1, "t2-ledger": 1, "t2-n-plus-1": 1, "t5-mtls": 2, "t6-residensi": 1, "t6-penutup": 1 });
   });
   test("tiap nomor ADR di halaman ada pemiliknya di registry", () => {
     const nomor = new Set([...badan.matchAll(/ADR (\d+)/g)].map((m) => Number(m[1])));
@@ -597,11 +623,11 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     const luar = [...badan.matchAll(/\]\((https:\/\/[^)]+)\)(, dibuka (\d{4}-\d{2}-\d{2}))?/g)].map((m) => [m[1]!, m[3] ?? ""]);
     const bertanggal = luar.filter((x) => x[1]);
     expect(new Set(bertanggal.map((x) => x[1]))).toEqual(new Set([T]));
-    expect(bertanggal).toHaveLength(11);
+    expect(bertanggal).toHaveLength(12);
     const bacaan = badan.slice(badan.indexOf("### Bacaan lanjut")).split("\n").filter((b) => b.startsWith("- ["));
     expect(bacaan).toHaveLength(8);
     for (const b of bacaan) expect(bertanggal.map((x) => x[0]), b).toContain(b.match(/\((https[^)]+)\)/)![1]);
-    expect(luar).toHaveLength(19);
+    expect(luar).toHaveLength(20);
   });
   test("label: dua label turunan diberi arti di Inti, tidak ada ID riset, dan tidak ada label Rekaman lab untuk Tahap 6", () => {
     sekali("Tahap 6 tidak punya lab. Kelima label sumber dijelaskan di [Label sumber](/cara-pakai/#label-sumber), dan dua label turunan dipakai berdampingan dengannya:");
@@ -621,7 +647,7 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
       "ADR 67 menghitung skor dalam satu proses, dan biayanya pindah ke pengisian salinan data ([[t6-m57]]). Di jalur skor itu tidak ada lagi lompatan antar service yang bisa dihemat gRPC (Penalaran).",
       "**Yang tersisa dari butir 1 dan 2.** ADR 61 menaruh identitas service di template, jadi yang tersisa adalah mesh penuh. ADR 64 memasang aktif-pasif, jadi yang tersisa adalah *aktif-aktif*: dua wilayah sama-sama menerima tulis.",
       "ADR 69 karena itu memuat dua belas baris dengan nomor yang sama dengan ADR 60. Isinya sisa butir 1 dan 2, lalu butir 3 sampai 12. GraphQL masuk baris BFF, karena keduanya menjawab layar yang butuh banyak request.",
-      "**Status:** diterima di akhir Tahap 6, sesudah ADR 68. Naskah tidak menulis tanggalnya. ADR ini meneruskan daftar tunda [[t2-adr-21]], [[t4-adr-45]], dan [[t5-adr-60]], dan tidak membatalkan ADR 61 sampai 68.",
+      "**Status:** diterima di akhir Tahap 6, sesudah ADR 68. Naskah tidak menulis tanggalnya. ADR ini meneruskan daftar tunda [[t2-adr-21]], [[t3-adr-33]], [[t4-adr-45]], dan [[t5-adr-60]], dan tidak membatalkan ADR 61 sampai 68.",
       "Dua belas baris itu bisa dijawab dengan tiga cara.",
       "Keputusan ini terlihat dari komponen yang tidak ada, satu query yang sudah ada, dan satu perintah yang belum dijalankan.",
       "Tiap baris menulis kejadian atau angka yang membuka ADR baru.",
@@ -669,7 +695,7 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     for (const k of [`= ${f(rps, 1)}`, `= ${f(uang, 1)} (${f(uang2, 1)})`, `= ${f(uang * BAGI[0], 1)}, ${f(uang * BAGI[1], 1)}, ${f(uang * BAGI[2], 1)}`, `60% dari ${f(uang2, 1)} = ${f(uang2 * BAGI[0], 1)}`, `= ${f(notif, 1)} (${f(notif2, 1)}), 60% = ${f(notif * BAGI[0], 1)} (${f(notif2 * BAGI[0], 1)})`, `= ${f(bulat(notif * BAGI[0], 1) * 30)}`, `= ${f(rps * W, 1)} dan ${f(rps * BAGI[0], 1)} × 0,02 = ${f(rps * BAGI[0] * W, 1)}`, `= ${f(merchant, 1)} (${f(merchant2, 1)})`, "= 35% (23%)", "= 108,8%", "= 69,4%", `= ${f(PANGGILAN * bulat(uang, 1), 1)} (2.778,0; nilai tepat ${f(PANGGILAN * uang, 1)})`, "6 × 7 × 10 = 420", "6 × 3 × 3 = 54 dan 3 × 3 = 9", "54 ÷ 11 = 4,9 dan 9 ÷ 11 = 0,8", "6 × 30 = 180", "141 ÷ 416,7 = 34%"]) expect(r, k).toContain(k);
     for (const [x, k] of [
       ["R6-161", "`labs/api-t5/internal/repo/outbox.go` baris 200 sampai 202"], ["R6-161", "5.30 (dua belas butir, pemicu, enam aturan, lima pengukuran, tabel K dengan 694,4 di satu primary)"], ["R6-161", "tujuh dilanjutkan, empat tetap"],
-      ["R6-162", '"A high schedule lag time is an indication that the system cannot process transactions at the specified rate"'], ["R6-162", "PostgreSQL 17, dokumentasi pgbench"],
+      ["R6-162", '"A high schedule lag time is an indication that the system cannot process transactions at the specified rate, with the chosen number of clients and threads"'], ["R6-162", "PostgreSQL 17, dokumentasi pgbench"],
       ["R6-163", 'sidecar "deploys an Envoy proxy along with each pod"'], ["R6-163", '"2/3 through the X.509 certificate\'s duration"'], ["R6-163", '"is the most complex and costly approach to disaster recovery'], ["R6-163", '"Reconsider your shard key'], ["R6-163", "Istio 1.31.3 (R6-18) menjadi 1.32.2"],
       ["R6-164", "rilis terbaru September 2026, terbit 2026-11-12"], ["R6-164", "tag spesifikasi bernomor versi tertinggi v0.9.0 (2026-07-29)"], ["R6-164", '"With GraphQL, the querying mechanism eliminates the need for a separate BFF layer'],
     ] as [string, string][]) expect(barisRiset(x), k).toContain(k);
@@ -721,7 +747,7 @@ describe("penutup celah mutasi tanpa kunci: kalimat ganda, urutan nomor, bacaan 
     const tiga = baca("labs/api-t3/output/outbox.txt").split("\n").findIndex((b) => b.includes("tertua_detik")) + 1;
     for (const k of [
       `Dibaca ke halamannya ${T}: 5.30 (`, "4.29 lewat tabel sebelas baris di 5.30 (tujuh dilanjutkan, empat tetap)", "2.31 (empat komponen: cache, queue, Redis, server kedua)", "3.30 (keempatnya dipasang di Tahap 3)", "3.14 (pemicu ADR 21 tercatat, tanpa pekerjaan terjadwal)",
-      "5.19 (rotasi Tidak dijalankan; file sertifikat server dibaca tiap handshake; ADR 53 salah saat sertifikat kedaluwarsa)", "5.29 (141 pembayaran per detik di satu laptop, tanpa replica)", "6.1 (aktif-aktif di luar lingkup v6; 7 pod = 420 lawan 400)", "6.2 (tujuh belas baris beban)", "6.3 (ADR 61, rotasi terbuka)", "6.5 (tiga flag dalam 30 menit)", "6.7 (dua jenis alur)", "serta 6.6, 6.8, dan 6.9 di branch PR-nya",
+      "5.15 (ADR 51: notifikasi uang tetap outbox per baris, relay ke Kafka; batas umur uang tertua)", "5.19 (ADR 53 aturan 6: sertifikat diputar otomatis, naskah menulis cert-manager v1.21.3, jenis issuer belum ditentukan; rotasi Tidak dijalankan; file sertifikat server dibaca tiap handshake; ADR 53 salah saat sertifikat kedaluwarsa)", "`labs/api-t5/internal/service/bayar.go` (`Bayar`: `KunciBukuAkun`, `CatatJurnal`, `beritahu`)", `\`labs/t5-fanout/output/antrean.txt\` baris ${antrean.findIndex((b) => b.startsWith("-- umur notifikasi uang tertua yang masih menunggu")) + 1} (20 pembayaran, batas 2 detik; kuerinya \`run.py\` baris ${baca("labs/t5-fanout/run.py").split("\n").findIndex((b) => b.includes("min(dibuat)")) + 1})`, "5.29 (141 pembayaran per detik di satu laptop, tanpa replica)", "6.1 (aktif-aktif di luar lingkup v6; 7 pod = 420 lawan 400)", "6.2 (tujuh belas baris beban)", "6.3 (ADR 61, rotasi terbuka)", "6.5 (tiga flag dalam 30 menit)", "6.7 (dua jenis alur)", "serta 6.6, 6.8, dan 6.9 di branch PR-nya",
       '"service mesh (Istio/Linkerd), multi-region aktif-aktif, event sourcing penuh untuk semua domain, dan GraphQL" disebut di Tahap 6 sebagai "ada, dan ini kapan kamu akan butuh"',
       `\`labs/api-t5/internal/repo/outbox.go\` baris ${i - 1} sampai ${i + 1}`, `\`labs/api-t3/output/outbox.txt\` baris ${tiga}`, "\`labs/t5-gabung/output/panggilan.txt\` baris 17 sampai 23 dan \`latensi.txt\` baris 19 sampai 23 | Seluruh halaman 6.11 | Baru |", "| Sumber internal ADR 69 |",
     ]) expect(r, k).toContain(k);
@@ -729,9 +755,9 @@ describe("penutup celah mutasi tanpa kunci: kalimat ganda, urutan nomor, bacaan 
   test("R6-162 sampai R6-164: semua kutipan, versi, dan tanggal", () => {
     // kutipan disalin dari teks mentah yang dibuka 2026-12-24, bukan dari baris riset
     const harap: Record<string, string[]> = {
-      "R6-162": ["postgresql.org/docs/17/pgbench.html", '"runs the same sequence of SQL commands over and over, possibly in multiple concurrent database sessions, and then calculates the average transaction rate"', '"Execute transactions targeting the specified rate instead of running as fast as possible"', '"at least a few minutes"', "| Melengkapi R5-251 |"],
-      "R6-163": ["Istio (kaki halaman: Istio 1.32.2)", '"Sidecar or ambient?" menulis sidecar', 'ambient "uses a per-node Layer 4 proxy"', '"Security": "Istio agents, running alongside each Envoy proxy, work together with istiod to automate key and certificate rotation at scale"', '"The Istio service mesh": kemampuan "without code changes"', 'cert-manager, "Certificate" (tanpa nomor versi): "cert-manager will automatically renew Certificates", bawaannya "2/3', "duration\". AWS, whitepaper pemulihan bencana: multi-site active/active \"is the most", 'but it can reduce your recovery time to near zero for most disasters with the correct technology choices and implementation"', 'implementation". Azure, pola Sharding (diperbarui 2026-12-17): "Reconsider your shard key or whether sharding fits your needs if your workload requires strong transactional integrity across shard boundaries"'],
-      "R6-164": ["(naskah menulis September 2025)", '"a query language and execution engine for describing and performing the capabilities and requirements of data models for client-server applications"', "masalah N+1 dan batching", "(ms.date 2025-03-19, diperbarui 2026-11-21)", "`specification/assets/provider-tck/v0.1.0` (2026-10-16) adalah aset uji", "| Baris 5 dan 12, Empat hal yang ada |", "GraphQL edisi September 2025 (R6-19) menjadi September 2026"],
+      "R6-162": ["postgresql.org/docs/17/pgbench.html", '"runs the same sequence of SQL commands over and over, possibly in multiple concurrent database sessions, and then calculates the average transaction rate"', '"Execute transactions targeting the specified rate instead of running as fast as possible"', '"at least a few minutes"', 'ping(8) di man7.org: "Round-trip times and packet loss statistics are computed"', '"The network view allows you to inspect HTTP, HTTPS, and WebSocket traffic from your Dart or Flutter application", termasuk "general and timing information"', "| Alat ukur untuk pembaca: pgbench, ping, dan Flutter DevTools |", "Ketiganya dibuka dengan `curl` 2026-12-24", "| Melengkapi R5-251 |"],
+      "R6-163": ["Istio (kaki halaman: Istio 1.32.2)", '"Sidecar or ambient?" menulis sidecar', 'ambient "uses a per-node Layer 4 proxy, and optionally a per-namespace Envoy proxy for Layer 7 features"', '"Security": "Istio agents, running alongside each Envoy proxy, work together with istiod to automate key and certificate rotation at scale"', '"The Istio service mesh": kemampuan "without code changes"', 'cert-manager, "Certificate" (tanpa nomor versi): "cert-manager will automatically renew Certificates", bawaannya "2/3', "duration\". AWS, whitepaper pemulihan bencana: multi-site active/active \"is the most", 'but it can reduce your recovery time to near zero for most disasters with the correct technology choices and implementation"', 'implementation". Azure, pola Sharding (halaman menulis "Last updated on 2026-04-03"; 2026-12-17 hanya metadata `updated_at`): "Reconsider your shard key or whether sharding fits your needs if your workload requires strong transactional integrity across shard boundaries"'],
+      "R6-164": ["(naskah menulis September 2025)", '"a query language and execution engine for describing and performing the capabilities and requirements of data models for client-server applications"', "masalah N+1 dan batching", '(ms.date 2025-03-19, halaman menulis "Last updated on 2025-05-15"; 2026-11-21 hanya metadata `updated_at`)', "`specification/assets/provider-tck/v0.1.0` (2026-10-16) adalah aset uji", "| Baris 5 dan 12, Empat hal yang ada |", "GraphQL edisi September 2025 (R6-19) menjadi September 2026"],
     };
     for (const [x, daftar] of Object.entries(harap)) for (const k of daftar) expect(barisRiset(x), k).toContain(k);
   });
