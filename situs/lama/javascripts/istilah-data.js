@@ -506,7 +506,7 @@ window.ISTILAH = {
   "n": "6.10 Tim dan infra Tahap 6",
   "s": "istilah-dora",
   "t": "DORA",
-  "u": null
+  "u": "tahap-6/tim-infra/"
  },
  "Daftar akar": {
   "b": "t3-tls-pinning",
@@ -1950,7 +1950,7 @@ window.ISTILAH = {
   "n": "6.10 Tim dan infra Tahap 6",
   "s": "istilah-rumpun-jaga",
   "t": "Rumpun jaga",
-  "u": null
+  "u": "tahap-6/tim-infra/"
  },
  "SAN": {
   "b": "t5-mtls",
@@ -3763,7 +3763,7 @@ window.ISTILAH = {
   "n": "6.10 Tim dan infra Tahap 6",
   "s": "istilah-rumpun-jaga",
   "t": "Rumpun jaga",
-  "u": null
+  "u": "tahap-6/tim-infra/"
  },
  "saga": {
   "b": "D3",
