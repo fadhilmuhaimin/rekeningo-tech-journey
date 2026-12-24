@@ -557,6 +557,8 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
   test("Rantai Inti: skema valid, dua baris, simpul terakhir terbaca tanpa sub, angka dari naskah, label Ilustrasi", () => {
     const r = DataRantai.parse(rantaiMentah);
     expect(r.sumber.jenis).toBe("ilustrasi");
+    expect(r.id).toBe("t6-residensi-inti");
+    expect(r.sumber.teks).toBe("Ilustrasi dan Asumsi desain ADR 66");
     expect(r.baris.map((b) => b.simpul.map((s) => s.teks))).toEqual([["Skor per negara", `${totalAkun} akun terlewat`], ["Data di negaranya", "Jumlah melintas", `${totalAkun} akun terlihat`]]);
     expect(r.baris[0]!.simpul[0]!.sub).toBe(`melihat ${perNegara[0]}, ${perNegara[1]}, dan ${perNegara[2]} akun`);
     expect(r.baris[0]!.sub).toBe(`cerita, minggu ${minggu}`);
@@ -676,7 +678,7 @@ describe("penutup celah mutasi: nomor, daftar, sel tabel, kata penentu, dan kuti
   });
 
   test("kata penentu: jumlah kata yang membalik atau membatasi arti sama dengan yang ditinjau, di halaman, banding, dan Rantai", () => {
-    const n = (teks: string) => KATA_KUNCI.map((k) => hitung(` ${teks.toLowerCase().replace(/[^a-z-]+/g, " ")} `, ` ${k} `));
+    const n = (teks: string) => KATA_KUNCI.map((k) => teks.toLowerCase().split(/[^a-z-]+/).filter((x) => x === k).length);
     expect(n(front + badan)).toEqual(KATA_PENENTU.halaman);
     expect(n(JSON.stringify(banding))).toEqual(KATA_PENENTU.banding);
     expect(n(JSON.stringify(rantaiMentah))).toEqual(KATA_PENENTU.rantai);
