@@ -379,6 +379,7 @@ describe("halaman yang dikutip: 4.25, 5.26, 5.28, 5.30, 6.1, dan rekaman labs/t5
 
   test("sharding: definisi 5.30 (skema sama, himpunan data sendiri), dan alasannya residensi, bukan kapasitas", () => {
     expect(hal530).toContain("Tiap shard punya skema sama dan himpunan data sendiri");
+    sekali(badan, "**Ini sharding, dan alasannya residensi data.** Skemanya sama,");
     sekali(badan, "Skemanya sama, datanya berbeda, dan negara menjadi shard key, sesuai definisi di [[t5-adr-60]].");
     sekali(badan, "Kapasitas satu primary tetap belum diukur, jadi ia bukan alasan di sini.");
     expect(naskah).toContain("Database per negara memenuhi definisi sharding di 5.30 (shard key negara).");
@@ -470,6 +471,8 @@ describe("sumber luar: tautan, tanggal akses, kutipan, dan baris riset R6-145 sa
     sekali(badan, "Beberapa organisasi yang memakai skema pseudonim yang sama bisa mencocokkan datanya. NIST menulis bahwa cara itu juga memungkinkan mereka mengenali kembali isi dataset satu sama lain. Jadi server di tiga negara, yang memegang kunci sinyal, bisa menghubungkan pseudonim ke perangkat yang pengenalnya mereka punya (Penalaran).");
     sekali(badan, "Apakah pihak tanpa kunci tidak bisa membalik pseudonim ini belum bisa dijawab halaman ini [perlu verifikasi]: rancangannya belum ditinjau kriptografer.");
     expect(naskah).toContain("| Pseudonim fraud tidak bisa dibalik | Tidak ada kajian kriptografi |");
+    sekali(badan, "App mengirim pengenal perangkat bersama login, pembayaran, dan transfer, ke endpoint wilayah negara akun. Pseudonim dihitung di server, bukan di app.");
+    expect(hal62).toContain("| Skor risiko real-time | Sinyal perangkat dikirim app |");
     sekali(badan, "Di Android 8.0 ke atas, `ANDROID_ID` unik per kombinasi kunci penanda tangan app, user, dan perangkat, dan nilainya bisa berubah sesudah factory reset");
     sekali(badan, "Di iOS, `identifierForVendor` berubah bila semua app dari vendor itu dihapus lalu dipasang lagi");
     expect(hitung(badan, "[perlu verifikasi]")).toBe(2);
