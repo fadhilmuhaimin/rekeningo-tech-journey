@@ -6,9 +6,10 @@ import Blok from "../../../components/Blok.astro";
 import Rantai from "../../../components/Rantai.astro";
 import WidgetLama from "../../../components/WidgetLama.astro";
 import Snippet from "../../../components/Snippet.astro";
+import SkripLama from "../../../components/SkripLama.astro";
 import intiDiagram from "../../../../data/diagram/t6-adr69-inti.json";
 
-<p class="meta">Baca 20 menit · coba 3 menit · Prasyarat: [[t6-tim-infra]], [[t5-adr-60]] · Jalur inti</p>
+<p class="meta">Baca 22 menit · coba 3 menit · Prasyarat: [[t6-tim-infra]], [[t5-adr-60]] · Jalur inti</p>
 
 <Blok nama="Kebutuhan" buka>
 
@@ -69,7 +70,9 @@ Baris Skor risiko bersandar pada rekaman Tahap 5. Satu skor lewat tiga proses me
 
 <Snippet files={["labs/t5-gabung/output/panggilan.txt:17:23", "labs/t5-gabung/output/latensi.txt:19:23"]} title="Rekaman lab Tahap 5: labs/t5-gabung/output/panggilan.txt bagian B, dan latensi.txt bagian B (jeda buatan per panggilan)" />
 
-Jeda 10 ms di rekaman adalah jeda buatan (Asumsi lab), bukan RTT antar wilayah dan bukan jaringan antar host. Skor di lab adalah peraga, bukan model risiko. ADR 67 memindahkan kerjanya ke pengisian salinan, dan biayanya dihitung di [[t6-m57]].
+Jeda 10 ms di rekaman adalah jeda buatan (Asumsi lab), bukan RTT antar wilayah dan bukan jaringan antar host. Skor di lab adalah peraga, bukan model risiko.
+
+ADR 67 menghitung skor dalam satu proses, dan biayanya pindah ke pengisian salinan data ([[t6-m57]]). Di jalur skor itu tidak ada lagi lompatan antar service yang bisa dihemat gRPC (Penalaran).
 
 Batas koneksi dari pod ke pooler di ADR 52 juga sudah terlewati. Tujuh pod tiap service memberi 6 × 7 × 10 = 420 koneksi, lawan 400 ([[t6-prd]], Hitungan atas Asumsi). Perbaikannya mengubah nilai, bukan memasang komponen baru (Penalaran).
 
@@ -128,7 +131,7 @@ Opsi A kalah bila angkanya memang lebih buruk, bukan karena terdengar berat. Emp
 
 - **Baris 3, server database.** Enam service di tiga negara berarti 6 × 3 = 18 database. ADR 64 memakai satu primary dan dua standby sinkron, jadi 18 × 3 = 54 server, lawan 3 × 3 = 9 sekarang. Platform dan SRE berjumlah 11 orang: 54 ÷ 11 = 4,9 server per orang, lawan 9 ÷ 11 = 0,8.
 - **Baris 1, proxy.** Mode sidecar Istio menaruh satu proxy Envoy di samping tiap pod ([Istio: data plane modes](https://istio.io/latest/docs/overview/dataplane-modes/), dibuka 2026-12-24). Dengan 30 pod tiap service, itu 6 × 30 = 180 proxy. Mode ambient memakai satu proxy per node, dan jumlah node tidak ditulis di cerita.
-- **Baris 2, aktif-aktif.** Merchant besar tetap memakai 35% batas satu akun pada 1.000 km. Dua wilayah harus sepakat dulu atas urutan tulisan ke akun yang sama, jadi tiap commit tetap menunggu RTT yang sama ([[t6-m55]]). Yang membaik adalah waktu pindah wilayah, dan yang bertambah adalah kerja menangani konflik tulis.
+- **Baris 2, aktif-aktif.** Merchant besar tetap memakai 35% batas satu akun pada 1.000 km. Supaya tidak ada pembayaran yang tertimpa, dua wilayah harus sepakat dulu atas urutan tulisan ke akun yang sama. Tiap commit tetap menunggu RTT yang sama ([[t6-m55]]). Yang membaik adalah waktu pindah wilayah, dan yang bertambah adalah kerja menangani konflik tulis.
 - **Baris 4, sharding di dalam satu negara.** Beban satu primary terbagi, tetapi merchant besar tetap satu baris di satu shard, 34,7 per detik. Azure menyarankan menimbang ulang sharding bila beban butuh integritas transaksi yang kuat antar shard ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka 2026-12-24). Transfer antar akun di dua shard termasuk beban seperti itu.
 
 Semuanya Hitungan atas Asumsi dan Penalaran, Tidak dijalankan. Enam service berasal dari Tahap 5, dan 30 pod dari [[t6-prd]] (Asumsi desain). Service baru Tahap 6 tidak dihitung, jadi angkanya batas bawah.
@@ -163,7 +166,7 @@ Rekaman terdekat adalah 141 pembayaran per detik yang selesai di satu laptop ([[
 
 ### Empat hal yang ada, dan kapan kamu akan butuh
 
-Service mesh penuh, aktif-aktif, event sourcing penuh, dan GraphQL disebut di Tahap 6 tanpa lab. Keempatnya ada dan dipakai di sistem lain. Yang ditulis di sini adalah kapan Rekeningo akan membutuhkannya (Penalaran, kecuali kalimat bersumber).
+Service mesh penuh, aktif-aktif, event sourcing penuh, dan GraphQL disebut di Tahap 6 tanpa lab. Keempatnya ada dan punya dokumentasi. Yang ditulis di sini adalah kapan kamu akan membutuhkannya (Penalaran, kecuali kalimat bersumber).
 
 - **Service mesh penuh.** Saat template tidak cukup, misalnya satu service ditulis dalam bahasa selain Go sehingga pustaka di template tidak bisa dipakai. Istio menulis bahwa mesh memberi keamanan, observability, dan pengaturan lalu lintas tanpa mengubah kode ([Istio: service mesh](https://istio.io/latest/about/service-mesh/), dibuka 2026-12-24).
 - **Aktif-aktif.** Saat PRD meminta pindah wilayah yang lebih cepat daripada latihan failover terbaik. AWS menulis bahwa waktu pulihnya dapat mendekati nol untuk kebanyakan bencana, bila teknologi dan implementasinya tepat. AWS juga menyebutnya pendekatan paling kompleks dan paling besar biayanya ([AWS: opsi pemulihan bencana](https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html), dibuka 2026-12-24). Akun panas bukan alasannya.
@@ -231,7 +234,7 @@ Tak satu pun dijalankan di repo ini, dan halaman ini tidak menjanjikan rekamanny
 | Request berurutan per layar app | 5 | Trace app per layar, lalu hitung request yang menunggu request lain | Ikut menghitung request paralel |
 | Umur event tertua di relay | 8 | Query di atas tiap menit, lalu bandingkan dengan 30 detik | Membaca sekali di jam sepi |
 
-Baris 3 butuh satu angka lagi, yaitu L per schema. Ia dibaca dari `pg_stat_statements` per role di database yang sudah melayani user, jadi naskah tidak menghitungnya sebagai pengukuran keenam.
+Baris 3 butuh satu angka lagi, yaitu L per schema dari `pg_stat_statements` per role. Daftar lima pengukuran di [[t5-adr-60]] memuatnya dan belum memuat jaringan antar wilayah. Di sini keduanya bertukar tempat mengikuti naskah Tahap 6, jadi L per schema ditulis terpisah.
 
 </Blok>
 
@@ -342,3 +345,5 @@ Butir tunda menunggu pemicu yang mungkin tidak pernah datang. Sertifikat punya t
 - [OpenFeature: rilis spesifikasi](https://github.com/open-feature/spec/releases)
 
 </Blok>
+
+<SkripLama daftar={["banding"]} />
