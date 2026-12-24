@@ -106,11 +106,11 @@ Dugaan pertama tim adalah pembulatan kurs. Mereka mengusulkan menambah desimal, 
 
 Posting likuiditas rupiah dihitung dari uang yang Citra terima, yaitu 966 × 10.350 ÷ 100 = 99.981. Budi membayar 100.000, jadi sisi rupiah kurang 19 dan tidak ada buku yang mencatatnya.
 
-**Database menolak jurnal itu dengan benar.** Aturan di lab Tahap 2 menjumlahkan kolom `jumlah` semua posting satu jurnal, tanpa melihat mata uang. Keempat angka di tabel berjumlah −100.000 + 99.981 − 966 + 966 = −19, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan):
+**Database menolak jurnal itu dengan benar.** Aturan di lab Tahap 2 menjumlahkan kolom `jumlah` semua posting satu jurnal, tanpa melihat mata uang:
 
 <Snippet file="labs/b3-ledger/schema.sql" lines="88:89" lang="sql" title="Kode lab Tahap 2: labs/b3-ledger/schema.sql (aturan jurnal seimbang)" />
 
-Penolakan yang direkam di lab adalah top-up yang salah ketik, bukan tukar. Pesannya menyebut jumlah yang bukan nol:
+Keempat angka di tabel berjumlah −100.000 + 99.981 − 966 + 966 = −19, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan). Penolakan yang direkam di lab adalah top-up yang salah ketik, bukan tukar. Pesannya menyebut jumlah yang bukan nol:
 
 <Snippet file="labs/b3-ledger/output/invarian.txt" lines="20:23" title="Rekaman lab Tahap 2: labs/b3-ledger/output/invarian.txt, bagian A (jurnal tidak seimbang ditolak saat COMMIT)" />
 

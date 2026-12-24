@@ -171,7 +171,7 @@ describe("angka cerita dan hitungan tukar: dihitung ulang dari Rp100.000 dan kur
     expect(t[6]).toEqual(["Jumlah", rb(rupiah), rb(kedua)]);
     expect([rupiah, kedua]).toEqual([-RATA, 0]);
     expect(badan).toContain(`Posting likuiditas rupiah dihitung dari uang yang Citra terima, yaitu ${T.unit} × ${rb(KURS)} ÷ ${UNIT} = ${rb(T.balik)}. Budi membayar ${rb(KIRIM)}, jadi sisi rupiah kurang ${T.sisa} dan tidak ada buku yang mencatatnya.`);
-    expect(badan).toContain(`Keempat angka di tabel berjumlah ${rb(-KIRIM)} + ${rb(T.balik)} − ${T.unit} + ${T.unit} = ${rb(rupiah + kedua)}, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan):`);
+    expect(badan).toContain(`Keempat angka di tabel berjumlah ${rb(-KIRIM)} + ${rb(T.balik)} − ${T.unit} + ${T.unit} = ${rb(rupiah + kedua)}, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan). Penolakan yang direkam di lab adalah top-up yang salah ketik, bukan tukar.`);
     expect(badan).toContain("Tabel ini adalah contoh penulis yang cocok dengan keduanya (Ilustrasi).");
   });
   test("contoh jurnal dua mata uang yang berjumlah nol tetapi salah di kedua sisi", () => {
@@ -545,6 +545,113 @@ describe("ADR 65, registry, template, kartu, dan istilah", () => {
     expect(badan).not.toContain("[perlu verifikasi]");
     expect(badan).toContain("*Dua label turunan:* Hitungan atas Ilustrasi berarti hasil rumus dari angka cerita yang tertulis di halaman ini. Penalaran berarti kesimpulan dari kalimat yang sudah tertulis, tanpa menjalankan apa pun.");
     expect(badan.indexOf("*Dua label turunan:*")).toBeLessThan(badan.indexOf("(Hitungan atas Ilustrasi)"));
+  });
+});
+
+describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, kalimat penentu, teks widget, dan baris riset", () => {
+  const ROW = ["R6-140", "R6-141", "R6-142", "R6-143", "R6-144"].map(barisRiset);
+  const kecil = tukar(50000, KURS);
+  const semuaTeks = [badan, JSON.stringify(banding), JSON.stringify(rantaiMentah)].join("\n");
+  test("tiap angka di teks halaman berasal dari masukan naskah, hitungan, halaman yang dikutip, atau nomor yang disebut di sini", () => {
+    const prosaSaja = badan.split("\n").filter((b) => !b.startsWith("<Snippet")).join("\n").replace(/\]\([^)]*\)/g, "]").replace(/\[\[[^\]]*\]\]/g, "").replace(/^\d+\. /gm, "").replace(/^\*\*\d\.\*\* /gm, "").replace(/2026-12-24/g, "");
+    const turunan = [KIRIM, KURS, KURS_BARU, JURNAL, RATA, AMBANG, T.balik, T.unit, NILAI_BARU, NILAI_BARU - T.balik, KIRIM * UNIT, KIRIM / UNIT, JURNAL * RATA, bulat((JURNAL * RATA) / 7), Math.ceil(AMBANG / RATA), 50000, kecil.unit, kecil.balik, kecil.sisa, KIRIM - T.unit, UNIT, DIGIT, minggu].map(rb);
+    const lain = ["49.990,5", "966,18", "9,66", "9,66183574", "9,66183", "0,00183", "103,5", "2,2", "2.000", "207", "694,4", "463,0"];
+    // dibaca di halaman yang dikutip atau dijaga tes lain: bawaan 16 angka, 64-bit, tanggal Square, nomor tahap, ADR, aturan, dan pembagi 7 hari
+    const nomor = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "17", "18", "23", "54", "56", "60", "64", "65", "1.000", "2019", "2026"];
+    const boleh = new Set([...turunan, ...lain, ...nomor]);
+    const angka = [...prosaSaja.matchAll(/(?<![\w.])\d+(?:[.,]\d+)*(?![\w])/g)].map((m) => m[0]);
+    expect(angka.length).toBeGreaterThan(150);
+    expect([...new Set(angka)].filter((x) => !boleh.has(x))).toEqual([]);
+    expect(hitung(badan, rb(JURNAL))).toBe(4);
+    expect(badan).toContain(`Kurs cerita adalah Rp${rb(KURS)} untuk 1 satuan uang negara kedua (Ilustrasi).`);
+    expect(badan).toContain(`Uang negara kedua memakai dua desimal, jadi ${SATUAN} satuan disimpan sebagai ${T.unit} unit (Asumsi desain).`);
+    expect(badan).toContain(`**Status:** diterima sesudah M56, minggu ${minggu} Tahap ${h.tahap}.`);
+  });
+  test("nomor ADR, tahap, versi PostgreSQL, dan nomor daftar: himpunan dan jumlahnya diturunkan atau terkunci", () => {
+    const nomorDi = (pola: RegExp): Record<string, number> => { const o: Record<string, number> = {}; for (const m of semuaTeks.matchAll(pola)) o[m[1]!] = (o[m[1]!] ?? 0) + 1; return o; };
+    const adr54 = cari(/^title: "[\d.]+ .*ADR (\d+)"/m, hal521, "ADR 5.21")[1]!;
+    const adr60 = cari(/^title: .*ADR (\d+)/m, hal530, "ADR 5.30")[1]!;
+    const n = nomorDi(/\bADR (\d+)/g);
+    expect(Object.keys(n).sort()).toEqual(["6", adr54, adr60, String(h.adr![0])].sort());
+    expect(n).toEqual({ "6": 1, "54": 5, "60": 4, "65": 16 });
+    expect(nomorDi(/\bTahap (\d)\b/g)).toEqual({ "1": 1, "2": 8, "5": 4, "6": 1 });
+    expect(nomorDi(/PostgreSQL (\d+)/g)).toEqual({ "17": 2 });
+    const daftar = badan.split("\n").map((b) => b.match(/^(\d+)\. /)?.[1]).filter((x): x is string => !!x).map(Number);
+    expect(daftar).toEqual([1, 2, 3, 1, 2, 3, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3]);
+    expect(badan).toContain("<summary>Sudah tahu? Cek 3 pertanyaan</summary>");
+    expect(badan).toContain("Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:");
+    expect(badan).toContain("| Memasang TigerBeetle atau Temporal | Pemicu butir 9 ADR 60 belum terpenuhi | [[t6-adr-69]] |");
+    expect(badan).toContain("Jurnal pembalik hanya untuk penolakan yang pasti (ADR 65 aturan 8, Tidak dijalankan).");
+  });
+  test("label: tiap 'dijalankan' didahului 'Tidak', tiap 'Hitungan' diikuti 'atas', dan tiap kalimat bersumber luar berlabel", () => {
+    for (const m of badan.replace("Satu database baru yang dijalankan, dipantau", "").matchAll(/(\S+) dijalankan/g)) expect(m[1]!.replace(/^[("]/, ""), badan.slice(m.index - 40, m.index + 20)).toBe("Tidak");
+    for (const m of badan.matchAll(/Hitungan (\S+) (\S+)/g)) expect([m[1], /^(Ilustrasi|Asumsi)/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
+    expect(badan).toContain("Arti Ilustrasi, Asumsi, Rekaman lab, dan Tidak dijalankan ada di [Label sumber](/cara-pakai/#label-sumber).");
+    expect(tabelDari(badan, "| | A. Semua saldo")[6]![1]).toBe("Hitungan atas Ilustrasi");
+    expect(hitung(badan, "Rekaman lab")).toBe(4);
+  });
+  test("kalimat penentu: arti yang terbalik bila satu kata diganti", () => {
+    for (const k of [
+      "Jurnal di ledger rupiah sudah tersimpan, dan jawaban dari negara kedua tidak pernah datang.",
+      "Kenapa itu belum membuktikan jurnalnya seimbang?",
+      "Kurs berubah: versi pertama tidak menyimpan kurs",
+      "Tanpa JavaScript widget perbandingan tidak tampil.",
+      "**Digit tambahan tidak menghabiskan sisa.**",
+      "Dengan pengecualian, database tidak lagi memeriksa jurnal tukar.",
+      "**Menghidupkan aturan lama belum cukup.**",
+      "Bila spread digabung ke kurs, keduanya tidak bisa dipisahkan lagi.",
+      "Satu transaction PostgreSQL biasa tidak membungkus keduanya.",
+      "**Saldo tidak dinormalkan ke satu mata uang.**",
+      "Pak Hadi tidak mempersoalkan besarnya, tetapi ia tidak punya akun untuk ditunjuk.",
+      "Referensi unik di `jurnal` tidak punya umur, berbeda dari Idempotency-Key:",
+      "- Repo ini tidak punya dua database negara, jadi saga dan keadaan separuh jalan Tidak dijalankan.",
+      "Satu ledger, dan aturan jumlah nol tidak berubah",
+      "Hitungan kurs tidak ditulis tangan",
+      "Tiap ledger tetap memakai aturan Tahap 2, dan data negara kedua tidak pindah",
+      "Cerita tidak menyebut siapa pemiliknya.",
+      "Baris kurs tidak diubah, dan kedua jurnal menyebut versi kurs yang sama.",
+      "Angka gabungan hanya untuk dilihat, dengan kurs dan waktunya, dan tidak masuk laporan yang Pak Hadi tanda tangani.",
+      "Dokumentasinya dipakai sebagai pola dan databasenya tidak dipasang.",
+      "1. Akun likuiditas negara kedua kosong, dan tukar tertahan di tengah. Pencegahannya: saldo likuiditas diperiksa sebelum jurnal asal ditulis, dan alert menyala sebelum habis (Asumsi desain).",
+      "2. Jawaban yang tidak datang dibaca sebagai penolakan. Jurnal asal dibalik padahal Citra sudah menerima uangnya, jadi uang itu ada di dua tempat.",
+      "- [ ] Jawaban yang tidak datang dari database lain tidak dibaca sebagai penolakan.",
+      "Tidak ada `double` di jalur uang.",
+      "- [ ] Tidak ada jenis jurnal yang dikecualikan dari aturan jumlah nol.",
+      "Tidak semua pihak menulis rupiah tanpa desimal.",
+      "adalah top-up yang salah ketik, bukan tukar. Pesannya menyebut jumlah yang bukan nol:",
+      "Jumlah tukar per detik belum ditulis di PRD, jadi beban bukan alasan keputusan ini.",
+      "TigerBeetle dan Temporal tetap sengaja belum, dan dibahas di [[t6-adr-69]].",
+      "Butuh persetujuan penerima, dan aturannya belum ditulis",
+      "Ledger Tahap 2 dibuat saat Rekeningo hanya mengenal rupiah. Kolom `jumlah` di tabel `posting` adalah bilangan bulat, dan mata uangnya hanya tertulis di komentar:",
+      "Cerita hanya menulis empat posting dan rata-rata Rp19.",
+      "Bentuk lain hanya dipakai di batas pihak luar, lewat satu fungsi konversi.",
+      "Cerita hanya menulis tukar dari negara pertama ke negara kedua",
+      "Jumlah tujuan ke bawah dan nilai baliknya ke atas, jadi keduanya menguntungkan akun likuiditas. Sisanya masuk akun selisih pembulatan di ledger asal.",
+      "Jurnal tujuan bisa saja sudah tercatat, dan membalik jurnal asal membuat uangnya ada di dua tempat.",
+    ]) expect(hitung(badan, k), k).toBe(k.startsWith("Jurnal di ledger rupiah") || k.startsWith("Kenapa itu belum") ? 2 : 1); // dua soal di blok Mulai diulang di Cek diri
+  });
+  test("teks simpul widget dan diagram: label dan keterangan tiap simpul", () => {
+    expect(banding.judul).toBe(`Satu tukar Rp${rb(KIRIM)}: satu jurnal atau dua jurnal terhubung`);
+    expect(banding.opsi.map((o) => o.baris.flat().map((s) => `${s.label} | ${s.sub}`))).toEqual([
+      [`Budi mengirim Rp${rb(KIRIM)} | ke Citra di negara kedua`, "Satu jurnal tukar | empat posting, dua mata uang", "Aturan jumlah nol | dimatikan untuk tukar", "Kurs | tidak ikut tersimpan", "Sisa pembulatan | tanpa akun"],
+      ["Jurnal asal | ledger rupiah, negara pertama", "Jurnal tujuan | ledger negara kedua", "Aturan jumlah nol | berlaku di tiap ledger", "Referensi tukar | unik, tidak kedaluwarsa", "Versi kurs | pembilang dan penyebut", "Akun selisih pembulatan | di ledger rupiah"],
+    ]);
+    expect(banding.opsi.map((o) => o.judulBaris)).toEqual([["", "Yang dijaga database", "Yang dicatat"], ["", "Yang dijaga database", "Yang dicatat"]]);
+    const d = DataRantai.parse(rantaiMentah);
+    expect([d.judul, d.baris[1]!.sub, d.catatan]).toEqual(["Jumlah posting: satu jurnal lawan dua jurnal", "dua jurnal terhubung", "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 65 (Asumsi desain): tidak satu pun dijalankan di lab."]);
+  });
+  test("baris riset: tanggal, versi, hitungan, kutipan, dan rujukan halaman", () => {
+    const tanggal = ROW.join("\n").match(/\d{4}-\d{2}-\d{2}/g)!;
+    const jumlah: Record<string, number> = {}; for (const x of tanggal) jumlah[x] = (jumlah[x] ?? 0) + 1;
+    expect(jumlah).toEqual({ "2026-12-24": 9, "2026-12-21": 1, "2026-10-18": 1, "2019-10-16": 1 });
+    expect(ROW.map((b) => pecahBaris(b).slice(3).join(" | "))).toEqual(["6.7 (Paham, ADR 65) | Baru; memperinci R6-10", "6.7 (Coba, Yang dikira, opsi C) | Tidak berubah sejak R6-39", "6.7 (Di app, Di batas pihak luar) | Baru; memperinci R6-10", "6.7 (Putuskan, Kasus industri) | Baru", "6.7 (Paham, ADR 65) | Baru"]);
+    for (const [i, k] of [
+      [0, "rilis terbaru 0.18.2, terbit 2026-12-21"], [0, '"Normalizing to a single currency at the application level'], [0, '"the application should round'], [0, '"as a separate transfer"'], [0, 'Kalimat "satu cluster" di naskah adalah penalaran dari "in the request"'],
+      [1, '"DivisionPrecision is the number of decimal places in the result when it doesn\'t divide exactly"'], [1, '"Use DivRound to choose the precision per call"'], [1, `Hitungan sendiri: ${rb(KIRIM)} ÷ ${rb(KURS)} = 2.000 ÷ 207, dan 207 = 3² × 23, jadi desimalnya tidak berhenti. Angka ${DIGIT} digit hanya ada di naskah`],
+      [2, '"12 digits for IDR, for a maximum charge of 9,999,999,999.99 IDR (999999999999)" untuk metode selain kartu'], [2, '"When compiling to JavaScript, integers are restricted'],
+      [3, "Kasus industri ADR 65"], [3, '"Books, an immutable double-entry accounting database service"'], [3, '"all transactions (which we call "journal entries") must balance to 0'], [3, '"we picked Google Cloud Spanner.'], [3, '"there are no update statements'],
+      [4, 'PostgreSQL 17, PREPARE TRANSACTION'], [4, '2.7 (tanda posting, invarian 1 dan 3), 2.8 (ADR 6 aturan 6: hanya admin membuat jurnal pembalik), 5.21 (ADR 54 aturan 1 dan 5, dan "tiga atau lebih"), 5.30 (butir 9: lebih dari tiga), 6.1 (aturan Pak Hadi v6, target 0 jurnal), 6.2 (694,4 dan 463,0 per detik, RTT 10 ms).'],
+    ] as [number, string][]) expect(ROW[i]!, k).toContain(k);
   });
 });
 
