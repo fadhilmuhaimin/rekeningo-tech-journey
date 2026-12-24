@@ -9,7 +9,7 @@ import Snippet from "../../../components/Snippet.astro";
 import SkripLama from "../../../components/SkripLama.astro";
 import intiDiagram from "../../../../data/diagram/t6-m55-inti.json";
 
-<p class="meta">Baca 22 menit · coba 3 menit · Prasyarat: [[t6-m54]], [[t5-rpo-rto]] · Jalur inti</p>
+<p class="meta">Baca 23 menit · coba 3 menit · Prasyarat: [[t6-m54]], [[t5-rpo-rto]] · Jalur inti</p>
 
 <Blok nama="Mulai" buka>
 
@@ -147,11 +147,17 @@ Daftar di lab itu memuat satu nama. Bahwa `ANY 2` dari dua standby macet dengan 
 
 `ANY 2 (lokal, pasangan)` punya satu sifat lagi yang berguna. Bila wilayah utama terputus dari pasangannya, primary lama tidak lagi mendapat jawaban pasangan. Ia bisa menerima request, tetapi COMMIT-nya menunggu dan tidak ada jawaban sukses baru untuk tulisan (Penalaran, Tidak dijalankan). Sifat itu hilang begitu daftarnya diturunkan.
 
+Jawaban pasangan yang terlambat sampai tetap aman, karena pasangan hanya menjawab WAL yang sudah ia simpan. Bacaan tidak ikut tertahan: dokumentasi yang sama menulis bahwa transaction yang hanya membaca tidak menunggu standby. Jadi primary lama masih bisa menampilkan saldo lama kepada siapa pun yang masih tersambung ke sana (Penalaran).
+
 Yang tertahan hanya jawabannya, bukan tulisannya. Lab Tahap 5 memutus satu-satunya standby sinkron, dan pengirim pembayaran pergi sesudah 3 detik tanpa jawaban:
 
 <Snippet file="labs/t5-replika/output/promosi.txt" lines="101:105" title="Rekaman lab Tahap 5: labs/t5-replika/output/promosi.txt, bagian B (penantian dibatalkan)" />
 
 Penantiannya dibatalkan, dan transaksinya ter-commit di primary lama saja. Jadi primary lama yang terputus tetap bisa menambah jurnal yang tidak ada di pasangan (Penalaran). Jurnal itu tidak dijawab sukses, jadi RPO nol tidak dilanggar, tetapi ia tetap harus dicocokkan.
+
+Dari sisi app, pembayaran yang tidak dijawab belum tentu gagal. Pasangan mungkin sudah menyimpannya sebelum jaringan putus, atau mungkin belum. App mengulangnya ke primary baru dengan `Idempotency-Key` yang sama, karena jurnal dan hasil untuk key itu ditulis di satu transaction ([[t2-idempotency]]). Tanpa key itu, satu pembayaran bisa tercatat dua kali.
+
+Ulangan itu juga berarti jurnal di primary lama tidak boleh langsung disalin ke primary baru. Pembayaran yang sama mungkin sudah tercatat di sana lewat ulangan, dan key-nya yang menunjukkan itu (Penalaran, Tidak dijalankan).
 
 ### Yang masih terbuka sesudah failover wilayah
 
@@ -197,10 +203,14 @@ Pak Hadi meminta tiap rupiah tertelusur, jadi baris itu butuh pemilik. Kedelapan
    - **Pasangan putus dan wilayah utama sehat:** daftar menjadi `ANY 1 (lokal)`. Jaminan RPO nol untuk wilayah yang hilang berhenti sampai pasangan kembali.
    - **Wilayah utama yang terputus:** daftar tidak disentuh, dan SRE menjalankan failover wilayah (aturan 5).
 4. Replica asinkron untuk laporan tetap boleh di wilayah mana pun dan tidak masuk daftar sinkron ([[t5-read-replica]]). ADR 66 kemudian mempersempitnya menjadi wilayah yang ada di daftar izin negara, karena replica itu memuat data identitas yang sama (Penalaran, dibahas di 6.8: [[t6-residensi]]).
-5. Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol. Fencing lebih dulu: rute ke wilayah lama ditutup, dan primary lama beserta relay outbox-nya dilarang menyala lagi sebelum dibangun ulang. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar. Karena itu daftar di primary lama tidak boleh diturunkan selagi failover diputuskan dan sesudah pasangan dipromosikan, oleh orang atau oleh alat failover. COMMIT yang menunggu di sana juga tidak dibatalkan dengan tangan. Selama `ANY 2` berlaku, primary lama tidak menjawab tulisan dengan sukses (Penalaran). ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah.
+5. Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol. ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah. Fencing dimulai sebelum promosi. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar, jadi fencing-nya empat langkah (Penalaran, Tidak dijalankan):
+   - **Rute:** rute ke wilayah lama ditutup. Selama `ANY 2` berlaku, primary lama tidak menjawab tulisan dengan sukses, tetapi ia masih menjawab bacaan.
+   - **Daftar:** daftar di primary lama tidak boleh diturunkan selagi failover diputuskan dan sesudah pasangan dipromosikan, oleh orang atau oleh alat failover. COMMIT yang menunggu di sana juga tidak dibatalkan dengan tangan.
+   - **Perintah yang terlambat:** perintah aturan 3 yang belum selesai dibatalkan sebelum promosi. Kalau tidak, ia bisa baru berjalan saat wilayah lama terjangkau lagi.
+   - **Begitu wilayah lama terjangkau:** primary lama dan relay outbox-nya dimatikan. Jurnal dan baris outbox-nya disimpan untuk pencocokan sebelum server itu dibangun ulang.
 6. Sesudah promosi, pasangan menjadi primary tanpa standby, yaitu keadaan degenerate di dokumentasi PostgreSQL. SRE mengosongkan daftar sebelum membuka lalu lintas ke sana, karena daftar yang menyebut standby yang tidak ada menahan COMMIT transaksi tulis. RPO nol tidak berlaku sampai standby baru terpasang dan daftar diisi lagi, dan itu dicatat sebagai insiden.
 7. SRE melatih failover wilayah tiap kuartal dan mencatat waktunya terhadap RTO wilayah 30 menit (Asumsi produk). Latihan satu mesin tiap bulan dari ADR 48 tetap berjalan.
-8. Dua hal tetap terbuka. Aturan 8 ADR 47 berlaku sesudah failover wilayah: bacaan tampil dibaca dari primary baru selama jendela posisi WAL (Asumsi, belum diuji [perlu verifikasi]). Efek samping dari primary lama belum punya aturan sejak ADR 48. Aturan 5 menahan primary lama dan relay-nya sesudah wilayah itu terjangkau lagi, bukan selagi terputus. Aturan itu juga tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana.
+8. Dua hal tetap terbuka. Aturan 8 ADR 47 berlaku sesudah failover wilayah: bacaan tampil dibaca dari primary baru selama jendela posisi WAL (Asumsi, belum diuji [perlu verifikasi]). Efek samping dari primary lama belum punya aturan sejak ADR 48. Aturan 5 menahan primary lama dan relay-nya sesudah wilayah itu terjangkau lagi, bukan selagi terputus. Aturan itu juga tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana, lewat key-nya dan bukan dengan menyalinnya.
 
 **Kenapa G, bukan A sampai F.**
 
@@ -218,7 +228,7 @@ Alasannya menurut makalah: aplikasi itu memilih latensi lebih rendah, selama sel
 **Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
 
 1. Jaringan ke pasangan putus padahal wilayah utama sehat. COMMIT menunggu, dan pembayaran negara itu berhenti sampai SRE menurunkan daftar. Pencegahannya aturan 3: alert dan runbook. Harganya, commit yang dijawab selama daftar turun bisa hilang bila wilayah utama lalu ikut hilang.
-2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Pencegahannya larangan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.
+2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Hal yang sama terjadi bila perintah aturan 3 baru sampai sesudah promosi. Pencegahannya larangan dan pembatalan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.
 3. Efek samping primary lama lolos, selagi wilayahnya terputus atau sesudah ia pulih: notifikasi atau baris outbox untuk pembayaran yang tidak ada di primary baru. Pencegahannya hanya sebagian, yaitu aturan 5 dan 6 menjaga primary lama dari lalu lintas. Aturan untuk baris yang hanya ada di sana masih terbuka (aturan 8).
 
 **Kapan keputusan ini salah.**
@@ -298,7 +308,7 @@ Pertama, replica itu asinkron, jadi COMMIT tidak menunggunya. Aturan 1 meminta p
 - [ ] Daftar standby sinkron memaksa pasangan ikut. `ANY 1` dengan satu standby lokal tidak menjamin itu.
 - [ ] Jarak ke pasangan, RTT-nya, dan batas 1 ÷ RTT tertulis, dan dibandingkan dengan akun paling ramai.
 - [ ] Tidak ada kode atau sesi yang menurunkan `synchronous_commit` ke `local` atau `off` untuk tulisan uang.
-- [ ] Langkah failover wilayah punya fencing sebelum promosi, dan relay outbox lama tidak menyala.
+- [ ] Langkah failover wilayah punya fencing sebelum promosi, termasuk untuk relay outbox dan perintah yang terlambat sampai.
 - [ ] Setiap angka RTO punya latihan yang mencatat waktunya.
 
 ### Bacaan lanjut

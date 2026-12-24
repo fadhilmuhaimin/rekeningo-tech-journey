@@ -239,7 +239,7 @@ describe("registry, meta, dan susunan blok", () => {
   });
   test("tautan [[id]]: tiap id ada di registry, nomor halaman yang disebut cocok, dan kumpulannya persis ini", () => {
     const ids = [...new Set([...badan.matchAll(/\[\[([a-z0-9-]+)(?:\\?\|[^\]]+)?\]\]/g)].map((m) => m[1]!))].sort();
-    expect(ids).toEqual(["t4-modul", "t5-adr-60", "t5-lag", "t5-m42", "t5-m51", "t5-onprem", "t5-read-replica", "t5-rpo-rto", "t6-adr-69", "t6-fitur-teknis", "t6-m54", "t6-m56", "t6-prd", "t6-residensi", "t6-tim-infra"].sort());
+    expect(ids).toEqual(["t2-idempotency", "t4-modul", "t5-adr-60", "t5-lag", "t5-m42", "t5-m51", "t5-onprem", "t5-read-replica", "t5-rpo-rto", "t6-adr-69", "t6-fitur-teknis", "t6-m54", "t6-m56", "t6-prd", "t6-residensi", "t6-tim-infra"].sort());
     for (const id of ids) expect(dari(id).id).toBe(id);
     expect([dari("t6-residensi").nomor, dari("t6-tim-infra").nomor, dari("t6-adr-69").nomor, dari("t6-m56").nomor, dari("t6-m54").nomor]).toEqual(["6.8", "6.10", "6.11", "6.7", "6.5"]);
     expect([dari("t5-rpo-rto").nomor, dari("t5-lag").nomor, dari("t5-read-replica").nomor, dari("t5-adr-60").nomor, dari("t5-onprem").nomor, dari("t4-modul").nomor, dari("t5-m42").nomor]).toEqual(["5.9", "5.7", "5.5", "5.30", "5.28", "4.13", "5.8"]);
@@ -424,6 +424,16 @@ describe("Snippet: rentang baris diturunkan dari isi rekaman Tahap 5, bukan angk
     expect(badan).toContain("Yang tertahan hanya jawabannya, bukan tulisannya.");
     expect(badan).toContain("Penantiannya dibatalkan, dan transaksinya ter-commit di primary lama saja. Jadi primary lama yang terputus tetap bisa menambah jurnal yang tidak ada di pasangan (Penalaran). Jurnal itu tidak dijawab sukses, jadi RPO nol tidak dilanggar, tetapi ia tetap harus dicocokkan.");
     expect(promosi.join("\n")).toContain("client tidak pernah menerima 201 untuknya");
+    // perintah, jawaban, dan ulangan yang datang terlambat sesudah failover (keputusan 1733)
+    for (const x of [
+      "Jawaban pasangan yang terlambat sampai tetap aman, karena pasangan hanya menjawab WAL yang sudah ia simpan.",
+      "Bacaan tidak ikut tertahan: dokumentasi yang sama menulis bahwa transaction yang hanya membaca tidak menunggu standby. Jadi primary lama masih bisa menampilkan saldo lama kepada siapa pun yang masih tersambung ke sana (Penalaran).",
+      "Dari sisi app, pembayaran yang tidak dijawab belum tentu gagal. Pasangan mungkin sudah menyimpannya sebelum jaringan putus, atau mungkin belum. App mengulangnya ke primary baru dengan `Idempotency-Key` yang sama, karena jurnal dan hasil untuk key itu ditulis di satu transaction ([[t2-idempotency]]). Tanpa key itu, satu pembayaran bisa tercatat dua kali.",
+      "Ulangan itu juga berarti jurnal di primary lama tidak boleh langsung disalin ke primary baru. Pembayaran yang sama mungkin sudah tercatat di sana lewat ulangan, dan key-nya yang menunjukkan itu (Penalaran, Tidak dijalankan).",
+    ]) expect(badan, x).toContain(x);
+    expect(riset6).toContain("Read-only transactions and transaction rollbacks need not wait for replies from standby servers");
+    expect([dari("t2-idempotency").nomor, dari("t2-idempotency").adr]).toEqual(["2.14", [14]]);
+    expect(baca("situs/src/content/docs/tahap-2/" + dari("t2-idempotency").path!.split("/").pop()!.replace(/\.md$/, ".mdx"))).toContain("lalu menulis jurnal, status `selesai`, dan respons di satu transaction.");
   });
   test("klaim negatif berlingkup: output t5-replika tidak menyebut wilayah; lab memakai satu nama FIRST 1 (replika_sinkron) dan tak ada ANY 2 di folder lab", () => {
     for (const f of ["baca.txt", "promosi.txt", "jeda.txt", "konflik.txt", "replika.txt", "sinkron.txt"]) expect(rek(f).join("\n").toLowerCase(), `output ${f}`).not.toContain("wilayah");
@@ -635,7 +645,9 @@ describe("blok Putuskan: ADR 64 sesuai naskah, enam opsi, delapan aturan, pre-mo
     expect(butir[2]).toContain("Selama itu COMMIT menunggu, dan pembayaran negara itu berhenti.");
     expect(butir[2]).toContain("SRE memilih satu tindakan menurut bagian yang putus, dan daftar yang diturunkan dicatat sebagai insiden (Penalaran, Tidak dijalankan):");
     // tiga kasus aturan 3: jaminan wilayah dihitung dari nama yang tersisa di daftar (pasangan tersisa berarti terjaga)
-    const kasus = aturan.split("\n").filter((b) => b.startsWith("   - "));
+    const butirBersarang = aturan.split("\n").filter((b) => b.startsWith("   - "));
+    expect(butirBersarang).toHaveLength(7);
+    const kasus = butirBersarang.slice(0, 3);
     expect(kasus.map((b) => b.split("**")[1])).toEqual(["Standby lokal putus:", "Pasangan putus dan wilayah utama sehat:", "Wilayah utama yang terputus:"]);
     for (const [k, putus1, sisa] of [[0, "lokal", "pasangan"], [1, "pasangan", "lokal"]] as const) {
       expect(kasus[k]).toContain(`daftar menjadi \`ANY 1 (${sisa})\``);
@@ -651,7 +663,14 @@ describe("blok Putuskan: ADR 64 sesuai naskah, enam opsi, delapan aturan, pre-mo
     // "mana pun" untuk replica laporan hanya di aturan 4, yang langsung menulis penyempitan ADR 66 (kutipan 6.8 memakai kalimat ini)
     expect(badan.split("\n").filter((b) => /laporan.*mana pun|mana pun.*laporan/.test(b))).toEqual([butir[3]]);
     for (const x of [blokMdx("Mulai"), blokMdx("Coba"), blokMdx("Kunci"), skenarioMentah, rantaiMentah]) expect(x).not.toContain("mana pun");
-    expect(butir[4]).toContain("Fencing lebih dulu: rute ke wilayah lama ditutup, dan primary lama beserta relay outbox-nya dilarang menyala lagi sebelum dibangun ulang. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar. Karena itu daftar di primary lama tidak boleh diturunkan selagi failover diputuskan dan sesudah pasangan dipromosikan, oleh orang atau oleh alat failover. COMMIT yang menunggu di sana juga tidak dibatalkan dengan tangan. Selama `ANY 2` berlaku, primary lama tidak menjawab tulisan dengan sukses (Penalaran). ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah.");
+    expect(butir[4]).toContain("ADR 48 aturan 3 tetap untuk satu mesin di dalam satu wilayah. Fencing dimulai sebelum promosi. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar, jadi fencing-nya empat langkah (Penalaran, Tidak dijalankan):");
+    // empat langkah fencing: rute, daftar, perintah terlambat, lalu primary lama begitu terjangkau (urutan waktu)
+    const pagar = butirBersarang.slice(3);
+    expect(pagar.map((b) => b.split("**")[1])).toEqual(["Rute:", "Daftar:", "Perintah yang terlambat:", "Begitu wilayah lama terjangkau:"]);
+    expect(pagar[0]).toContain("Selama `ANY 2` berlaku, primary lama tidak menjawab tulisan dengan sukses, tetapi ia masih menjawab bacaan.");
+    expect(pagar[1]).toContain("daftar di primary lama tidak boleh diturunkan selagi failover diputuskan dan sesudah pasangan dipromosikan, oleh orang atau oleh alat failover. COMMIT yang menunggu di sana juga tidak dibatalkan dengan tangan.");
+    expect(pagar[2]).toContain("perintah aturan 3 yang belum selesai dibatalkan sebelum promosi. Kalau tidak, ia bisa baru berjalan saat wilayah lama terjangkau lagi.");
+    expect(pagar[3]).toContain("primary lama dan relay outbox-nya dimatikan. Jurnal dan baris outbox-nya disimpan untuk pencocokan sebelum server itu dibangun ulang.");
     expect(adr48).toContain("bukan turun ke asinkron sendiri");
     expect(butir[5]).toContain("keadaan degenerate di dokumentasi PostgreSQL");
     expect(butir[5]).toContain("SRE mengosongkan daftar sebelum membuka lalu lintas ke sana,");
@@ -662,7 +681,7 @@ describe("blok Putuskan: ADR 64 sesuai naskah, enam opsi, delapan aturan, pre-mo
     expect(adr48).toContain("8. SRE melatih failover tiap bulan");
     expect(butir[7]).toContain("Dua hal tetap terbuka.");
     expect(butir[7]).toContain("Efek samping dari primary lama belum punya aturan sejak ADR 48.");
-    expect(butir[7]).toContain("Aturan 5 menahan primary lama dan relay-nya sesudah wilayah itu terjangkau lagi, bukan selagi terputus. Aturan itu juga tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana.");
+    expect(butir[7]).toContain("Aturan 5 menahan primary lama dan relay-nya sesudah wilayah itu terjangkau lagi, bukan selagi terputus. Aturan itu juga tidak menentukan siapa mencocokkan jurnal dan baris outbox yang hanya ada di sana, lewat key-nya dan bukan dengan menyalinnya.");
   });
   test("kenapa G: enam butir A sampai F, ditolak atau ditunda atau dipakai bersama sesuai tabel; kasus industri Spanner dengan batas", () => {
     const kenapa = bagian(putus, "**Kenapa G, bukan A sampai F.**", "**Kasus industri: Spanner.**");
@@ -839,9 +858,9 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   const harap: Record<string, { angka: Record<string, number>; negasi: number; label: number[] }> = {
     Mulai: { angka: { "1": 1, [fmt(JEDA_M55, 1)]: 3, "2": 1, "3": 2, "6": 2, "12": 1, "30": 2, [fmt(neg1, 3)]: 1, [fmt(neg1, 1)]: 2, [String(HENTI)]: 3, "55": 1, "60": 1, [fmt(JEDA_M55 * neg1, 1)]: 1, [fmt(JEDA_M55 * bulat(neg1, 1), 2)]: 1, "63": 5, "64": 1, "69,4": 1, "03.40": 3 }, negasi: 9, label: [1, 0, 1, 0, 3, 3, 0] },
     Coba: { angka: { "2": 3, "3": 1, "5": 1, "6": 3, "10": 1, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 1, "23": 1, "30": 1, [fmt(batas(3000), 1)]: 2, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 2, "50": 1, "55": 1, "6.8": 2, "69": 1, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "1.000": 2, "3.000": 3 }, negasi: 5, label: [4, 2, 0, 1, 0, 2, 1] },
-    Paham: { angka: { "0,999": 1, "1": 11, [fmt(JEDA_M55, 1)]: 1, "2": 12, "3": 1, "4": 1, "5": 16, "06": 7, "8": 1, "10": 2, "11": 7, "17": 10, "23": 1, [fmt(merchant(2), 1)]: 1, [fmt(merchant(2), 3)]: 1, "30": 6, [fmt(batas(3000), 1)]: 1, "34,7": 2, [fmt(merchant(3), 3)]: 1, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(neg1, 1)]: 1, [fmt(anggaran, 1)]: 3, "46": 1, [String(HENTI)]: 3, "48": 3, "51": 1, "55": 1, "60": 1, "61": 1, "63": 1, "101": 1, "105": 1, "64": 1, "69": 2, "69,4": 1, "80": 1, "81": 1, "99,9": 1, [fmt(batas(1000), 0)]: 1, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, [fmt((HENTI / anggaran) * 100, 1)]: 1, "201": 1, [fmt(puncak(2) * NEG1, 1)]: 1, "03.40": 1, [fmt(puncak(3) * NEG1, 3)]: 1, [fmt(puncak(3) * NEG1, 1)]: 1, [fmt(puncak(2), 0)]: 1, [fmt(puncak(3), 0)]: 1, [fmt(puncak(3), 1)]: 2, "1.000": 1, "17.11": 1, "2026": 7, "3.000": 1, [titik(MENIT_30HARI)]: 1, "150.000": 1, [titik(KECEPATAN)]: 1 }, negasi: 47, label: [4, 9, 6, 3, 3, 8, 3] },
-    Putuskan: { angka: { "1": 7, "2": 10, "3": 8, "4": 2, "5": 11, "6": 8, "06": 1, "7": 1, "8": 3, "10": 3, "11": 1, "12": 1, "15": 3, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 1, "17": 2, "23": 1, "30": 7, [fmt(batas(3000), 1)]: 1, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(anggaran, 1)]: 2, [String(HENTI)]: 3, "48": 6, "50": 3, "51": 1, "55": 3, "59": 2, "60": 1, "63": 1, "64": 1, "66": 2, "6.8": 3, "68": 1, "69": 2, "95": 1, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "201": 1, [fmt(puncak(3) * NEG1, 1)]: 2, "6.10": 1, "6.11": 1, "1.000": 4, "2012": 2, "2026": 1, "3.000": 5 }, negasi: 64, label: [5, 7, 10, 1, 2, 10, 2] },
-    Kunci: { angka: { "1": 6, "2": 2, "3": 2, "4": 1, "5": 3, "10": 1, "17": 2, "30": 3, [fmt(batas(3000), 1)]: 2, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(anggaran, 1)]: 2, [String(HENTI)]: 3, "48": 2, "50": 1, "56": 1, "64": 4, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, [fmt((HENTI / anggaran) * 100, 1)]: 1, "201": 1, "1.000": 1, "2012": 1, "3.000": 2 }, negasi: 10, label: [2, 2, 2, 0, 1, 2, 0] },
+    Paham: { angka: { "0,999": 1, "1": 11, [fmt(JEDA_M55, 1)]: 1, "2": 12, "3": 1, "4": 1, "5": 16, "06": 7, "8": 1, "10": 2, "11": 7, "17": 10, "23": 1, [fmt(merchant(2), 1)]: 1, [fmt(merchant(2), 3)]: 1, "30": 6, [fmt(batas(3000), 1)]: 1, "34,7": 2, [fmt(merchant(3), 3)]: 1, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(neg1, 1)]: 1, [fmt(anggaran, 1)]: 3, "46": 1, [String(HENTI)]: 3, "48": 3, "51": 1, "55": 1, "60": 1, "61": 1, "63": 1, "101": 1, "105": 1, "64": 1, "69": 2, "69,4": 1, "80": 1, "81": 1, "99,9": 1, [fmt(batas(1000), 0)]: 1, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, [fmt((HENTI / anggaran) * 100, 1)]: 1, "201": 1, [fmt(puncak(2) * NEG1, 1)]: 1, "03.40": 1, [fmt(puncak(3) * NEG1, 3)]: 1, [fmt(puncak(3) * NEG1, 1)]: 1, [fmt(puncak(2), 0)]: 1, [fmt(puncak(3), 0)]: 1, [fmt(puncak(3), 1)]: 2, "1.000": 1, "17.11": 1, "2026": 7, "3.000": 1, [titik(MENIT_30HARI)]: 1, "150.000": 1, [titik(KECEPATAN)]: 1 }, negasi: 55, label: [4, 11, 7, 3, 3, 8, 3] },
+    Putuskan: { angka: { "1": 7, "2": 10, "3": 10, "4": 2, "5": 11, "6": 8, "06": 1, "7": 1, "8": 3, "10": 3, "11": 1, "12": 1, "15": 3, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 1, "17": 2, "23": 1, "30": 7, [fmt(batas(3000), 1)]: 1, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(anggaran, 1)]: 2, [String(HENTI)]: 3, "48": 6, "50": 3, "51": 1, "55": 3, "59": 2, "60": 1, "63": 1, "64": 1, "66": 2, "6.8": 3, "68": 1, "69": 2, "95": 1, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "201": 1, [fmt(puncak(3) * NEG1, 1)]: 2, "6.10": 1, "6.11": 1, "1.000": 4, "2012": 2, "2026": 1, "3.000": 5 }, negasi: 68, label: [5, 7, 11, 1, 2, 10, 2] },
+    Kunci: { angka: { "1": 6, "2": 2, "3": 2, "4": 1, "5": 3, "10": 1, "17": 2, "30": 3, [fmt(batas(3000), 1)]: 2, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(anggaran, 1)]: 2, [String(HENTI)]: 3, "48": 2, "50": 1, "56": 1, "64": 4, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, [fmt((HENTI / anggaran) * 100, 1)]: 1, "201": 1, "1.000": 1, "2012": 1, "3.000": 2 }, negasi: 9, label: [2, 2, 2, 0, 1, 2, 0] },
     skenario: { angka: { "0,01": 4, "0,03": 2, "0,35": 1, "0,5": 1, "1": 10, "2": 8, "3,5": 1, "5": 2, "6": 1, "10": 5, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 2, "17": 2, "23": 2, [fmt(merchant(2), 1)]: 3, "30": 5, [fmt(batas(3000), 1)]: 6, "34,7": 11, [fmt(bulat(merchant(3), 1), 0)]: 3, "48": 1, "50": 3, "64": 2, "6.8": 1, "69": 1, "95": 1, [fmt(batas(1000), 0)]: 6, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "347": 1, [fmt(puncak(3), 1)]: 2, "1.000": 7, "3.000": 5, "10.000": 1, [titik(KECEPATAN)]: 5 }, negasi: 9, label: [5, 4, 2, 4, 1, 13, 0] },
   };
   const semuaTeks = (o: unknown): string[] => (typeof o === "string" ? [o] : o && typeof o === "object" ? Object.values(o).flatMap(semuaTeks) : []);
@@ -861,8 +880,8 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   const harapKata: Record<string, number[]> = {
     Mulai: [0,6,2,1,1,1,0,1,2,0,0,0,2,0,0,0,0,2,0,1,0,0,0,1,14,0,0,0,6,0,0,0,3,1,0,0,5,4,2,1,1,1,1,1,1,1,1,0,0,0],
     Coba: [0,5,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,6,2,0,0,9,1,1,1,0,0,2,5,0,4,4,0,0,0,0,0,0,0,0,0,0,0],
-    Paham: [14,24,3,8,1,6,2,1,4,1,4,3,7,1,2,2,0,12,0,7,3,0,1,4,30,2,0,0,31,15,1,2,2,4,4,3,3,10,7,2,1,1,0,0,1,1,0,16,7,0],
-    Putuskan: [6,21,5,10,2,5,3,2,8,3,9,3,5,3,5,3,4,2,3,1,3,1,3,0,60,9,3,1,36,12,3,1,0,0,5,9,12,6,4,7,0,0,0,0,0,0,0,2,11,4],
+    Paham: [14,27,3,10,3,6,2,2,4,1,5,3,8,1,2,2,0,14,1,7,3,0,1,4,32,3,0,0,33,16,1,2,2,4,4,3,3,10,7,2,1,1,0,0,1,1,0,16,7,0],
+    Putuskan: [6,21,5,10,2,5,3,4,9,3,9,3,5,3,5,3,4,3,3,1,3,1,3,0,63,9,3,1,36,12,3,1,0,0,5,9,12,6,4,7,0,0,0,0,0,0,0,2,11,4],
     Kunci: [3,6,1,1,0,1,1,2,0,0,0,0,0,0,0,2,1,1,0,0,0,0,1,0,15,3,0,0,8,1,0,1,1,1,2,3,5,2,2,0,0,0,0,0,0,0,0,4,3,1],
     skenario: [6,16,4,0,0,1,0,1,1,0,0,0,7,1,0,0,0,0,0,0,0,0,1,0,9,1,0,0,13,3,1,0,2,1,9,10,1,21,18,5,0,0,1,0,0,0,2,2,0,0],
   };
@@ -873,7 +892,7 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   });
   test("baris riset: kata kunci dan rujukan bagian muncul sebanyak yang dihitung", () => {
     const KR = ["PostgreSQL 17","primary lama","ANY 2","FIRST 1","lima","bagian A","bagian B","bagian C","§26.2.8.3","at least","minimum","tidak membahas","Tidak dijalankan","[perlu verifikasi]","most complex","near-zero","suitable","OSDI 2012"];
-    const harapR: Record<number, number[]> = { 135: [1,0,1,0,2,0,0,0,0,1,0,1,1,0,0,0,0,0], 136: [2,0,0,0,0,0,0,0,2,0,2,2,0,1,0,0,0,0], 137: [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0], 138: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 139: [0,3,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] };
+    const harapR: Record<number, number[]> = { 135: [1,1,1,0,2,0,0,0,0,1,0,1,1,0,0,0,0,0], 136: [2,0,0,0,0,0,0,0,2,0,2,2,0,1,0,0,0,0], 137: [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0], 138: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 139: [0,3,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] };
     for (const [n, v] of Object.entries(harapR)) expect(KR.map((k) => `${k}: ${hitungKata(barisAwal(riset6, `| R6-${n} |`), k)}`), `R6-${n}`).toEqual(KR.map((k, i) => `${k}: ${v[i]}`));
   });
   test("urutan butir: Sudah tahu, label turunan, pre-mortem, dan daftar periksa", () => {
@@ -886,22 +905,22 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
     const putus = blokMdx("Putuskan");
     const pre = bagian(putus, "Tiga penyebab yang paling mungkin:", "**Kapan keputusan ini salah.**").split("\n").filter((x) => /^\d\. /.test(x));
     expect(pre[0]).toBe("1. Jaringan ke pasangan putus padahal wilayah utama sehat. COMMIT menunggu, dan pembayaran negara itu berhenti sampai SRE menurunkan daftar. Pencegahannya aturan 3: alert dan runbook. Harganya, commit yang dijawab selama daftar turun bisa hilang bila wilayah utama lalu ikut hilang.");
-    expect(pre[1]).toBe("2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Pencegahannya larangan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.");
+    expect(pre[1]).toBe("2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Hal yang sama terjadi bila perintah aturan 3 baru sampai sesudah promosi. Pencegahannya larangan dan pembatalan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.");
     expect(pre[2]).toBe("3. Efek samping primary lama lolos, selagi wilayahnya terputus atau sesudah ia pulih: notifikasi atau baris outbox untuk pembayaran yang tidak ada di primary baru. Pencegahannya hanya sebagian, yaitu aturan 5 dan 6 menjaga primary lama dari lalu lintas. Aturan untuk baris yang hanya ada di sana masih terbuka (aturan 8).");
     const aturan = bagian(putus, "**Keputusan: opsi G.** Delapan aturan:", "**Kenapa G, bukan A sampai F.**").split("\n").filter((b) => /^\d\. /.test(b));
     expect(aturan[2]).toContain("Alert menyala bila jumlah standby sinkron yang terhubung kurang dari dua");
     expect(aturan[4]).toContain("Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol.");
     expect(aturan[5]).toContain("Sesudah promosi, pasangan menjadi primary tanpa standby");
     expect(aturan[5]).toContain("RPO nol tidak berlaku sampai standby baru terpasang dan daftar diisi lagi");
-    expect(blokMdx("Kunci")).toContain("- [ ] Langkah failover wilayah punya fencing sebelum promosi, dan relay outbox lama tidak menyala.");
+    expect(blokMdx("Kunci")).toContain("- [ ] Langkah failover wilayah punya fencing sebelum promosi, termasuk untuk relay outbox dan perintah yang terlambat sampai.");
   });
   test("urutan paragraf per blok: tiga kata pertama tiap paragraf prosa", () => {
     const harapUrut: Record<string, string[]> = {
-      Mulai: ["Commit yang dijawab", "*Wilayah* adalah satu", "ADR 64 membuat", "Selasa minggu 12,", "App Budi menampilkan", "Paginya Ratih mencocokkan", "Sinta membaca garis", "*Angka cerita (Ilustrasi):*", "Angka 63 dihitung", "Yakin dengan ketiganya?"],
-      Coba: ["Tebak dulu angka", "Halaman ini tidak", "Hitungan memakai 3", "**Ubah satu hal:**"],
-      Paham: ["Nadia mengusulkan aktif-aktif:", "Keduanya menjawab pertanyaan", "**47 menit melewati", "**Replica asinkron kehilangan", "Pada jeda 1", "**Aktif-aktif tidak menghapus", "Pilihan lainnya konsistensi", "*RTT* (round-trip time)", "Isi tabel Hitungan", "Tiap pembayaran ke", "Dokumentasi PostgreSQL 17", "Bila transaksi berikutnya", "Aktif-aktif menambah kerja", "**Failover otomatis bisa", "Dokumentasi PostgreSQL 17", "Bagian A merekam", "*Kuorum* adalah jumlah", "Dengan satu standby", "Tabel berikut membaca", "Syarat di dua", "Kolom terakhir hanya", "Dokumentasi menulis bahwa", "Lab Tahap 5", "Daftar di lab", "`ANY 2 (lokal,", "Yang tertahan hanya", "Penantiannya dibatalkan, dan", "Dua hal sudah", "App mengirim kembali", "Hal kedua adalah", "*Relay outbox* adalah", "Pak Hadi meminta"],
-      Putuskan: ["**Kebutuhan.** Di M55", "**Status:** diterima sesudah", "**Keputusan: opsi G.**", "**Kenapa G, bukan", "**Kasus industri: Spanner.**", "Alasannya menurut makalah:", "**Pre-mortem.** Bayangkan keputusan", "**Kapan keputusan ini", "**Yang akan merevisinya.**"],
-      Kunci: ["Belum tentu. `ANY", "RTT 10 ms", "Memindahkan satu wilayah", "Pertama, replica itu", "47 ÷ 43,2", "Halaman berikutnya, [[t6-m56|M56]],"],
+      Mulai: ["Commit yang dijawab","*Wilayah* adalah satu","ADR 64 membuat","Selasa minggu 12,","App Budi menampilkan","Paginya Ratih mencocokkan","Sinta membaca garis","*Angka cerita (Ilustrasi):*","Angka 63 dihitung","Yakin dengan ketiganya?"],
+      Coba: ["Tebak dulu angka","Halaman ini tidak","Hitungan memakai 3","**Ubah satu hal:**"],
+      Paham: ["Nadia mengusulkan aktif-aktif:","Keduanya menjawab pertanyaan","**47 menit melewati","**Replica asinkron kehilangan","Pada jeda 1","**Aktif-aktif tidak menghapus","Pilihan lainnya konsistensi","*RTT* (round-trip time)","Isi tabel Hitungan","Tiap pembayaran ke","Dokumentasi PostgreSQL 17","Bila transaksi berikutnya","Aktif-aktif menambah kerja","**Failover otomatis bisa","Dokumentasi PostgreSQL 17","Bagian A merekam","*Kuorum* adalah jumlah","Dengan satu standby","Tabel berikut membaca","Syarat di dua","Kolom terakhir hanya","Dokumentasi menulis bahwa","Lab Tahap 5","Daftar di lab","`ANY 2 (lokal,","Jawaban pasangan yang","Yang tertahan hanya","Penantiannya dibatalkan, dan","Dari sisi app,","Ulangan itu juga","Dua hal sudah","App mengirim kembali","Hal kedua adalah","*Relay outbox* adalah","Pak Hadi meminta"],
+      Putuskan: ["**Kebutuhan.** Di M55","**Status:** diterima sesudah","**Keputusan: opsi G.**","**Kenapa G, bukan","**Kasus industri: Spanner.**","Alasannya menurut makalah:","**Pre-mortem.** Bayangkan keputusan","**Kapan keputusan ini","**Yang akan merevisinya.**"],
+      Kunci: ["Belum tentu. `ANY","RTT 10 ms","Memindahkan satu wilayah","Pertama, replica itu","47 ÷ 43,2","Halaman berikutnya, [[t6-m56|M56]],"],
     };
     for (const [nama, v] of Object.entries(harapUrut)) {
       const isi = blokMdx(nama).split("\n\n").map((q) => q.trim()).filter((q) => q && !/^(<|\||#|- |\d\. |\*\*\d\.\*\*)/.test(q));
@@ -919,7 +938,7 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   // Kalimat = potongan yang dipisah titik, tanda tanya, titik dua, atau baris; tabel, tag, dan impor tidak dihitung.
   const kalimatDari = (x: string): string[] => x.split("\n").filter((b) => b.trim() && !/^(\||<|import |#|---)/.test(b)).flatMap((b) => b.replace(/^(- \[ \] |- |\d\. )/, "").split(/(?<=[.?:])\s+/)).map((k) => k.trim()).filter(Boolean);
   test("kalimat: jumlah per blok tetap, dan tak satu kalimat pun muncul dua kali di halaman atau deskripsi", () => {
-    expect(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"].map((b) => kalimatDari(blokMdx(b)).length)).toEqual([34, 13, 107, 112, 39]);
+    expect(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"].map((b) => kalimatDari(blokMdx(b)).length)).toEqual([34, 13, 117, 117, 39]);
     const semua = [...kalimatDari(badan), ...kalimatDari(front.replace(/^\w+: /gm, ""))].filter((k) => k.split(" ").length >= 5);
     expect(semua.filter((k, i) => semua.indexOf(k) !== i)).toEqual([]);
   });
@@ -932,7 +951,7 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   test("tautan [[id]]: jumlah per tujuan; label nomor halaman cocok dengan registry", () => {
     const c: Record<string, number> = {};
     for (const m of badan.matchAll(/\[\[([a-z0-9-]+)/g)) c[m[1]!] = (c[m[1]!] ?? 0) + 1;
-    expect(c).toEqual({"t4-modul": 1, "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 1, "t5-m51": 1, "t5-onprem": 2, "t5-read-replica": 1, "t5-rpo-rto": 2, "t6-adr-69": 2, "t6-fitur-teknis": 4, "t6-m54": 1, "t6-m56": 2, "t6-prd": 3, "t6-residensi": 4, "t6-tim-infra": 1});
+    expect(c).toEqual({"t2-idempotency": 1, "t4-modul": 1, "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 1, "t5-m51": 1, "t5-onprem": 2, "t5-read-replica": 1, "t5-rpo-rto": 2, "t6-adr-69": 2, "t6-fitur-teknis": 4, "t6-m54": 1, "t6-m56": 2, "t6-prd": 3, "t6-residensi": 4, "t6-tim-infra": 1});
     for (const m of badan.matchAll(/\[\[([a-z0-9-]+)\\?\|(?:Halaman )?(\d\.\d+)\]\]/g)) expect(dari(m[1]!).nomor).toBe(m[2]);
   });
   test("tiap ADR yang diikuti tautannya memakai halaman yang registry-nya memuat ADR itu", () => {
@@ -1022,7 +1041,8 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
     const ulang = "dibuka ulang 2026-12-24";
     for (const n of [135, 136, 137, 138, 139]) {
       expect(hitungKata(baris(n), ulang), `R6-${n} dibuka ulang`).toBe([135, 137].includes(n) ? 1 : 0);
-      for (const m of baris(n).replace(ulang, "").matchAll(/\d{4}-\d\d-\d\d/g)) expect(m[0], `R6-${n}`).toBe(buka[0]);
+      expect(hitungKata(baris(n), "dibuka 2026-12-24"), `R6-${n} dibuka peninjau`).toBe(n === 135 ? 1 : 0);
+      for (const m of baris(n).replace(ulang, "").replace("dibuka 2026-12-24", "").matchAll(/\d{4}-\d\d-\d\d/g)) expect(m[0], `R6-${n}`).toBe(buka[0]);
     }
     for (const x of ["fail over to the best candidate of those other remaining standby servers"]) expect(baris(135)).toContain(x);
     for (const x of ["is a suitable approach for mitigating against data loss or corruption", "from the low cost and low complexity of making backups", "incurring some loss of availability and data"]) expect(baris(137)).toContain(x);
