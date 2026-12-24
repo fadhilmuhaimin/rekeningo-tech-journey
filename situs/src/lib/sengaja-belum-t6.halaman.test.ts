@@ -7,7 +7,7 @@
 // bisa dimatikan (TANPA_KUNCI=1, TANPA_SIDIK=1) untuk mutasi, dan dibuat ulang sesudah teks sengaja diubah:
 // PERBARUI_KUNCI=1 vitest run src/lib/sengaja-belum-t6.halaman.test.ts.
 // Penjaga tidak menangkap SALAHNYA kalimat yang terkunci. Halaman ini tanpa lab: kapasitas satu primary, jaringan antar wilayah dan antar host, request per
-// layar, dan umur event tertua tidak pernah diukur. Halaman 6.9 dan 6.10 belum merge saat ini ditulis, jadi kalimatnya tidak dikunci di sini.
+// layar, dan umur event tertua tidak pernah diukur. Halaman 6.10 belum merge saat ini ditulis, jadi kalimatnya tidak dikunci di sini.
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -48,6 +48,7 @@ const hal61 = baca("situs/src/content/docs/tahap-6/prd-v6.mdx");
 const hal62 = baca("situs/src/content/docs/tahap-6/fitur-ke-teknis.mdx");
 const hal66 = baca("situs/src/content/docs/tahap-6/m55-wilayah-hilang.mdx");
 const hal68 = baca("situs/src/content/docs/tahap-6/keamanan-13-data-per-negara.mdx");
+const hal69 = baca("situs/src/content/docs/tahap-6/m57-biaya-per-transaksi.mdx");
 const panggilan = baca("labs/t5-gabung/output/panggilan.txt").split("\n");
 const latensi = baca("labs/t5-gabung/output/latensi.txt").split("\n");
 const outboxGo = baca("labs/api-t5/internal/repo/outbox.go").split("\n");
@@ -206,6 +207,8 @@ describe("rekaman Tahap 5 di baris Skor risiko, dan query umur event tertua", ()
     sekali(s);
     expect(hal62).toContain(s);
     expect(panggilan[awalB + 2]).toContain("0 pada 400 dari 400 transaksi");
+    expect(hal69).toMatch(new RegExp(`${PANGGILAN} × ${f(uang, 1)} = ${f(PANGGILAN * bulat(uang, 1), 1)}`)); // bentuk angka yang sama dengan 6.9
+    expect(hal69).toMatch(/p95 skor antar host \|/); // 6.9 menunjuk ke halaman ini untuk pengukuran itu
     sekali(`Satu skor lewat tiga proses memakai ${PANGGILAN} panggilan, dan satu proses memakai 0:`);
     sekali("Jeda 10 ms di rekaman adalah jeda buatan (Asumsi lab), bukan RTT antar wilayah dan bukan jaringan antar host. Skor di lab adalah peraga, bukan model risiko.");
     sekali("Baris Skor risiko bersandar pada rekaman Tahap 5.");
@@ -461,7 +464,7 @@ describe("empat hal di PROPOSAL, rotasi sertifikat, dan lima pengukuran", () => 
       ["---", "---", "---", "---"],
       ["Kapasitas tulis satu primary", "4 dan 9", "`pgbench` dengan skrip transaksi sendiri, di server sungguhan", "Laptop, tanpa standby sinkron, atau tes beberapa detik"],
       ["Jaringan antar wilayah", "2", "RTT antar dua wilayah, lalu transaksi ke satu baris dengan standby sinkron di wilayah pasangan", "Memakai 10 ms dari hitungan, padahal itu batas bawah fisik"],
-      ["Jaringan antar host", "7", "p95 panggilan service ke ledger antar host, dengan TLS", "Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]])"],
+      ["Jaringan antar host", "7, dan anggaran 50 ms satu skor ([[t6-m57]])", "p95 panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor", "Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]])"],
       ["Request berurutan per layar app", "5", "Trace app per layar, lalu hitung request yang menunggu request lain", "Ikut menghitung request paralel"],
       ["Umur event tertua di relay", "8", "Query di atas tiap menit, lalu bandingkan dengan 30 detik", "Membaca sekali di jam sepi"],
     ]);
@@ -583,7 +586,7 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     const id = [...badan.matchAll(/\[\[([^\]|\\]+)(?:\\?\|[^\]]+)?\]\]/g)].map((m) => m[1]!);
     for (const x of new Set(id)) if (x !== "berikutnya") expect(hal.some((y) => y.id === x), x).toBe(true);
     const n: Record<string, number> = {}; for (const x of id) n[x] = (n[x] ?? 0) + 1;
-    expect(n).toEqual({ "t5-adr-60": 8, berikutnya: 1, "t6-fitur-teknis": 2, "t5-prd": 2, "t6-m55": 3, "t5-pooler": 2, "t6-prd": 3, "t6-m57": 1, "t6-m52": 2, "t6-m56": 1, "t6-m54": 1, "t2-adr-21": 2, "t4-adr-45": 1, "t3-m21": 2, "t3-adr-33": 1, "t5-m51": 1, "t2-ledger": 1, "t2-n-plus-1": 1, "t5-mtls": 2, "t6-residensi": 1, "t6-penutup": 1 });
+    expect(n).toEqual({ "t5-adr-60": 8, berikutnya: 1, "t6-fitur-teknis": 2, "t5-prd": 2, "t6-m55": 3, "t5-pooler": 2, "t6-prd": 3, "t6-m57": 2, "t6-m52": 2, "t6-m56": 1, "t6-m54": 1, "t2-adr-21": 2, "t4-adr-45": 1, "t3-m21": 2, "t3-adr-33": 1, "t5-m51": 1, "t2-ledger": 1, "t2-n-plus-1": 1, "t5-mtls": 2, "t6-residensi": 1, "t6-penutup": 1 });
   });
   test("tiap nomor ADR di halaman ada pemiliknya di registry", () => {
     const nomor = new Set([...badan.matchAll(/ADR (\d+)/g)].map((m) => Number(m[1])));

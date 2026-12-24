@@ -233,7 +233,7 @@ Tak satu pun dijalankan di repo ini, dan halaman ini tidak menjanjikan rekamanny
 |---|---|---|---|
 | Kapasitas tulis satu primary | 4 dan 9 | `pgbench` dengan skrip transaksi sendiri, di server sungguhan | Laptop, tanpa standby sinkron, atau tes beberapa detik |
 | Jaringan antar wilayah | 2 | RTT antar dua wilayah, lalu transaksi ke satu baris dengan standby sinkron di wilayah pasangan | Memakai 10 ms dari hitungan, padahal itu batas bawah fisik |
-| Jaringan antar host | 7 | p95 panggilan service ke ledger antar host, dengan TLS | Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]]) |
+| Jaringan antar host | 7, dan anggaran 50 ms satu skor ([[t6-m57]]) | p95 panggilan service ke ledger antar host, dengan TLS, dan p95 satu skor | Localhost, seperti tes latensi di lab Tahap 4 ([[t5-adr-60]]) |
 | Request berurutan per layar app | 5 | Trace app per layar, lalu hitung request yang menunggu request lain | Ikut menghitung request paralel |
 | Umur event tertua di relay | 8 | Query di atas tiap menit, lalu bandingkan dengan 30 detik | Membaca sekali di jam sepi |
 
