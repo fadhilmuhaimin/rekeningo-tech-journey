@@ -130,6 +130,15 @@ describe("istilah Tahap 6: mutasi (penjaga harus gagal karena sebab yang diuji)"
     gagal(c, /chaos-testing: catatan sumber 1 tanpa tanggal akses/);
   });
 
+  test("batas 120 baris RISET berlaku untuk riset awal: baris awal tambahan ditolak, baris R6-1nn milik PR halaman tidak dihitung", () => {
+    const awal = salin();
+    awal.risetT6 += Array.from({ length: 60 }, (_, i) => `\n- baris riset awal tambahan ${i}`).join("");
+    expect(periksaIstilahT6(awal)).toContain("RISET-TAHAP-6 lebih dari 120 baris riset awal");
+    const perHalaman = salin();
+    perHalaman.risetT6 += Array.from({ length: 60 }, (_, i) => `\n| R6-1${String(i + 30).padStart(2, "0")} | baris halaman |`).join("");
+    expect(periksaIstilahT6(perHalaman).filter((x) => x.includes("120 baris"))).toEqual([]);
+  });
+
   test("baris riset baru dihapus, digandakan, atau tanggalnya diubah", () => {
     const a = salin();
     a.risetT6 = a.risetT6.split("\n").filter((l) => !l.startsWith("| R6-172 |")).join("\n");
