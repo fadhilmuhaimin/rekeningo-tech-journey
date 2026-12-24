@@ -108,7 +108,7 @@ Posting likuiditas rupiah dihitung dari uang yang Citra terima, yaitu 966 × 10.
 
 **Database menolak jurnal itu dengan benar.** Aturan di lab Tahap 2 menjumlahkan kolom `jumlah` semua posting satu jurnal, tanpa melihat mata uang. Keempat angka di tabel berjumlah −100.000 + 99.981 − 966 + 966 = −19, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan):
 
-<Snippet file="labs/b3-ledger/schema.sql" lines="87:88" lang="sql" title="Kode lab Tahap 2: labs/b3-ledger/schema.sql (aturan jurnal seimbang)" />
+<Snippet file="labs/b3-ledger/schema.sql" lines="88:89" lang="sql" title="Kode lab Tahap 2: labs/b3-ledger/schema.sql (aturan jurnal seimbang)" />
 
 Penolakan yang direkam di lab adalah top-up yang salah ketik, bukan tukar. Pesannya menyebut jumlah yang bukan nol:
 
