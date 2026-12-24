@@ -4,7 +4,7 @@
     "halaman": "t6-m52",
     "judul": "6.3 M52: Template service menunggu 17 hari + ADR 61",
     "url": "tahap-6/m52-template-service/",
-    "tanya": "M52: template service baru jadi sesudah 17 hari, karena Platform mengerjakan tiket satu per satu. Dua tim menyalin pipeline sambil menunggu. Bayu meminta tiga orang tambahan, dan hitungannya masih 11,3 hari. Kalimat apa yang lahir?",
+    "tanya": "M52: template service baru jadi sesudah 17 hari, karena Platform mengerjakan tiket satu per satu. Dua tim menyalin pipeline sambil menunggu. Bayu meminta tiga orang tambahan, dan bila waktu tunggu berbanding terbalik dengan jumlah orang, hasilnya masih 11,3 hari. Kalimat apa yang lahir?",
     "jawab": "Platform punya tim yang memakainya, roadmap, dan ukuran, bukan hanya queue tiket (ADR 61: platform sebagai produk). Batas: golden path Tidak dijalankan, dan target satu hari untuk service baru adalah Asumsi."
   },
   {
@@ -52,7 +52,7 @@
     "halaman": "t6-m55",
     "judul": "6.6 M55: Satu wilayah hilang 47 menit + ADR 64",
     "url": "tahap-6/m55-wilayah-hilang/",
-    "tanya": "Satu merchant besar menerima 34,7 jurnal per detik di puncak. Dengan wilayah pasangan 1.000 km itu 35% dari batas satu akun, dan dengan 3.000 km menjadi 104%. Kalimat apa yang lahir?",
+    "tanya": "Satu merchant besar menerima 34,7 jurnal per detik di puncak (Asumsi: 3 transaksi per user aktif per hari). Dengan wilayah pasangan 1.000 km itu 35% dari batas satu akun, dan dengan 3.000 km menjadi 104%. Kalimat apa yang lahir?",
     "jawab": "Jarak ke wilayah pasangan menentukan tunggu paling sedikit di tiap commit, dan batas satu akun panas (ADR 64: paling jauh 1.000 km, dan 3.000 km hanya bila daftar izin negara mengizinkan). Dipersempit: 10 ms pada 1.000 km adalah batas bawah fisik, dan batas per akun [perlu verifikasi]."
   },
   {
@@ -77,7 +77,7 @@
     "judul": "6.8 Keamanan 13: Data per negara, kunci per wilayah, fraud lintas negara + ADR 66",
     "url": "tahap-6/keamanan-13-data-per-negara/",
     "tanya": "Keamanan 13: transfer kecil masuk ke 38 akun di empat perangkat yang sama dalam 6 menit. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam. Kalimat apa yang lahir?",
-    "jawab": "Data dan kunci enkripsinya tinggal di wilayah negaranya, dan yang melintas hanya jumlah akun per pseudonim (ADR 66). Dipersempit: wilayah pasangan yang diizinkan ikut menyimpan salinannya, dan apakah pseudonim itu tidak bisa dibalik [perlu verifikasi]."
+    "jawab": "Data dan kunci enkripsinya tinggal di wilayah negaranya, dan untuk skor risiko yang melintas hanya jumlah akun per pseudonim (ADR 66). Dipersempit: wilayah pasangan yang diizinkan ikut menyimpan salinannya, dan apakah pihak tanpa kuncinya tidak bisa membalik pseudonim itu [perlu verifikasi]."
   },
   {
     "id": "t6-penutup-k11",
@@ -93,7 +93,7 @@
     "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67",
     "url": "tahap-6/m57-biaya-per-transaksi/",
     "tanya": "Masih M57: skor risiko dipecah menjadi tiga service mengikuti pemilik datanya. Di lab Tahap 5, rantai tiga proses memakai 6 panggilan per transaksi dan satu proses 0. Kalimat apa yang lahir?",
-    "jawab": "Komponen yang sering dipanggil per transaksi bisa rugi bila dipisah, dan yang digabung satu skor, bukan semua service (ADR 67: satu proses dengan salinan fitur). Batas: jeda 10 ms per panggilan di lab buatan, dan salinannya boleh tertinggal 5 detik (Asumsi)."
+    "jawab": "Komponen yang sering dipanggil per transaksi bisa rugi bila dipisah, dan yang digabung satu skor, bukan semua service (ADR 67: satu proses dengan salinan fitur). Batas: jeda 10 ms per panggilan di lab adalah jeda buatan, dan salinannya boleh tertinggal 5 detik (Asumsi)."
   },
   {
     "id": "t6-penutup-k13",
@@ -107,8 +107,8 @@
     "id": "t6-penutup-k14",
     "halaman": "t6-adr-69",
     "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
-    "url": "cerita/tahap-6/",
+    "url": "tahap-6/sengaja-belum/",
     "tanya": "Estimasi Tahap 6: puncak request naik 10 kali menjadi 13.888,9 per detik, dan primary paling ramai menerima 416,7 transaksi uang per detik. Batas yang tidak berubah saat server diganti datang dari jarak (30 ms), orang (40% waktu jaga), dan kegagalan beruntun (99,6%). Kalimat apa yang lahir?",
-    "jawab": "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request. Kapasitas satu primary belum pernah diukur. Rekaman terdekat 141 pembayaran per detik di satu laptop (lab Tahap 5)."
+    "jawab": "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request. Kapasitas satu primary belum pernah diukur. Rekaman terdekat 141 pembayaran per detik di satu laptop (lab Tahap 5), dan itu yang selesai, bukan batasnya."
   }
 ]

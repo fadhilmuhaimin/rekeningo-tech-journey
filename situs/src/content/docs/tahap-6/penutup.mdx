@@ -28,9 +28,9 @@ Halaman ini menutup ceritanya. Di blok Coba kamu membandingkan dua ujungnya dan 
 <details class="question">
 <summary>Sudah tahu? Cek 3 pertanyaan</summary>
 
-1. Ada satu standby sinkron di wilayah pasangan. Kenapa itu belum menjamin RPO nol, yaitu tanpa transaksi terjawab yang hilang?
+1. Ada satu standby sinkron di wilayah pasangan, yaitu wilayah kedua yang menyimpan salinan database. Kenapa itu belum menjamin RPO nol, yaitu tanpa transaksi terjawab yang hilang?
 2. Jurnal di negara pertama sudah tercatat, dan jawaban dari negara kedua tidak datang. Kenapa jurnal itu tidak langsung dibalik?
-3. Laporan kosong, tagihan naik, dan dua orang menjaga tiga minggu beruntun. Pertanyaan mana dari ketiganya yang belum dijawab di ketiga kejadian itu?
+3. Laporan kosong, sembilan perubahan tanpa satu catatan, dan tagihan naik. Mana dari tiga pertanyaan di Inti yang belum dijawab di semua kejadian itu?
 
 Yakin dengan ketiganya? Lompat ke [blok Putuskan](#blok-putuskan).
 
@@ -38,7 +38,7 @@ Yakin dengan ketiganya? Lompat ke [blok Putuskan](#blok-putuskan).
 
 </Blok>
 
-<Blok nama="Coba" buka aman="Kalau berhenti di sini, kamu sudah membandingkan awal dan akhir ceritanya lewat kejadian yang sama.">
+<Blok nama="Coba" buka aman="Kalau berhenti di sini, kamu sudah membandingkan awal dan akhir ceritanya lewat lima dimensi yang sama.">
 
 ### Tahap 1 lawan Tahap 6
 
@@ -82,7 +82,7 @@ Kartu baru yang kamu tandai **Ingat** muncul lagi dua hari kemudian, dan yang **
 
 Kamu bisa membawanya ke repo yang belum pernah kamu lihat. Ajukan satu per satu untuk tiap fitur yang menyentuh uang.
 
-1. **Di mana uang bergerak?** Di Rekeningo jawabannya posting di ledger, bukan kolom yang ditulis ulang. Empat halaman membangunnya: [[t2-saldo-bukan-kolom]], [[t2-ledger]], [[t2-adr-ledger]], dan [[t2-skema]].
+1. **Di mana uang bergerak?** Di Rekeningo jawabannya, sejak Tahap 2, posting di ledger dan bukan kolom yang ditulis ulang. Empat halaman membangunnya: [[t2-saldo-bukan-kolom]], [[t2-ledger]], [[t2-adr-ledger]], dan [[t2-skema]].
 2. **Siapa pemiliknya?** Di [[t6-m53]] satu hak baca tidak punya pemilik, dan laporan tim lain kosong sesudah satu rename kolom. Pertanyaan yang sama berlaku untuk service, giliran jaga, dan biaya.
 3. **Apa yang terjadi bila hal itu dilakukan dua kali?** Tombol Bayar yang ditekan lagi ([[t2-m10]]), worker yang mengirim ulang ([[t3-m20]]), dan job yang dijalankan lagi ([[t5-m48]]) memunculkannya. Jawaban pertamanya ada di [[t2-idempotency]].
 
@@ -103,15 +103,17 @@ Keenam kalimat itu tidak membuktikan kapasitasnya cukup. Halaman rekap Tahap 1 s
 
 ### Empat belas kalimat Tahap 6
 
-Mengingat kembali jawaban lebih menguatkan ingatan 2 hari dan 1 minggu kemudian daripada membaca ulang. Itu hasil dua percobaan pada siswa yang membaca bahan prosa ([Roediger & Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/), dibuka 2026-12-24). Karena itu tiap konsep di sini diikat ke satu kejadian, dan konsepnya tidak dijelaskan ulang.
+Mengingat kembali jawaban lebih menguatkan ingatan 2 hari dan 1 minggu kemudian daripada membaca ulang. Sesudah 5 menit, membaca ulang justru lebih unggul. Itu hasil dua percobaan pada siswa yang membaca bahan prosa ([Roediger & Karpicke 2006](https://pubmed.ncbi.nlm.nih.gov/16507066/), dibuka 2026-12-24). Karena itu blok Coba memintamu menebak sebelum membaca daftar ini.
 
-Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah yang lebih luas daripada halaman asalnya, dan *Batas* menandai hal yang belum terbukti di sana.
+Tiap kalimat diikat ke satu kejadian, dan konsepnya tidak dijelaskan ulang. Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah yang lebih luas daripada halaman asalnya, dan *Batas* menandai hal yang belum terbukti di sana.
 
-1. **Platform punya tim yang memakainya, roadmap, dan ukuran, bukan hanya queue tiket.** Di [[t6-m52]] template service baru jadi sesudah 17 hari, dan dua tim menyalin pipeline sambil menunggu (Ilustrasi). Tiga orang tambahan memendekkannya menjadi 17 × 6 ÷ 9 = 11,3 hari, masih di atas satu minggu (Hitungan atas Ilustrasi dan Asumsi). Keputusannya ADR 61.
+Angka beban memakai 3 transaksi uang per user aktif per hari (Asumsi), dan angka di dalam kurung memakai 2.
+
+1. **Platform punya tim yang memakainya, roadmap, dan ukuran, bukan hanya queue tiket.** Di [[t6-m52]] template service baru jadi sesudah 17 hari, dan dua tim menyalin pipeline sambil menunggu (Ilustrasi). Bila waktu tunggu berbanding terbalik dengan jumlah orang, Platform yang tumbuh dari 6 ke 9 orang memberi 17 × 6 ÷ 9 = 11,3 hari. Itu masih di atas batas satu minggu di ADR 58 (Hitungan atas Ilustrasi dan Asumsi). Keputusannya ADR 61.
 
    *Batas:* target satu hari untuk service baru adalah Asumsi, dan golden path Tidak dijalankan.
 
-2. **Service baru dibuat dari satu jalur yang didukung dan tercatat di satu daftar pemilik.** Jalur itu golden path, dan daftarnya service catalog. Di minggu yang sama sebelas tim memakai empat bentuk pipeline, jadi satu perbaikan keamanan dikerjakan empat kali (Hitungan atas Ilustrasi).
+2. **Service baru dibuat dari satu jalur yang didukung dan tercatat di satu daftar pemilik.** Jalur itu golden path, dan daftarnya service catalog. Di M52 sebelas tim memakai empat bentuk pipeline, jadi satu perbaikan keamanan dikerjakan empat kali (Hitungan atas Ilustrasi).
 
    *Dipersempit:* naskah menulis 11 tim berjalan "tanpa saling menunggu". Halaman asalnya menulis target, dan permintaan perubahan template tetap bisa menunggu.
 
@@ -125,29 +127,29 @@ Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah y
 
 5. **Deploy naik bertahap, diukur oleh SLO, dan bisa dibatalkan otomatis.** Di [[t6-m54]] lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit (Ilustrasi). Keputusannya ADR 63.
 
-   *Dipersempit:* naskah menulis "perubahan", sedangkan canary hanya menjaga deploy, dan tujuh dari sembilan perubahan itu bukan deploy. Sisanya ditulis ke satu garis waktu dengan pemiliknya.
+   *Dipersempit:* naskah menulis "perubahan", sedangkan canary hanya menjaga deploy, dan tujuh dari sembilan perubahan itu bukan deploy. Semua perubahan, termasuk deploy, ditulis ke satu garis waktu per negara dengan pemiliknya (Tidak dijalankan).
 
 6. **Kebijakan error budget ditulis sebelum anggarannya habis, dan bukan hukuman.** Di M54 anggaran 43,2 menit sudah terpakai 46 menit pada hari ke-19 dari 30, dan kebijakannya belum ada (Ilustrasi). Kejadian 22 menit itu hanya memakai 22 × 0,02 = 0,44 menit (Hitungan atas Ilustrasi).
 
-   *Batas:* jendela 30 hari adalah Asumsi desain, dan kebijakannya belum pernah dipakai.
+   *Batas:* jendela 30 hari adalah Asumsi, dan kebijakannya belum pernah dipakai.
 
-7. **Jarak ke wilayah pasangan menentukan tunggu paling sedikit di tiap commit, dan batas satu akun panas.** Di [[t6-m55]] satu merchant besar menerima 34,7 jurnal per detik. Itu 35% dari batas satu akun pada 1.000 km, dan 104% pada 3.000 km (Hitungan atas Asumsi). Keputusannya ADR 64.
+7. **Jarak ke wilayah pasangan menentukan tunggu paling sedikit di tiap commit, dan batas satu akun panas.** Di [[t6-m55]] satu merchant besar menerima 34,7 jurnal per detik (23,1). Itu 35% (23%) dari batas satu akun pada 1.000 km, dan 104% (69%) pada 3.000 km (Hitungan atas Asumsi). Keputusannya ADR 64.
 
    *Dipersempit:* naskah menulis jarak menentukan latensi tulis. Halaman asalnya hanya menulis batas bawah fisiknya, 10 ms pada 1.000 km. Batas satu akun disimpulkan dari dokumentasi dan belum diukur [perlu verifikasi].
 
 8. **RPO nol dibayar dengan RTT di tiap commit, dan hanya terjaga bila wilayah pasangan wajib ikut menjawab.** RTT adalah waktu satu pesan pergi dan pulang antar wilayah. Di M55 wilayah utama tidak terjangkau 47 menit, dan sekitar 63 transaksi yang sudah dijawab sukses tidak ada di pasangannya (Ilustrasi).
 
-   *Dipersempit:* naskah berhenti di harganya. Halaman asalnya menambah syarat, karena `ANY 1 (lokal, pasangan)` bisa dilepas standby lokal saja.
+   *Dipersempit:* naskah berhenti di harganya. Halaman asalnya menambah syarat, karena COMMIT dengan daftar standby `ANY 1 (lokal, pasangan)` bisa dilepas standby lokal saja.
 
    *Batas:* selama satu standby sinkron putus, COMMIT menunggu sampai SRE memilih tindakan menurut bagian yang putus (Tidak dijalankan).
 
 9. **Jurnal seimbang per mata uang, dan tukar adalah dua jurnal terhubung.** Di [[t6-m56]] satu jurnal memuat dua mata uang, jadi aturan jumlah nol dimatikan untuk tukar. Seminggu kemudian 8.213 jurnal tidak berjumlah nol, rata-rata Rp19 (Ilustrasi). Keputusannya ADR 65.
 
-   *Batas:* di antara kedua jurnal uangnya sedang di jalan. Jawaban yang tidak datang diulang dengan referensi yang sama, dan tukar yang hasilnya 0 unit ditolak lebih dulu (Asumsi desain, Tidak dijalankan).
+   *Batas:* di antara kedua jurnal uangnya sedang di jalan. Jawaban yang tidak datang diulang dengan referensi yang sama, dan tukar yang hasilnya 0 unit ditolak lebih dulu (Asumsi, Tidak dijalankan).
 
-10. **Data dan kunci enkripsinya tinggal di wilayah negaranya, dan yang melintas hanya jumlah akun per pseudonim.** Di [[t6-residensi]] transfer kecil masuk ke 38 akun di empat perangkat. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam (Ilustrasi). Pseudonim adalah pengenal pengganti untuk satu perangkat. Keputusannya ADR 66.
+10. **Data dan kunci enkripsinya tinggal di wilayah negaranya, dan untuk skor risiko yang melintas hanya jumlah akun per pseudonim.** Di [[t6-residensi]] transfer kecil masuk ke 38 akun di empat perangkat. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam (Ilustrasi). Pseudonim adalah pengenal pengganti untuk satu perangkat. Keputusannya ADR 66.
 
-    *Dipersempit:* wilayah pasangan yang diizinkan ikut menyimpan salinan data dan cadangan kunci yang terenkripsi. Kunci pembuat pseudonim dipakai tiga negara, dan apakah pseudonimnya tidak bisa dibalik [perlu verifikasi].
+    *Dipersempit:* wilayah pasangan yang diizinkan ikut menyimpan salinan data dan cadangan kunci yang terenkripsi. Kunci pembuat pseudonim dipakai tiga negara, jadi server yang memegangnya bisa menghubungkan pseudonim ke perangkat yang ia kenal. Apakah pihak tanpa kunci itu tidak bisa membaliknya [perlu verifikasi].
 
 11. **Biaya per transaksi adalah ukuran arsitektur, dan ditulis di ADR yang menambah service, wilayah, atau panggilan antar wilayah.** Di [[t6-m57]] tagihan naik 2,4 kali dan transaksi 1,3 kali, jadi biaya per transaksi naik 2,4 ÷ 1,3 = 1,85 kali (Hitungan atas Ilustrasi). Keputusannya ADR 67.
 
@@ -155,17 +157,17 @@ Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah y
 
     *Batas:* rupiahnya belum bisa ditulis, karena cerita tidak punya harga penyedia.
 
-12. **Komponen yang sering dipanggil per transaksi bisa rugi bila dipisah, dan yang digabung satu skor, bukan semua service.** Di lab Tahap 5, rantai tiga proses memakai 6 panggilan per transaksi dan satu proses 0 (`panggilan.txt` bagian B, lab t5-gabung). ADR 67 menghitung skor dalam satu proses yang membaca salinan data.
+12. **Komponen yang sering dipanggil per transaksi bisa rugi bila dipisah, dan yang digabung satu skor, bukan semua service.** Di lab Tahap 5, rantai tiga proses memakai 6 panggilan per transaksi dan satu proses 0 (Rekaman lab, `panggilan.txt` bagian B, lab t5-gabung). ADR 67 menghitung skor dalam satu proses yang membaca salinan data.
 
     *Batas:* salinan itu boleh tertinggal 5 detik (Asumsi). Jeda 10 ms per panggilan di lab adalah jeda buatan, dan jaringan antar host belum diukur.
 
-13. **Dua penjaga per minggu dari lima orang adalah 40%, jadi dua tim berbagi satu giliran jaga.** Di [[t6-tim-infra]] dua dari empat orang tim Notifikasi cuti, dan dua yang tersisa menjaga tiga minggu beruntun (Ilustrasi). Lima rumpun jaga memberi 18,2% sampai 25%, dihitung per rumpun (Hitungan atas Asumsi cerita). Keputusannya ADR 68.
+13. **Dua penjaga per minggu dari lima orang adalah 40%, jadi dua tim berbagi satu giliran jaga.** Di [[t6-tim-infra]] dua dari empat orang tim Notifikasi cuti, dan dua yang tersisa menjaga tiga minggu beruntun (Ilustrasi). Lima rumpun jaga memberi 18,2% sampai 25%, dihitung per rumpun (Hitungan atas Asumsi). Keputusannya ADR 68.
 
-    *Batas:* hematnya bergantung pada pembandingnya. Dibanding dua penjaga per tim, waktu jaga turun kira-kira separuh. Dibanding satu penjaga per tim di Tahap 5, waktunya tidak turun, dan yang bertambah adalah sekunder.
+    *Batas:* hematnya bergantung pada pembandingnya. Dibanding dua penjaga per tim, waktu jaga turun kira-kira separuh. Dibanding satu penjaga per tim di Tahap 5, waktunya tidak turun, dan yang bertambah adalah sekunder, penjaga cadangan bila primer tidak menjawab.
 
-14. **Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request. Kapasitas satu primary belum pernah diukur.** Di [[t6-adr-69]] puncaknya 13.888,9 request per detik, 10 kali Tahap 5. Primary paling ramai menerima 416,7 transaksi uang per detik (Hitungan atas Asumsi).
+14. **Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request. Kapasitas satu primary belum pernah diukur.** Di [[t6-adr-69]] puncaknya 13.888,9 request per detik, 10 kali Tahap 5. Primary paling ramai menerima 416,7 (277,8) transaksi uang per detik (Hitungan atas Asumsi).
 
-    *Batas:* rekaman terdekat adalah 141 pembayaran per detik di satu laptop, yaitu 141 ÷ 416,7 = 34% (Rekaman lab Tahap 5 dan Hitungan atas Asumsi).
+    *Batas:* rekaman terdekat adalah 141 pembayaran per detik di satu laptop tanpa replica. Itu 141 ÷ 416,7 = 34% (Hitungan atas Rekaman lab Tahap 5 dan Asumsi). Angkanya menulis yang selesai di rekaman, bukan batas servernya.
 
 ### Lima hal yang belum diukur
 
@@ -179,7 +181,7 @@ ADR 69 menulis lima pengukuran yang tidak pernah dijalankan di repo ini. Keliman
 | Request berurutan per layar app | Trace app per layar, lalu hitung request yang menunggu request lain | Lab tidak punya app Flutter |
 | Umur event tertua di relay outbox | Query umur baris tertua tiap menit, dibandingkan dengan 30 detik | Tidak ada relay dengan beban Tahap 6 |
 
-Mulai dari baris pertama. Dua dari dua belas baris ADR 69, yaitu sharding dan TigerBeetle, menunggu angka itu. Perintah contohnya ada di [[t6-adr-69]].
+Mulai dari baris pertama. Dua dari dua belas baris ADR 69, yaitu sharding dan TigerBeetle (mesin khusus untuk ledger), menunggu angka itu. Perintah contohnya ada di [[t6-adr-69]].
 
 </Blok>
 
@@ -193,7 +195,7 @@ Alasan, opsi yang ditolak, dan kapan tiap keputusan salah ada di halaman masing-
 |---|---|---|
 | 61 | Platform dijalankan sebagai produk, dengan golden path dan service catalog | M52, [[t6-m52]] |
 | 62 | Data untuk tim lain lewat API atau event berversi, dan hak lintas schema dicabut | M53, [[t6-m53]] |
-| 63 | SLO per service, canary dengan analisis SLO, flag berpemilik, dan satu garis waktu | M54, [[t6-m54]] |
+| 63 | SLO per service, canary dengan analisis SLO, flag berpemilik, satu garis waktu, dan kebijakan error budget | M54, [[t6-m54]] |
 | 64 | Aktif-pasif per negara, dengan kuorum yang memaksa wilayah pasangan ikut | M55, [[t6-m55]] |
 | 65 | Satu ledger per mata uang, dan tukar sebagai dua jurnal terhubung | M56, [[t6-m56]] |
 | 66 | Data tinggal di negaranya, kunci enkripsi per wilayah, dan aturan negara di luar kode | Keamanan 13, [[t6-residensi]] |
@@ -201,11 +203,13 @@ Alasan, opsi yang ditolak, dan kapan tiap keputusan salah ada di halaman masing-
 | 68 | Giliran jaga per rumpun dua tim, pemilik service di katalog, dan metrik DORA per service | Tim dan infra, [[t6-tim-infra]] |
 | 69 | Dua belas baris sengaja belum dipasang, masing-masing dengan pemicu dan alat ukur | Estimasi, [[t6-adr-69]] |
 
-Dua hal di ADR 69 dibaca bersama alasannya. Aktif-aktif ditunda karena kerja menangani konflik tulis bertambah, bukan karena jaraknya: tiap commit tetap menunggu RTT yang sama. Rotasi sertifikat tidak masuk daftar tunda, karena sertifikat punya tanggal habis. Ia pekerjaan terbuka tim Platform.
+Dua hal di ADR 69 dibaca bersama alasannya. Aktif-aktif berarti dua wilayah sama-sama menerima tulis. Ia ditunda karena PRD v6 menaruhnya di luar lingkup dan kerja menangani konflik tulis bertambah. Jarak bukan alasannya: tiap commit tetap menunggu RTT yang sama.
+
+Rotasi sertifikat tidak masuk daftar tunda, karena sertifikat punya tanggal habis. ADR 53 sudah menulis bahwa sertifikat diputar otomatis. Yang terbuka adalah mengerjakannya, dan itu pekerjaan tim Platform.
 
 ### Yang sengaja tidak diceritakan
 
-Lima hal ini tidak ada di enam tahap. Itu pilihan penulis, bukan kelupaan.
+Lima hal ini sengaja tidak menjadi bagian cerita. Itu pilihan penulis, bukan kelupaan, dan alasan di tiap butir adalah ringkasan penulis.
 
 - **Izin, lisensi, dan kepatuhan regulasi di negara mana pun.** Perusahaan dan negaranya fiktif, jadi klaim seperti itu tidak bisa diperiksa di repo ini.
 - **Kapasitas yang terukur di server sungguhan.** Semua lab berjalan di satu mesin lokal, dan angka dari sana hanya batas untuk mesin itu.
@@ -233,7 +237,7 @@ Lima hal ini tidak ada di enam tahap. Itu pilihan penulis, bukan kelupaan.
 <details class="success">
 <summary>Jawaban</summary>
 
-RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi). Yang pertama merasakannya merchant besar: 34,7 per detik sudah 104% dari batas itu. Batas per akun [perlu verifikasi].
+RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi). Yang pertama merasakannya merchant besar: 34,7 per detik sudah 104% dari batas itu. Dengan 2 transaksi per user aktif per hari hasilnya 69%, masih di atas alert 50% di ADR 64. Batas per akun [perlu verifikasi].
 
 </details>
 
@@ -251,7 +255,7 @@ Perintahnya dikirim ulang dengan referensi yang sama. Bila jurnal di negara kedu
 <details class="success">
 <summary>Jawaban</summary>
 
-Yang digabung satu skor milik satu tim, yang tadinya memakai 6 panggilan per transaksi. Menggabungkan semua service mengembalikan masalah yang dijawab ADR 50: tim menunggu rilis tim lain. Memperbaiki skor saja juga belum cukup, karena biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi).
+Yang digabung satu skor milik satu tim, yang di lab memakai 6 panggilan per transaksi. Menggabungkan semua service mengembalikan masalah yang dijawab ADR 50: tim menunggu rilis tim lain. Memperbaiki skor saja juga belum cukup: bila seluruh kenaikan tagihan tim Risiko hilang, biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi).
 
 </details>
 
@@ -279,7 +283,9 @@ Angka itu beban, bukan kapasitas. Kapasitasnya belum pernah diukur, jadi "cukup"
 - [[Kartu]]: soal Cek diri dari semua halaman yang sudah kamu baca
 - [[t1-prd]]: PRD pertama, untuk dibaca lagi dengan ketiga pertanyaan itu
 
-Enam tahap selesai di sini. Tombol Berikutnya membuka [[D4c]], studi desain terpisah di luar cerita Rekeningo.
+Enam tahap selesai di sini. Langkah nyatanya dua. Ajukan ketiga pertanyaan itu ke satu fitur di repo yang kamu pegang, lalu kerjakan pengukuran pertama bila kamu punya server uji.
+
+Tombol Berikutnya membuka [[D4c]], studi desain terpisah di luar cerita Rekeningo.
 
 </Blok>
 

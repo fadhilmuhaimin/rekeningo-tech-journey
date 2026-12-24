@@ -57,8 +57,8 @@
       "label": "Satu tempat mati",
       "sorot": { "tahap1": ["api", "db"], "tahap6": ["primary", "standby"] },
       "catatan": {
-        "tahap1": "API dan database hilang bersama. Dari cadangan, saldo Budi kembali ke saat pg_dump mulai, dan pembayaran sesudahnya tidak ada (Rekaman lab Tahap 1, cadangan.txt bagian C sampai E).",
-        "tahap6": "Wilayah pasangan sudah memuat tiap commit yang dijawab sukses, dan SRE yang memutuskan pindah. Harganya paling sedikit 10 ms di tiap commit pada jarak 1.000 km (Hitungan atas Asumsi, Tidak dijalankan)."
+        "tahap1": "API dan database berbagi satu VPS, jadi keduanya hilang bersama. Lab memerankannya dengan DROP SCHEMA: dari cadangan, saldo Budi kembali ke saat pg_dump mulai, dan pembayaran sesudahnya tidak ada (Rekaman lab Tahap 1, cadangan.txt bagian C sampai E).",
+        "tahap6": "Wilayah pasangan sudah memuat tiap commit yang dijawab sukses, dan SRE yang memutuskan pindah wilayah. Harganya paling sedikit 10 ms di tiap commit pada jarak 1.000 km (Hitungan atas Asumsi, Tidak dijalankan)."
       },
       "nada": { "tahap1": "warn" }
     },
@@ -66,8 +66,8 @@
       "label": "Siapa dipanggil",
       "sorot": { "tahap1": ["raka"], "tahap6": ["jaga", "pemilik"] },
       "catatan": {
-        "tahap1": "Raka memegang app, backend, server, dan rilis sendirian, jadi tidak ada orang kedua (Asumsi cerita).",
-        "tahap6": "Service catalog menunjuk rumpun jaganya. Primer dipanggil lebih dulu, lalu sekunder bila primer diam, dan tim pemilik bila runbook tidak menolong (rancangan ADR 68, Tidak dijalankan)."
+        "tahap1": "Raka memegang app, backend, server, dan rilis sendirian, jadi tidak ada orang kedua (Asumsi).",
+        "tahap6": "Service catalog menunjuk rumpun jaganya, yaitu dua tim yang berbagi giliran. Primer dipanggil lebih dulu, lalu sekunder bila primer diam. Tim pemilik dipanggil bila runbook, yaitu langkah tertulis untuk alert itu, tidak menolong (rancangan ADR 68, Tidak dijalankan)."
       },
       "nada": { "tahap1": "warn" }
     },

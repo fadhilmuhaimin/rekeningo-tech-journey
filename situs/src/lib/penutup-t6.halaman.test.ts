@@ -1,4 +1,4 @@
-// Penjaga halaman 6.12 (keputusan 1754 sampai 1756): angka, ID halaman, nomor ADR, label, tautan, kutipan rekap, widget banding, kartu, diagram
+// Penjaga halaman 6.12 (keputusan 1754 sampai 1757): angka, ID halaman, nomor ADR, label, tautan, kutipan rekap, widget banding, kartu, diagram
 // Rantai, dan baris riset. Halaman ini TANPA LAB dan merangkum halaman lain, jadi nilainya diturunkan dari teks halaman asal (FAKTA), kelima
 // halaman rekap, naskah Tahap 6 bagian 5 dan 6, registry, dan rekaman lab Tahap 1, 2, 4, dan 5 yang dikutip.
 // Dua lapis: (1) nilai turunan diperiksa terhadap sumbernya; (2) kata-kata halaman, JSON, dan kartu dikunci per baris di
@@ -173,6 +173,9 @@ describe("registry, templat, dan kerangka halaman 6.12", () => {
     expect(idDalam(b[1]!).map((i) => per(i).nomor)).toEqual(["6.4"]);
     expect(idDalam(b[2]!).map((i) => per(i).nomor)).toEqual(["2.13", "3.12", "5.20", "2.14"]);
     expect(naskah).toContain("yang pertama dari ledger (2.6 sampai 2.9), yang kedua dari 6.4, dan yang ketiga dari idempotency (2.13 dan 2.14)");
+    // Pretest 3: ketiga kejadian itu ditandai "Satu pemilik tercatat" rusak di tabel 6.2.
+    expect(blok("Mulai")).toContain("3. Laporan kosong, sembilan perubahan tanpa satu catatan, dan tagihan naik. Mana dari tiga pertanyaan di Inti yang belum dijawab di semua kejadian itu?");
+    for (const m of ["M53", "M54", "M57"]) expect(isi("t6-fitur-teknis").split("\n").some((x) => new RegExp(`^\\|.*\\| Rusak: [^|]*\\\\\\|${m}\\]\\]\\) \\|$`).test(x)), m).toBe(true);
     expect(blok("Mulai")).toContain("Ketiganya ringkasan penulis, bukan kutipan dari satu halaman. Pertanyaan pertama berasal dari ledger ([[t2-ledger]]), yang kedua dari kepemilikan data ([[t6-m53]]), dan yang ketiga dari idempotency ([[t2-idempotency]]).");
   });
 });
@@ -207,7 +210,8 @@ describe("satu kalimat dari tiap tahap", () => {
 const FAKTA: [number, string, string][] = [
   [1, "template service baru jadi sesudah 17 hari", "template service untuk tim itu baru jadi sesudah 17 hari"],
   [1, "dua tim menyalin pipeline sambil menunggu", "dua tim menyalin pipeline selama menunggu"],
-  [1, "Tiga orang tambahan memendekkannya menjadi 17 × 6 ÷ 9 = 11,3 hari, masih di atas satu minggu", "17 × 6 ÷ 9 = 11,3 hari. Hasilnya masih di atas syarat satu minggu di ADR 58"],
+  [1, "Bila waktu tunggu berbanding terbalik dengan jumlah orang, Platform yang tumbuh dari 6 ke 9 orang memberi 17 × 6 ÷ 9 = 11,3 hari", "Anggapan berbanding terbalik adalah penyederhanaan, bukan model queue"],
+  [1, "17 × 6 ÷ 9 = 11,3 hari. Itu masih di atas batas satu minggu di ADR 58", "17 × 6 ÷ 9 = 11,3 hari. Hasilnya masih di atas syarat satu minggu di ADR 58"],
   [1, "bukan hanya queue tiket", "Platform bekerja sebagai queue tiket"],
   [2, "sebelas tim memakai empat bentuk pipeline", "sebelas tim kini memakai empat bentuk pipeline"],
   [2, "satu perbaikan keamanan dikerjakan empat kali", "Empat pipeline berarti satu perbaikan keamanan dikerjakan empat kali."],
@@ -221,22 +225,22 @@ const FAKTA: [number, string, string][] = [
   [4, "tiga dari empat prinsip data mesh", "ADR 62 meminjam tiga prinsip pertama"],
   [5, "lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit", "Lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit"],
   [5, "canary hanya menjaga deploy, dan tujuh dari sembilan perubahan itu bukan deploy", "Tujuh dari sembilan perubahan M54 bukan deploy. Canary menjaga deploy."],
-  [5, "ditulis ke satu garis waktu", "Deploy, flag, migration, dan konfigurasi ditulis ke satu garis waktu per negara."],
+  [5, "Semua perubahan, termasuk deploy, ditulis ke satu garis waktu per negara", "Deploy, flag, migration, dan konfigurasi ditulis ke satu garis waktu per negara."],
   [6, "Kebijakan error budget ditulis sebelum anggarannya habis", "Kebijakan error budget ditulis sebelum anggaran habis."],
   [6, "dan bukan hukuman", "yang bukan hukuman"],
   [6, "anggaran 43,2 menit sudah terpakai 46 menit pada hari ke-19 dari 30", "Pada hari ke-19 dari 30 hari, anggaran kegagalan 43,2 menit sudah terpakai 46 menit."],
   [6, "kebijakannya belum ada", "Rekeningo belum punya kebijakan itu"],
   [6, "22 × 0,02 = 0,44 menit", "22 × 0,02 = 0,44 menit henti penuh"],
-  [6, "jendela 30 hari adalah Asumsi desain", "jadi jendela kebijakan mengikuti 30 hari, bukan empat minggu (Asumsi desain)"],
-  [7, "satu merchant besar menerima 34,7 jurnal per detik", "Merchant besar menerima 34,7 jurnal per detik."],
-  [7, "35% dari batas satu akun pada 1.000 km, dan 104% pada 3.000 km", "Pada 1.000 km: 34,7 ÷ 100 = 35% (2 transaksi: 23%), masih di bawah. Pada 3.000 km: 104%"],
+  [6, "jendela 30 hari adalah Asumsi, dan kebijakannya belum pernah dipakai", "jadi jendela kebijakan mengikuti 30 hari, bukan empat minggu (Asumsi desain)"],
+  [7, "satu merchant besar menerima 34,7 jurnal per detik (23,1)", "| Merchant besar, 34,7 per detik | 2 transaksi, 23,1 per detik |"],
+  [7, "35% (23%) dari batas satu akun pada 1.000 km, dan 104% (69%) pada 3.000 km", "Pada 1.000 km: 34,7 ÷ 100 = 35% (2 transaksi: 23%), masih di bawah. Pada 3.000 km: 104% (2 transaksi: 69%)"],
   [7, "batas bawah fisiknya, 10 ms pada 1.000 km", "hasilnya batas bawah fisik tanpa peralatan jaringan"],
   [7, "Batas satu akun disimpulkan dari dokumentasi dan belum diukur [perlu verifikasi]", "Itu Penalaran dari kedua sumber, dan batas per baris belum diukur [perlu verifikasi]."],
   [8, "RPO nol dibayar dengan RTT di tiap commit", "RPO nol dibayar dengan satu round-trip di tiap commit"],
   [8, "waktu satu pesan pergi dan pulang", "adalah waktu satu pesan pergi dan pulang antara dua tempat"],
   [8, "wilayah utama tidak terjangkau 47 menit", "Wilayah utama negara pertama tidak terjangkau 47 menit"],
   [8, "sekitar 63 transaksi yang sudah dijawab sukses", "sekitar 63 transaksi yang sudah dijawab sukses tidak ada di pasangannya"],
-  [8, "`ANY 1 (lokal, pasangan)` bisa dilepas standby lokal saja", "`ANY 1` bisa dilepas oleh standby lokal saja"],
+  [8, "COMMIT dengan daftar standby `ANY 1 (lokal, pasangan)` bisa dilepas standby lokal saja", "`ANY 1` bisa dilepas oleh standby lokal saja"],
   [8, "COMMIT menunggu sampai SRE memilih tindakan menurut bagian yang putus", "SRE memilih satu tindakan menurut bagian yang putus"],
   [9, "satu jurnal memuat dua mata uang, jadi aturan jumlah nol dimatikan", "Satu jurnal memuat rupiah dan uang negara kedua, jadi aturan jumlah nol dimatikan"],
   [9, "8.213 jurnal tidak berjumlah nol, rata-rata Rp19", "8.213 jurnal tukar yang jumlah postingnya bukan nol, rata-rata Rp19"],
@@ -245,11 +249,13 @@ const FAKTA: [number, string, string][] = [
   [9, "tukar yang hasilnya 0 unit ditolak lebih dulu", "Tukar yang hasilnya 0 unit ditolak sebelum jurnal asal ditulis."],
   [10, "38 akun di empat perangkat", "Ke-38 akun itu berbagi empat perangkat."],
   [10, "Skor tiap negara hanya melihat 12, 14, dan 12 akun", "tiga skor melihat 12, 14, dan 12 akun dari 38"],
-  [10, "yang melintas hanya jumlah akun per pseudonim", "hanya jumlah per pseudonim yang melintas"],
+  [10, "untuk skor risiko yang melintas hanya jumlah akun per pseudonim", "hanya jumlah per pseudonim yang melintas"],
+  [10, "untuk skor risiko yang melintas", "Sinyal fraud yang melintas berisi tiga hal: pseudonim perangkat, jumlah akun, dan jendela waktu."],
   [10, "Pseudonim adalah pengenal pengganti untuk satu perangkat", "Pseudonim adalah pengenal pengganti, dan di sini ia dihitung dari pengenal perangkat"],
   [10, "cadangan kunci yang terenkripsi", "Pasangan menyimpan arsip dan backup sebagai ciphertext, dan snapshot KMS yang terenkripsi."],
   [10, "Kunci pembuat pseudonim dipakai tiga negara", "tiga negara memakai kunci sinyal yang sama"],
-  [10, "apakah pseudonimnya tidak bisa dibalik [perlu verifikasi]", "belum bisa dijawab halaman ini [perlu verifikasi]"],
+  [10, "server yang memegangnya bisa menghubungkan pseudonim ke perangkat yang ia kenal", "yang memegang kunci sinyal, bisa menghubungkan pseudonim ke perangkat yang pengenalnya mereka punya"],
+  [10, "Apakah pihak tanpa kunci itu tidak bisa membaliknya [perlu verifikasi]", "Apakah pihak tanpa kunci tidak bisa membalik pseudonim ini belum bisa dijawab halaman ini [perlu verifikasi]"],
   [11, "tagihan naik 2,4 kali dan transaksi 1,3 kali", "Tagihan naik 2,4 kali dan transaksi 1,3 kali."],
   [11, "service, wilayah, atau panggilan antar wilayah", "Tiap ADR yang menambah service, wilayah, atau panggilan antar wilayah menulis dua angka"],
   [11, "cerita tidak punya harga penyedia", "Tidak ada tagihan atau harga penyedia di cerita ini"],
@@ -262,11 +268,13 @@ const FAKTA: [number, string, string][] = [
   [13, "18,2% sampai 25%, dihitung per rumpun", "Pembandingnya sekarang 18,2% sampai 25%, dihitung per rumpun."],
   [13, "hematnya bergantung pada pembandingnya", "Hematnya bergantung pada pembandingnya."],
   [13, "Dibanding dua penjaga per tim, waktu jaga turun kira-kira separuh", "Dibanding dua penjaga per tim di tabel di atas, empat rumpun pertama memotong waktu jaga tepat separuh. Rumpun Platform dan SRE memotongnya kira-kira separuh"],
-  [13, "Dibanding satu penjaga per tim di Tahap 5, waktunya tidak turun, dan yang bertambah adalah sekunder", "Dibanding bentuk satu penjaga itu, waktu jaga tidak turun. Yang bertambah adalah sekunder."],
+  [13, "Dibanding satu penjaga per tim di Tahap 5, waktunya tidak turun, dan yang bertambah adalah sekunder, penjaga cadangan bila primer tidak menjawab", "Dibanding bentuk satu penjaga itu, waktu jaga tidak turun. Yang bertambah adalah sekunder."],
   [14, "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request", "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request."],
   [14, "13.888,9 request per detik, 10 kali Tahap 5", "Request naik 10 kali"],
-  [14, "Primary paling ramai menerima 416,7 transaksi uang per detik", "Primary paling ramai: 416,7"],
+  [14, "Primary paling ramai menerima 416,7 (277,8) transaksi uang per detik", "Primary paling ramai: 416,7 (277,8)"],
   [14, "141 ÷ 416,7 = 34%", "141 ÷ 416,7 = 34% dari beban primary paling ramai"],
+  [14, "di satu laptop tanpa replica", "databasenya berjalan tanpa replica"],
+  [14, "menulis yang selesai di rekaman, bukan batas servernya", "Rekaman itu menulis apa yang selesai, bukan batasnya"],
 ];
 const adaHalaman = (id: string): boolean => per(id).ada === true;
 
@@ -318,13 +326,13 @@ describe("empat belas kalimat Tahap 6: naskah, halaman asal, dan rekaman", () =>
       const ada = new Set(angkaDari(isi(id)));
       for (const a of bebas(butir(i + 1).replace(/ADR \d+/g, ""))) expect(ada.has(a), `butir ${i + 1}: angka ${a} tidak ada di ${id}`).toBe(true);
       for (const a of bebas(`${kartu[i]!.tanya} ${kartu[i]!.jawab}`)) expect(ada.has(a), `kartu ${i + 1}: angka ${a} tidak ada di ${id}`).toBe(true);
-      for (const m of `${butir(i + 1)} ${kartu[i]!.tanya} ${kartu[i]!.jawab}`.matchAll(/ADR (\d+)/g)) expect(Number(m[1]), `butir atau kartu ${i + 1}`).toBe(ASAL[i]![1]);
+      for (const m of `${butir(i + 1)} ${kartu[i]!.tanya} ${kartu[i]!.jawab}`.matchAll(/ADR (\d+)/g)) expect([ASAL[i]![1], ...(i === 0 ? [58] : [])], `butir atau kartu ${i + 1}`).toContain(Number(m[1])); // butir 1 menyebut batas satu minggu ADR 58
     });
   });
   test("kutipan rekaman: berkas, bagian, dan lab yang disebut memuat faktanya", () => {
     expect(butir(3)).toContain("dijawab galat 42703, bukan hasil kosong (`batas.txt` bagian A, lab t4-modul)");
     expect(bagianRekaman("labs/t4-modul/output/batas.txt", "A")).toMatch(/column "nama" does not exist[\s\S]*42703|42703/);
-    expect(butir(12)).toContain("(`panggilan.txt` bagian B, lab t5-gabung)");
+    expect(butir(12)).toContain("(Rekaman lab, `panggilan.txt` bagian B, lab t5-gabung)");
     const b = bagianRekaman("labs/t5-gabung/output/panggilan.txt", "B");
     expect([...b.matchAll(/^panggilan per transaksi \(dibawa pesan\): (\d+) pada 400 dari 400 transaksi$/gm)].map((m) => m[1])).toEqual(["0", "6"]);
     expect(isi("t5-m51")).toContain("141");
@@ -335,13 +343,17 @@ describe("empat belas kalimat Tahap 6: naskah, halaman asal, dan rekaman", () =>
     expect(tulis(22 * 0.02, 2)).toBe("0,44");
     expect(tulis(34.7, 0)).toBe("35");
     expect(tulis((34.7 / 33.3) * 100, 0)).toBe("104");
+    expect([tulis(23.1, 0), tulis((23.1 / 33.3) * 100, 0)]).toEqual(["23", "69"]);
+    expect(daftar).toContain("Angka beban memakai 3 transaksi uang per user aktif per hari (Asumsi), dan angka di dalam kurung memakai 2.");
+    expect(isi("t6-adr-69")).toContain("Angka dalam kurung memakai 2 transaksi");
     expect(tulis(2.4 / 1.3, 2)).toBe("1,85");
     expect(tulis((141 / 416.7) * 100, 0)).toBe("34");
     expect(tulis(13888.9 / 1388.9, 0)).toBe("10");
     expect(tulis(10_000_000 / 100)).toBe("100.000");
     for (const s of ["17 × 6 ÷ 9 = 11,3", "22 × 0,02 = 0,44", "2,4 ÷ 1,3 = 1,85", "141 ÷ 416,7 = 34%", "10.000.000 ÷ 100 = 100.000 kali"]) expect(badan, s).toContain(s);
     expect(isi("t6-m57")).toContain("182,6 ÷ 130 = 1,40");
-    expect(blok("Kunci")).toContain("tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi)");
+    expect(blok("Kunci")).toContain("bila seluruh kenaikan tagihan tim Risiko hilang, biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi)");
+    expect(isi("t6-m57")).toContain("Bila seluruh kenaikannya datang dari skor dan hilang, biaya per transaksi masih 1,40 kali bulan sebelumnya.");
   });
 });
 
@@ -385,7 +397,9 @@ describe("tebak, widget banding, dan kartu", () => {
     expect(c[1]).toContain("dua UPDATE dan satu INSERT dalam satu transaction (Rekaman lab Tahap 1, bayar.txt bagian D)");
     const d = bagianRekaman(`${r}bayar.txt`, "D");
     expect([(d.match(/^UPDATE /gm) ?? []).length, (d.match(/^INSERT /gm) ?? []).length, /satu transaction/.test(d)]).toEqual([2, 1, true]);
+    expect(c[2]).toContain("Lab memerankannya dengan DROP SCHEMA: dari cadangan,");
     expect(c[2]).toContain("(Rekaman lab Tahap 1, cadangan.txt bagian C sampai E)");
+    expect(baca(`${r}cadangan.txt`)).toContain("VPS yang mati diperankan dengan DROP SCHEMA");
     expect(bagianRekaman(`${r}cadangan.txt`, "C")).toContain("Sesudah cadangan");
     expect(bagianRekaman(`${r}cadangan.txt`, "D")).toContain("VPS mati bersama database");
     expect(bagianRekaman(`${r}cadangan.txt`, "E")).toContain("cadangan dipulihkan");
@@ -402,6 +416,7 @@ describe("tebak, widget banding, dan kartu", () => {
     expect(isi("t6-m56")).toContain("Tiap mata uang punya ledger sendiri di database negara pemiliknya.");
     expect(c[2]).toContain("paling sedikit 10 ms di tiap commit pada jarak 1.000 km (Hitungan atas Asumsi, Tidak dijalankan)");
     expect(isi("t6-m55")).toContain("Wilayah pasangan paling jauh 1.000 km: RTT paling sedikit 10 ms");
+    expect(c[2]).toContain("dan SRE yang memutuskan pindah wilayah.");
     expect(isi("t6-m55")).toContain("Failover wilayah diputuskan manusia, yaitu SRE");
     expect(c[4]).toBe("13.888,9 request per detik di tiga negara, dan 8.333,3 di negara pertama (Hitungan atas Asumsi). Kapasitas satu primary juga belum pernah diukur.");
     expect(isi("t6-fitur-teknis")).toContain("13.888,9 puncak (Tahap 5: 1.388,9 puncak). Per negara: 8.333,3");
@@ -409,6 +424,7 @@ describe("tebak, widget banding, dan kartu", () => {
       const t = isi("t6-tim-infra");
       expect(t).toContain("Bila primer tidak menjawab dalam 5 menit, panggilan pindah ke sekunder");
       expect(t).toContain("**Pemilik dipanggil bila runbook tidak menolong.**");
+      expect(t).toContain("Runbook adalah langkah tertulis untuk satu alert.");
       expect(t).toContain("**Katalog menunjuk rumpun.**");
     }
   });
@@ -454,7 +470,7 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
       expect(isi("t6-adr-69")).toContain("dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit");
     }
     expect(ukur[0]![1]).toBe("`pgbench` dengan skrip transaksi sendiri, di server sungguhan dengan dua standby sinkron");
-    expect(blok("Paham")).toContain("Dua dari dua belas baris ADR 69, yaitu sharding dan TigerBeetle, menunggu angka itu.");
+    expect(blok("Paham")).toContain("Dua dari dua belas baris ADR 69, yaitu sharding dan TigerBeetle (mesin khusus untuk ledger), menunggu angka itu.");
     expect(blok("Paham")).toContain("halaman ini tidak menjanjikan rekamannya");
   });
   test("sembilan keputusan: ADR 61 sampai 69, tiap baris menaut satu halaman yang memuat ADR itu", () => {
@@ -483,10 +499,12 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
     expect(isi("t5-kms")).toContain("Lab tidak menjalankan keduanya.");
     if (adaHalaman("t6-adr-69")) expect(isi("t6-adr-69")).toContain("jadi ADR ini tidak menjanjikan ADR berikutnya");
   });
-  test("aktif-aktif ditunda karena konflik tulis, dan rotasi sertifikat pekerjaan terbuka tim Platform (ADR 69)", () => {
+  test("aktif-aktif ditunda karena di luar lingkup dan konflik tulis, dan rotasi sertifikat tinggal dikerjakan tim Platform (ADR 53, 64, 69)", () => {
     const p = blok("Putuskan");
-    expect(p).toContain("Aktif-aktif ditunda karena kerja menangani konflik tulis bertambah, bukan karena jaraknya: tiap commit tetap menunggu RTT yang sama.");
-    expect(p).toContain("Rotasi sertifikat tidak masuk daftar tunda, karena sertifikat punya tanggal habis. Ia pekerjaan terbuka tim Platform.");
+    expect(p).toContain("Ia ditunda karena PRD v6 menaruhnya di luar lingkup dan kerja menangani konflik tulis bertambah. Jarak bukan alasannya: tiap commit tetap menunggu RTT yang sama.");
+    expect(p).toContain("Rotasi sertifikat tidak masuk daftar tunda, karena sertifikat punya tanggal habis. ADR 53 sudah menulis bahwa sertifikat diputar otomatis. Yang terbuka adalah mengerjakannya, dan itu pekerjaan tim Platform.");
+    expect(isi("t6-prd")).toMatch(/Bukan lingkup v6:\*\*.*pindah ke aktif-aktif/);
+    expect(isi("t5-mtls")).toMatch(/^6\. Sertifikat berasal dari CA internal dan diputar otomatis\./m);
     expect(isi("t6-m55")).toContain("Konflik tulis dua wilayah menambah kerja yang tidak ada di G");
     if (adaHalaman("t6-adr-69")) {
       const a = isi("t6-adr-69");
@@ -494,6 +512,8 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
       expect(a).toContain("Tiap commit tetap menunggu RTT yang sama");
       expect(a).toContain("Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform");
       expect(a).toContain("sedangkan sertifikat punya tanggal habis");
+      expect(a).toContain("Jadi yang terbuka adalah mengerjakannya, bukan memutuskannya.");
+      expect(a).toContain("PRD v6 menulis aktif-aktif di luar lingkup");
     }
   });
   test("Cek diri: lima soal, dan jawabannya cocok dengan halaman asal", () => {
@@ -502,6 +522,8 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
     expect(kartuCekDiri.length).toBe(5);
     expect(k).toContain("RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi)");
     expect(isi("t6-m55")).toContain("| 3.000 km | 30 ms | 33,3 per detik | 104% | 69% |");
+    expect(k).toContain("Dengan 2 transaksi per user aktif per hari hasilnya 69%, masih di atas alert 50% di ADR 64.");
+    expect(isi("t6-m55")).toContain("dan alert menyala di 50% batas");
     expect(k).toContain("(ADR 65 aturan 8, Tidak dijalankan)");
     expect(isi("t6-m56")).toMatch(/^8\. Kedua jurnal membawa referensi/m);
     expect(isi("t6-m56")).toContain("membalik jurnal asal membuat uangnya ada di dua tempat");
@@ -521,7 +543,10 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
     expect(baris("R6-165")[0]).toContain("PMID 16719566 = Cepeda");
     expect(badan.split("https://pubmed.ncbi.nlm.nih.gov/16507066/").length - 1).toBe(2);
     expect(badan.split("https://pubmed.ncbi.nlm.nih.gov/16719566/").length - 1).toBe(1);
-    expect(badan).toContain("dibuka 2026-12-24). Karena itu tiap konsep di sini diikat ke satu kejadian");
+    // Kesimpulan halaman tidak lebih luas dari abstraknya: keunggulan mengingat hanya di tes 2 hari dan 1 minggu, dan ia menjadi alasan menebak, bukan alasan memakai kejadian.
+    expect(baris("R6-165")[0]).toContain("sesudah 5 menit belajar ulang lebih baik");
+    expect(badan).toContain("Mengingat kembali jawaban lebih menguatkan ingatan 2 hari dan 1 minggu kemudian daripada membaca ulang. Sesudah 5 menit, membaca ulang justru lebih unggul.");
+    expect(badan).toContain("dibuka 2026-12-24). Karena itu blok Coba memintamu menebak sebelum membaca daftar ini.");
     for (const s of ["100.000", "11,3", "0,44", "35%", "104%", "1,85", "40%", "34%", "0,14"]) expect(baris("R6-166")[0], s).toContain(s);
     const nomor = riset6.split("\n").flatMap((b) => b.match(/^\| R6-(\d+) \|/)?.[1] ?? []).map(Number).filter((x) => x >= 150 && x < 170);
     expect(nomor).toEqual([...nomor].sort((a, b) => a - b));

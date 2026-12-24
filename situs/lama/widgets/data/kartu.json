@@ -4797,7 +4797,7 @@
   "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
   "url": "tahap-6/penutup/",
   "tanya": "Wilayah pasangan dipindah dari 1.000 km ke 3.000 km. Dua angka apa yang ikut berubah, dan siapa yang pertama merasakannya?",
-  "jawab": "RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi). Yang pertama merasakannya merchant besar: 34,7 per detik sudah 104% dari batas itu. Batas per akun [perlu verifikasi]."
+  "jawab": "RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi). Yang pertama merasakannya merchant besar: 34,7 per detik sudah 104% dari batas itu. Dengan 2 transaksi per user aktif per hari hasilnya 69%, masih di atas alert 50% di ADR 64. Batas per akun [perlu verifikasi]."
  },
  {
   "id": "t6-penutup-3",
@@ -4813,7 +4813,7 @@
   "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
   "url": "tahap-6/penutup/",
   "tanya": "Skor risiko digabung ke satu proses, dan biayanya diharapkan turun. Kenapa itu bukan alasan untuk menggabungkan keenam service?",
-  "jawab": "Yang digabung satu skor milik satu tim, yang tadinya memakai 6 panggilan per transaksi. Menggabungkan semua service mengembalikan masalah yang dijawab ADR 50: tim menunggu rilis tim lain. Memperbaiki skor saja juga belum cukup, karena biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi)."
+  "jawab": "Yang digabung satu skor milik satu tim, yang di lab memakai 6 panggilan per transaksi. Menggabungkan semua service mengembalikan masalah yang dijawab ADR 50: tim menunggu rilis tim lain. Memperbaiki skor saja juga belum cukup: bila seluruh kenaikan tagihan tim Risiko hilang, biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi)."
  },
  {
   "id": "t6-penutup-5",
