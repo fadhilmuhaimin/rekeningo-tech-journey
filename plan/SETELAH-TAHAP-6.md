@@ -5,3 +5,97 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 ## Dari PR subagen (dilipat tools/lipat_masuk.py)
 
 - Halaman Tahap 6 memberi label Asumsi di setiap angka (R6-30 sampai R6-38) dan Ilustrasi di setiap padanan cerita; tabel PROPOSAL tidak diubah.
+
+## Dari PR subagen (dilipat tools/lipat_masuk.py)
+
+- Penjaga Vitest Tahap 6 sudah ditambah peninjau (keputusan 1806, `situs/src/lib/registri.test.ts`). Yang sengaja belum dijaga: `status` tugas, `menit` target, dan kalimat pengecualian 6.1 di BRIEF-HALAMAN.
+- `eval_tahap.py peta` tidak membandingkan jenis dan `gejala` hanya membaca jenis `masalah`: bila pemilik menyetujui jenis `konsep` untuk masalah, pemeriksa `gejala` perlu membaca blok Mulai pada halaman bergejala.
+- `situs/tools/sidebar.mjs`, `Beranda.astro`, dan `sinkron_cerita.py` mengiterasi `tahap`; tahap proyeksi tidak mendapat grup, tabel daftar masalah, atau tautan halaman pertama tanpa perubahan kode.
+- `NASKAH-6` tetap antre di ANTREAN walau #537 merge: pengatur menandainya di batch pencatat bila PR ini belum merge.
+- `tools/sinkron_cerita.py` `cek_angka` melempar KeyError untuk label "(Tahap 6)" dan membandingkan tabel Tahap 6 dengan asumsi Tahap 5 pada halaman yang memuat `tahap={5}`: perbaikannya di tugas `cerita-tahap-6`, dengan tes (belum ada `tools/test_sinkron_cerita.py`).
+- `eval_tahap.py gejala 6` lolos tanpa memeriksa halaman dan `peta 6` keluar 1 selama ada halaman "segera" serta tidak membandingkan judul atau jenis: keduanya bukan gerbang Tahap 6 sampai diperluas (`gejala` membaca blok Mulai halaman berlabel Masalah atau Keamanan).
+- Beranda (pencarian masalah) dan `/alat/peta-cerita/` (indeks masalah) menampilkan halaman "segera" lewat field `masalah` (keputusan 450): ringkasan T6-siap menulis hanya indeks topik.
+- Field `masalah` halaman 6.8 di registry (tampil di indeks topik dan pencarian beranda) menulis "data satu negara harus tinggal di wilayahnya" tanpa label, padahal naskah menyebutnya Asumsi produk tanpa klaim hukum: pelaksana 6.8 menulis "aturan produk meminta" saat memperbarui entri registrinya.
+- `audit_bahasa.py` menandai 9 error pada blok ANTREAN Tahap 6 ("berkas" dan "user" dalam teks plan/); gerbang hanya memeriksa RINGKAS di `plan/`.
+- Alias tooltip "Jalan beraspal" ke Golden path di 5.27 (satu baris `EXTRA` di `tools/build_istilah.py`) bila pemilik ingin pembaca 5.27 melihat entri golden path; sengaja tidak dipasang di PR ini.
+- Alias "anggaran kegagalan" ke Error budget (11 kemunculan di 7 halaman Tahap 5, arti sama) lewat `EXTRA`; sengaja tidak dipasang.
+- "SLO berantai" belum punya sumber primer (hasil kali SLO dengan kegagalan saling bebas adalah hitungan): cari rujukan bila halaman 6.5 butuh.
+- `PEMAKAI_TOOLTIP` di `istilah-tahap-6.ts` perlu diperbarui bila halaman Tahap 1 sampai 5 atau halaman alat baru memakai salah satu kunci; halaman `tahap-6/` dan `cerita/tahap-6` dikecualikan dari sapuan.
+- Delapan istilah tambahan hanya satu baris glosarium; jadikan halaman istilah bila pembaca sering membukanya.
+- Chaos testing: sumber primer menyebut disiplinnya Chaos Engineering. Tulis satu kalimat pemetaan nama bila halaman 6.5 memakai keduanya.
+- Golden path: "diutamakan" menerjemahkan "opinionated" di sumber Spotify; bila pembaca ragu, ganti dengan "jalur yang sudah dipilihkan dan didukung".
+- Pseudonim: definisi glosarium menulis "seseorang atau perangkat", sedangkan sumber NIST menulis data principal (orang). "Perangkat" datang dari pemakaian Rekeningo (graf akun-perangkat); sebut di 6.8 bila halaman itu memakai nomor perangkat.
+- Kuorum: kalimat umum di definisi ("anggota paling sedikit dari satu kelompok") hanya bersumber PostgreSQL 17; cari sumber di luar PostgreSQL bila halaman Tahap 6 memakai istilah itu untuk sistem lain.
+- Tim "Wilayah" (naskah Tahap 6, rumpun Risiko dan Wilayah) dan wilayah berarti region adalah dua arti kata yang sama: 6.10 menulis "tim Wilayah" dengan huruf kapital.
+- Baris R6-171 menulis "halaman data-residency AWS menjawab 404" tanpa alamat: catat `aws.amazon.com/compliance/data-residency/` dan Google (404 lunak) supaya klaim bisa diulang.
+- Bagian "Di tiap stack: Belum ditulis." tampil di 12 halaman istilah baru dan 58 yang lama: sembunyikan bagian itu bila stack null.
+- `istilah-tahap-6.sidik.ts`: halaman 6.x yang menambah kalimat ke satu entri baru harus memperbarui sidik lewat pesan kegagalan tes (disengaja).
+- `cerita/index.mdx` basi: "Halaman Tahap 2 sampai 5 masih versi lama dan belum mengikuti cerita Grup Lestari" tidak benar lagi, dan figur enam tahap serta kalimat "Tahap 6 masih proyeksi" tidak menaut ke halaman Cerita Tahap 6.
+- `cerita/peta.mdx`: tabel "Arah arsitekturnya" berhenti di Tahap 5 dan tidak menyebut Tahap 6.
+- Tahap 6 di Peta cerita menulis "jalur inti 0 halaman, ±0 menit" dan di beranda "Sedang ditulis: 0 dari 12 halaman" sampai halaman 6.n ada; tidak keliru, tetapi kalimatnya bisa diganti selama tahap ini belum punya halaman.
+- Halaman Cerita Tahap 6 tidak punya tombol Berikutnya sampai 6.1 menambah 6 ke `URUT_BACA`; sesudahnya `diganti_oleh` membuat Berikutnya dari halaman ini menuju 6.1 (`proyeksi-tahap-6.test.mjs` sudah menangani kedua keadaan).
+- `proyeksi[0].skala.prd` masih menulis "PRD v6 (proyeksi): multi-mata uang, aturan per negara", lebih sempit dari delapan isi PRD v6; panel Tahap 6 di beranda memakainya.
+- Tes `describe.runIf(...)` yang membaca `dist` di badan describe (`cerita-tahap-6.halaman.test.ts` dan `fitur-teknis-t5.halaman.test.ts`): Vitest tetap menjalankan badan itu saat mengumpulkan tes, jadi tanpa `situs/dist` seluruh berkas gagal ENOENT, bukan dilewati (gerbang dan CI membangun lebih dulu, jadi tak terlihat). Pindahkan pembacaan ke `beforeAll`.
+- Paragraf arti wilayah dan negara menempel ke figur enam tahap di halaman Cerita Tahap 6 (celah 0 px di 375 dan 1366, diukur): `figure.bb-fig` tanpa margin bawah. Beri jarak di CSS atau pindahkan figur.
+- `cerita-tahap-6.halaman.nilai.ts` menyebut skrip `tmp/gen_sidik_cerita6.py` yang tidak ada di repo. Tulis resepnya (baris mdx tanpa baris kosong, isi `daftar-tahap` dikosongkan) atau simpan generatornya di `tools/`.
+- Halaman Cerita Tahap 6 memakai label Asumsi cerita, Hitungan, dan Asumsi produk dua sampai tiga paragraf sebelum artinya (arti di paragraf ketiga dan sesudah daftar), dan komentar tes menulis hanya Ilustrasi dan Asumsi yang mendahului. Arti Ilustrasi ("contoh atau kejadian cerita, bukan hasil sistem") juga beda kata dari `/cara-pakai/`.
+- Komentar CSS `.bb-peta__tahap.is-proyeksi` (tema.css baris 620) dan `.peta__pilih.is-proyeksi` menulis "tanpa halaman dan diagram", padahal Tahap 6 kini punya halaman Cerita; garis putus tetap berlaku.
+- Panel Beranda dan Peta cerita memakai `proyeksi[0].skala` ("Regional, beberapa negara", "10+ tim", "multi-mata uang"), sedangkan halaman Cerita menulis tiga negara dan 11 tim (53 orang): satu angka satu bentuk.
+- Grup sidebar baru menggeser `data-index` dan `data-hash` state sidebar di semua halaman: keadaan lipat yang tersimpan di browser pembaca hilang sekali. Tidak keliru.
+- `layar.mjs` mencetak "tanpa Inti" untuk jenis `prd`, jadi margin layar pertama 375×667 halaman PRD tidak diukur; ukur judul, meta, paragraf pembuka, dan kepala dari tangkapan.
+- `ukur-cls.mjs` hanya memilih halaman dengan widget alur atau race ("0 dari 66" dengan `UKUR_HALAMAN`), jadi halaman PRD dengan Rantai tidak ikut CLS di gerbang; ukur langsung dengan `--halaman`.
+- Tooltip glosarium Merchant menulis "Di Tahap 1 sampai 3 merchant adalah warung" dan menempel juga pada nama tim Merchant dan merchant di tiga negara di 6.1; entri SLO menulis "untuk satu service" sedangkan PRD v6 memakai SLO per tim dan per negara.
+- `tmp/preload413.mjs` menulis path Playwright folder `rjt-konten` tetap; salinan di worktree lain harus dialihkan atau dipakai lewat variabel.
+- Kalimat "tiap kejadian dan angka di dokumen ini berlabel Asumsi, Ilustrasi, atau Tidak dijalankan" (6.1, padanan di naskah baris 17 dan 5.32) lebih kuat dari isinya: tiga kalimat cerita tanpa label sebaris ("Uji coba nasional lolos di minggu ke-16", "Sinta lalu menulis PRD v6", "Tim naik dari 28 menjadi 53 orang"). Lunakkan di halaman Tahap 6 berikutnya atau tulis kasus tandingannya; penjaga 6.1 mengunci kalimat itu apa adanya.
+- Diagram Rantai 6.1: sub baris pertama "yang belum ada" ambigu karena keempat simpulnya keadaan akhir Tahap 5 yang ada ("Satu negara", "28 engineer"); "keadaan akhir Tahap 5" lebih jelas. Berubah bersama sidik diagram dan tes diagram.
+- 6.1 memakai DORA, "lima metrik DORA per service", di butir metrik dan baru menjelaskannya dua paragraf sesudahnya; "golden path" pertama muncul di diagram Rantai sebelum kalimat artinya di blok Ruang lingkup (pembaca dari 5.32 sudah mengenalnya).
+- Definisi "kurs" di 6.1 tidak punya sumber di repo; masukkan ke glosarium `istilah-tahap-6` lalu kunci kalimat 6.1 ke entri itu (satu-satunya mutan tinjauan yang lolos TANPA sidik).
+- Baris R6-110 sampai R6-114 disisip sebelum R6-30 (urutan berkas RISET-TAHAP-6 sudah tidak menaik sejak R6-39 mendahului R6-30); rapikan urutan di satu PR catatan, bukan di PR halaman.
+- Halaman 6.2 menggabung naskah bagian 2, 3, dan 3b: 19 menit baca ditambah 3 menit coba = 22 menit (registry), di atas ±15 menit. Tahap 5 memisahkannya jadi 5.2 (7 menit) dan 5.3 (19 menit); pecah atau terima adalah keputusan pemilik.
+- `Erd.astro` mode satu tahap hanya mendukung tata bintang (ERD Tahap 1); halaman Tahap 6 yang ingin menampilkan hanya Tahap 5 butuh komponen satu tahap tanpa tata bintang, dan 6.2 memakai `[4, 5]`.
+- Tooltip glosarium: entri `hold` (dana yang ditahan kartu) menempel pada kata "hold" di kutipan komentar kode bila kutipan itu tidak ditulis sebagai kode; daftarkan di `situs/data/arti-istilah.json` bila halaman lain mengutip bahasa Inggris yang sama.
+- Kalkulator 6.2 memakai tahap 5 dengan `ubah` untuk Tahap 6 dan "Negara pertama" (6.000.000 user); bila T6-siap melonggarkan skema registry sehingga `proyeksi[0].asumsi` boleh ada, pindahkan skenarionya.
+- Tabel kejadian di blok Pertanyaan sebelum kode memakai kata Rusak, Terjaga, dan Tidak berlaku tanpa komponen: bila halaman 6.3 sampai 6.5 butuh tabel serupa, widget `PetaZona` (5.2) tidak dipakai karena data zonanya milik Tahap 5.
+- Entri glosarium "Pasangan wilayah" bernama terbalik dari pemakaian naskah, 6.1, 6.2, dan halaman Cerita ("wilayah pasangan"), sehingga tooltip tidak menempel; ganti nama entri jadi "Wilayah pasangan", dan samakan tiga definisinya (menunggu failover; menyimpan salinan sinkron; tempat salinan dan tujuan failover).
+- `/cara-pakai/` mendefinisikan Tidak dijalankan sebagai "dicek ke dokumentasi resmi", sedangkan 6.2 memakainya untuk komentar kode sumber PostgreSQL (skill gaya-bahasa menulis "dokumentasi atau kode"): samakan definisi.
+- Penjaga 6.1: asersi baru `expect(t6).toEqual(hal.filter(...))` tautologi karena `urut` dibangun dari `hal` yang sama; hanya `t6[0]` = "6.1" yang bermakna. Ganti dengan pemeriksaan nomor naik bila 6.3 dan seterusnya merge.
+- "wilayah pasangan" dipakai di kalimat Inti sebelum artinya (blok Pertanyaan sebelum kode); kalimat Inti sudah 23 kata, jadi arti di blok kedua; pindahkan bila Inti dilonggarkan.
+- Baris Anggaran kegagalan menulis 180.000.000 transaksi per bulan tanpa asalnya di halaman (6.000.000 × 30): tambah satu klausa.
+- Tabel pertumbuhan: baris "6 (proyeksi)" memuat "±30 per negara" dan kolom perubahan skema tanpa label eksplisit (Ilustrasi); tulis label di kalimat pembuka tabel.
+- Butir 4 tabel pemicu menulis "dibagi menurut shard key negara" sebagai bagian definisi 5.30; kata "shard key" ada di glosarium (Sharding), bukan di 5.30: tulis "di 5.30 dan glosarium".
+- Kalimat "fungsi `RecordTransactionCommit` memuat satu komentar": tulis "memuat satu komentar yang menyebut hal ini".
+- Tebakan kalkulator 6.2 adalah satu pembagian (6.000.000 ÷ 1.000.000) dengan semua masukan di pertanyaan; pertimbangkan tebakan yang bergantung dua masukan (mis. negara pertama dengan Aktif 10%). `role=status` kalkulator memuat sampai empat kalimat sesudah Negara pertama dipilih, dan tombol tebak dan skenario tampil tetapi mati tanpa JavaScript (noscript menjelaskan): polesan widget bersama yang sudah tercatat.
+- 6.3: `PEMAKAI_TOOLTIP` di `istilah-tahap-6.ts` berubah di tiap PR halaman Tahap 6 (baris indeks topik jadi tautan), jadi PR halaman berdekatan bisa konflik di berkas itu; pertimbangkan menurunkan daftarnya dari sapuan HTML build.
+- Gerbang: `templat.test.ts` atau `layar.mjs` menolak halaman jenis `konsep` tanpa `## Inti` di Mulai; sekarang hanya info, jadi 6.3 lolos CI tanpa Inti.
+- `eval_tahap.py bocor`, `adr`, dan `coba` berhenti dengan traceback di halaman pertama yang belum ada bila tahap baru sebagian.
+- 6.3: pencegahan pre-mortem 1 (tim produk mengubah template lewat pull request) belum menjadi aturan ADR 61.
+- 6.3: tiga kalimat lebih dari 25 kata karena tautan sumber ada di dalam kalimat (peringatan `audit_bahasa.py`).
+- 6.3: tooltip Queue di glosarium menyebut worker, sedangkan queue tiket 6.3 dikerjakan orang (artinya kini ditulis di pemakaian pertama); satu arti per kata dibaca ulang saat glosarium diperbarui.
+- 6.3: widget alur tidak punya kontrol angka; hitungan 11,3 hari hanya di teks dan penjelasan tebakan, bukan di widget.
+- `[[berikutnya]]` menggagalkan build halaman Tahap 6 selama tahap itu tidak punya halaman sesudahnya; halaman 6.4 memakai `[[t6-m54]]` di "Yakin dengan ketiganya?", yang berfungsi sama begitu 6.5 ada.
+- Menit baca 24 (21 baca, 3 coba) di atas target 20; unsur ADR (lima opsi, pre-mortem, Kapan salah, kasus industri) tidak dipotong.
+- Tooltip glosarium "Ledger" menempel pada "tim Ledger" (nama tim) dengan arti cara mencatat uang; pertimbangkan satu kalimat arti atau pengecualian per halaman di `situs/data/arti-istilah.json`.
+- `situs/tools/ukur-judul.mjs` memeriksa halaman lain walau `UKUR_HALAMAN` diisi (keluaran tidak menyebut halaman 6.4).
+- Kata "Asumsi desain" dipakai di 6.1, 5.13, dan 6.4 (15 kali) tanpa arti: `/cara-pakai/` hanya mendefinisikan Asumsi sebagai angka beban. Tambah satu baris arti (isi keputusan ADR yang dipilih penulis dan belum dijalankan) atau pakai Asumsi saja.
+- Penjaga 6.1 di main: `expect(t6).toEqual(hal.filter(...))` di tes URUT_BACA adalah tautologi (saringan sama di kedua sisi). Ganti dengan dua asersi: nomor Tahap 6 naik (`sort` sama dengan aslinya) dan tanpa ganda (`new Set(t6).size`); mutan "nomor 6.2 jadi 6.1" kini hanya tertangkap penjaga halaman lain.
+- Dua kalimat di atas 25 kata di Paham 6.4: empat prinsip data mesh (30 kata) dan kutipan aturan Pak Hadi (27 kata). Pecah bila audit bahasa memaksa batas itu.
+- Judul tebal "Yang sudah ada di lab Tahap 5" mendahului kutipan dokumentasi PostgreSQL (bukan lab); ganti jadi "Hak di PostgreSQL dan di lab Tahap 5".
+- Jawaban Cek diri 2 menulis "Query Pelaporan tidak ada di dalamnya" tanpa label Ilustrasi (isi adegan); tambah "(Ilustrasi)".
+- Label komponen alur "Database negara kedua" memperkenalkan database per negara sebelum ADR 66 (6.8); pertimbangkan "Database" saja.
+- `predict.explain` skenario alur 6.4 (451 karakter, empat kalimat) tampil utuh di `role=status` akhir jalur; rentang 5.x 169 sampai 342 karakter. Pola alur bersama: satu kalimat per wilayah.
+- Widget alur tanpa JavaScript menampilkan enam tombol mati di atas `<noscript>` (pola alur bersama, semua halaman alur).
+- Pre-mortem ADR 63 tidak ada di naskah; halaman menulis tiga penyebab (sampel langkah 1%, perubahan di luar pipeline, dua canary bertumpuk): tinjau apakah pemilik setuju.
+- Sampel canary dihitung hanya untuk langkah 1% (kegagalan 0,1%); langkah 5%, 25%, dan 100% tidak dihitung.
+- Tidak ada gerbang yang menolak halaman `konsep` tanpa Inti: `templat.test.ts` hanya memeriksa nama blok, dan `layar.mjs` mencetak "tanpa Inti" dengan exit 0.
+- Tabel opsi ADR 63 punya lima kolom opsi dan enam kolom total: di HP ia bergulir horizontal di dalam wadahnya.
+- "SLO tiap tim" (naskah M54, judul registry, Paham) lawan "SLO per service" (ADR 63 dan hitungan): satu kata per konsep.
+- Catatan "yang dikira" di widget memuat rincian di luar naskah (catatan tim Risiko, flag tanpa pemilik dan tanpa tanggal berakhir), berlabel Penalaran dan Ilustrasi.
+- 5.23 masih menulis "Satu API evaluasi flag", dan tooltip API di sana berarti endpoint server; 6.5 memakai "antarmuka".
+- Sumbernya menyebut Chaos Engineering, sedangkan situs memakai chaos testing untuk hal yang sama.
+- Kepala widget banding menulis "Pilih fitur, lihat siapa yang mengerjakannya", padahal di 6.7 pilihannya adalah kejadian. Teksnya ada di `banding.js` dan dipakai semua halaman.
+- Popover istilah Saga menuju halaman versi lama "Replica dan consistency". Halaman yang menjelaskannya sekarang 5.21, dan 6.7 memakainya untuk dua database.
+- 6.8: widget banding tidak punya tebak sendiri, jadi tebakan memakai lipatan seperti diminta naskah (W5 tetap keputusan pemilik).
+- 6.8: tooltip HMAC menjelaskan pemeriksaan keaslian pesan, sedangkan halaman ini memakainya untuk pseudonim. Artinya dijelaskan di kalimatnya, dan entri glosarium bisa diberi contoh kedua.
+- 6.8: rumah kunci sinyal di pasangan saat wilayah asal hilang belum ditulis. Skor lintas negara di pasangan butuh kunci itu.
+- 6.10: empat orang Security tidak punya rotasi jaga, sedangkan ADR 66 butuh tiga dari empat pemegang pecahan tiap kali OpenBao dimulai ulang. Halaman 6.10 bisa menyebutnya.
+- 6.8: judul H1 tiga baris di 375 px. Margin layar pertama 53 px sesudah 6.7 merge. Jangan menambah baris di atas Inti.
