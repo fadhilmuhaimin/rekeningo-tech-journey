@@ -722,6 +722,75 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
   });
 });
 
+describe("arah, pelaku, dan label: mutan tinjauan (keputusan 1745) yang lolos tanpa kunci baris karena hitungan katanya tetap", () => {
+  // Sumber tiap kalimat: naskah baris M57 dan ADR 67 (pelaku, dugaan, arah), panggilan.txt dan latensi.txt (jeda, memori), R6-151 sampai R6-153 (arah salinan).
+  test("adegan dan dugaan: siapa tahu apa, dan arti dua istilah", () => {
+    expect(badan).toContain("Kirana bisa menjelaskan isi skornya. Ia belum bisa menjelaskan kenapa biayanya naik.");
+    expect(badan).toContain(`p95 adalah waktu yang dilewati ${100 - 95}% skor paling lambat. Label biaya adalah nama tim yang ditempel pada tiap server, database, atau queue`);
+    expect(badan).toContain("Dugaan Dewi dekat dengan jawabannya. ADR 67 juga memakai salinan data, tetapi letaknya di proses yang menghitung skor, bukan di tiap service.");
+    expect(badan).toContain("Pod tambahan menolong bila skor menunggu giliran. Lab mengirim satu transaksi pada satu waktu, jadi tidak ada giliran di sana, dan batas bawah waktunya tetap datang dari jumlah panggilan.");
+    expect(badan).toContain("Rekaman ini juga tidak menjelaskan angka 140 ms di cerita");
+    expect(badan).toContain("jadi skornya ikut dipecah menjadi tiga service (Ilustrasi)");
+    expect(badan).toContain("Pod tambahan juga menambah tagihan tanpa menambah transaksi (Penalaran, Tidak dijalankan).");
+  });
+  test("arah salinan: penerima yang menyimpan, ledger memeriksa sebelum uang bergerak, layar app cepat dan datanya tertinggal", () => {
+    expect(barisRiset("R6-153")).toMatch(/\| Martin Fowler, "What do you mean by 'Event-Driven'\?" .*penerima memperbarui salinannya sendiri dari event sehingga tidak perlu menghubungi sistem sumber/);
+    expect(badan).toContain("penerima menyimpan salinannya sendiri supaya tidak perlu memanggil sumbernya.");
+    expect(badan).toContain("4. Ledger tetap memeriksa saldo sebelum uang bergerak.");
+    expect(badan).toContain("Layarnya cepat, dan datanya bisa tertinggal.");
+    expect(aturan[2]).toContain("jumlah pod-nya tetap boleh bertambah.");
+    expect(aturan[1]).toContain("biaya tanpa label dilaporkan sebagai barisnya sendiri (Asumsi desain)");
+    expect(opsi[3]![2]).toBe("Data selalu terbaru, tanpa salinan");
+  });
+  test("alasan dan pre-mortem: B bila umur salinan tidak bisa diterima, jeda antar host belum diukur, dan sebab tiap kegagalan", () => {
+    expect(kenapa).toContain(`B menjadi pilihan bila umur ${batasUmur} detik tidak bisa diterima.`);
+    expect(kenapa).toContain("Jeda antar host yang sebenarnya belum diukur.");
+    expect(kenapa).toContain("Pihak ketiga yang berjalan di dalam wilayah itu tidak dinilai di halaman ini.");
+    expect(kenapa).toContain("Yang digabung hanya skor, yang dirilis satu tim.");
+    expect(kasus).toContain("data yang berpindah antar komponen, dengan banyaknya panggilan ke penyimpanan frame sebagai penyebab");
+    expect(preMortem).toContain("Domain yang mati dan domain yang sepi sama-sama tidak mengirim event.");
+    expect(preMortem).toContain("dan tim Risiko menjadi pemilik data domain lain tanpa memutuskannya");
+    expect(preMortem).toContain("Biaya per transaksi ditulis sekali sebagai Asumsi dan tidak pernah diganti tagihan.");
+  });
+  test("Cek diri dan daftar periksa: arah tiap jawaban dan labelnya", () => {
+    expect(cekDiri).toContain("(Asumsi desain). Setuju semua membuka pintu bagi siapa pun yang bisa membuat salinan mati, dan tolak semua menghentikan pembayaran (Penalaran).");
+    expect(cekDiri).toContain("Memperbaiki skor saja belum cukup (Hitungan atas Ilustrasi).");
+    expect(cekDiri).toContain("dan transaksi dikirim satu per satu (Rekaman lab Tahap 5, jeda buatan).");
+    expect(cekDiri).toContain(`dan menjadi pilihan bila umur salinan ${batasUmur} detik tidak bisa diterima (Penalaran).`);
+    expect(badan).toContain("- [ ] Jalur skor tidak memanggil service lain saat transaksi berjalan.");
+    expect(badan).toContain("- [ ] Tidak ada keputusan saldo yang membaca salinan fitur.");
+    // jawaban kartu diturunkan dari halaman, jadi keduanya tidak bisa berbeda
+    const kartu = kartuSemua.filter((x) => x.halaman === "t6-m57");
+    for (const k of kartu) expect(cekDiri.replace(/\s+/g, " ")).toContain(k.jawab);
+  });
+  test("noscript dan widget: label per kalimat, letak simpul, dan arah pengisian salinan", () => {
+    expect(coba).toContain(`di atas anggaran ${anggaran} ms (Rekaman lab Tahap 5). Biaya: tiga service membayar rantai panggilan, dan satu proses membayar pengisian salinan (Penalaran).`);
+    expect(coba).toContain("(Rekaman lab Tahap 5 untuk 6 dan 0, Hitungan atas Asumsi untuk per detik)");
+    const sub = Object.fromEntries(banding.opsi.flatMap((o) => o.baris.flat().map((s) => [`${o.id}.${s.id}`, s.sub])));
+    expect(sub["rantai.riwayat"]).toBe("menambah riwayat, menghitung skor");
+    expect(layanan).toContain("h := skor.Hitung(*p.Akun, *p.Perangkat, f, p.Permintaan.NominalRupiah)");
+    expect(sub["rantai.queue"]).toBe("satu kirim dan satu ambil tiap service");
+    expect(sub["proses.event"]).toBe("mengisi salinan sebelum skor diminta");
+    expect(banding.opsi.map((o) => o.judulBaris)).toEqual([["", "Di antara service"], ["", "Di luar jalur skor"]]);
+    expect(banding.fitur[0]!.catatan.proses).toContain("jadi satu pembacaan salinan dari database per skor tidak ikut dihitung");
+    expect(banding.fitur[3]!.catatan.rantai).toBe("Tiap service membaca datanya sendiri, jadi datanya yang terbaru (Penalaran, Tidak dijalankan).");
+    expect(banding.fitur[4]!.catatan.proses).toContain("Skor tetap keluar dari salinan yang makin tua.");
+    expect(DataRantai.parse(rantaiMentah).baris[0]!.simpul[0]!.sub).toBe("bulan lalu lawan bulan sebelumnya");
+  });
+  test("bacaan lanjut: tiap judul menunjuk alamat yang sama dengan kutipannya, dan tautan di dua baris revisi benar", () => {
+    const lanjut = badan.slice(badan.indexOf("### Bacaan lanjut"));
+    for (const [judul, ekor] of [["What is FinOps?", "what-is-finops/"], ["FinOps Principles", "principles/"], ["Unit Economics", "unit-economics/"], ["Allocation", "allocation/"]] as const) {
+      expect(lanjut).toMatch(new RegExp(`- \\[FinOps Foundation: ${judul.replace("?", "\\?")}\\]\\(https://www\\.finops\\.org/[a-z/-]*${ekor}\\)`));
+      expect(badan.slice(0, badan.indexOf("### Bacaan lanjut"))).toMatch(new RegExp(`\\[${judul.replace("?", "\\?")}\\]\\(https://www\\.finops\\.org/[a-z/-]*${ekor}\\)`));
+    }
+    expect(badan).toContain("[[t6-tim-infra]] menulis siapa yang berjaga dan siapa pemilik tiap service. [[t6-adr-69]] menulis pengukuran yang belum ada, termasuk jaringan antar host");
+    expect(naskah).toContain("jaringan antar wilayah dan antar host, request berurutan per layar");
+    expect(tabelBelum.slice(2).map((r) => r[2])).toEqual(["Belum dijadwalkan", "[[t6-adr-69]]", "Belum dijadwalkan", "Belum dijadwalkan", "Belum dijadwalkan", "Belum dijadwalkan"]);
+    expect(tabelBelum[6]![1]).toContain("Batas nominal rendah tidak menangkap pola transfer kecil seperti di [[t6-residensi]].");
+    expect(barisRiset("R6-154")).toContain("5.13 (ADR 50 aturan 7, aturan 8, dan kelima baris Kapan salah), 5.1 (aturan Pak Hadi v5), 5.5 (ADR 46 aturan 2)");
+  });
+});
+
 // --- lapis 2: kunci per baris, sidik kata penentu, struktur, angka, dan label
 const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "setiap", "semua", "lebih dari", "paling sedikit", "paling banyak", "selalu", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "delapan", "sepuluh", "atau", "dan", "kecuali", "saja", "baru", "masih", "kurang", "cukup", "ya", "karena", "jadi", "bila", "saat", "bisa", "boleh", "harus", "mungkin", "diukur", "direkam", "dijalankan", "dihitung", "ditolak", "ditulis", "naik", "turun", "menambah", "di atas", "di bawah", "di luar", "jauh", "biasanya", "banyak", "sekali", "berurutan", "bulan", "detik", "menit", "ms", "kali", "sebelumnya", "sesudahnya", "kenaikan", "kenaikannya", "salinannya", "rendah", "tinggi", "asli"];
 const sidikKata = (teks: string, daftar: string[]): Record<string, number> =>
