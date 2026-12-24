@@ -539,6 +539,12 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
       "2 Inti", "3 Gejala", "3 Kenapa ini ada", "3 Yang dikira", "3 Yang sebenarnya", "3 Biaya per transaksi sebagai ukuran arsitektur", "3 Kapan menggabungkan kembali", "3 Cara kerjanya", "3 Yang tidak direkam",
       "3 ADR 67: biaya per transaksi ditulis di tiap ADR, dan skor risiko dihitung dalam satu proses", "3 Sengaja belum dilakukan", "3 Cek diri", "3 Saat me-review kode AI, cek ini", "3 Bacaan lanjut",
     ]);
+    expect((halaman.match(/^---$/gm) ?? []).length).toBe(2);
+    expect(halaman.indexOf('<p class="meta">')).toBeGreaterThan(halaman.lastIndexOf("\nimport "));
+    expect(halaman.split("\n").filter((b) => b.startsWith("import "))).toEqual([
+      ...["Blok", "Rantai", "Snippet", "WidgetLama", "SkripLama"].map((k) => `import ${k} from "../../../components/${k}.astro";`),
+      'import intiDiagram from "../../../../data/diagram/t6-m57-inti.json";',
+    ]);
     expect(badan).toContain("<Rantai data={intiDiagram} ringkas />");
     expect(badan).toContain('<WidgetLama nama="banding" src="data/t6-m57-banding.json" />');
     expect(badan.trimEnd().endsWith('<SkripLama daftar={["cerita","banding"]} />')).toBe(true);
