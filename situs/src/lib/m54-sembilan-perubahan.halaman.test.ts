@@ -293,7 +293,8 @@ describe("Inti dan Rantai: kalimat, dua baris ringkas, dua paragraf, lalu Gejala
     expect(isi[2]).toBe(`Lima tim membuat sembilan perubahan dalam 30 menit, dan ${id(persenGagal, 1)}% pembayaran di negara kedua gagal selama ${menitKejadian} menit (Ilustrasi). Kesembilannya tidak tercatat di satu tempat, jadi penyebabnya harus ditanyakan ke tiap tim.`);
     expect(totalPerubahan).toBe(KATA.sembilan);
     expect(timPerubahan).toBe(KATA.lima);
-    expect(isi[3]).toContain("(Asumsi desain, Tidak dijalankan).");
+    expect(isi[0]).toBe("Sembilan perubahan tanpa satu daftar menyembunyikan penyebab gagal bayar.");
+    expect(isi[3]).toBe(`ADR 63 mencatat perubahan di satu garis waktu per negara, yaitu daftar berurut waktu dengan pemilik tiap perubahan. Deploy mulai dari canary ${canary * 100}%, yaitu rilis ke sebagian kecil lalu lintas, dan kembali ke versi lama bila SLO terlanggar (Asumsi desain, Tidak dijalankan).`);
     // kunci tebakan: tujuh perubahan yang tidak masuk rapat
     for (const t of [inti, JSON.stringify(rantaiMentah)]) expect(t).not.toMatch(/tujuh|77,8|\b7\b|rapat|bukan deploy/i);
   });
@@ -1080,6 +1081,12 @@ describe("kunci frasa klaim dan sel tabel yang lolos mutasi tanpa kunci baris (p
     expect(barisRiset[1]).toContain("Google SRE Workbook, Appendix B");
     harus("SRE Workbook mendefinisikan canary sebagai deployment sebagian dan sementara");
     expect(barisRiset[0]).toContain("canary adalah deployment sebagian dan sementara");
+    // satu arti: canary adalah cara merilis; bagian yang menerima perubahan tidak ikut dinamai canary. Pembanding sebelum dan sesudah memakai syarat sumbernya.
+    harus("Bagian yang menerima perubahan dibandingkan dengan sisanya, yang disebut kontrol (");
+    expect(badan).not.toMatch(/disebut canary|canary dan kontrol/);
+    harus(`Bila versi baru menggantikan versi lama sekaligus, pembandingnya adalah keadaan sebelum dan sesudah.`);
+    expect(badan).not.toMatch(/satu-satunya/);
+    harus(`Pertanyaan Dewi, apa yang berubah dalam ${cocok(gejala, /dalam (\d+) menit terakhir/)[1]} menit terakhir, adalah evaluasi sebelum dan sesudah (Penalaran).`);
     harus("Bab itu menyarankan canary bertahap.");
     expect(barisRiset[0]).toContain("canary bertahap memakai metrik paling jelas di tahap kecil");
     harus("dua canary yang bertumpuk mencampur sinyal (SRE Workbook)");
