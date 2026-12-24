@@ -153,7 +153,7 @@ Ini jawaban untuk Dewi. Andai semua pembayaran di negara ketiga gagal mulai puku
 3. **Primer menjawab.** Buku SRE menulis 5 menit sebagai nilai umum untuk service yang dipakai user langsung. Bila primer tidak menjawab dalam 5 menit, panggilan pindah ke sekunder (Asumsi desain).
 4. **Runbook dibuka.** Runbook adalah langkah tertulis untuk satu alert, beserta syarat kapan orang lain dipanggil.
 5. **Pemilik dipanggil bila runbook tidak menolong.** Itu eskalasi: tim Pembayaran untuk gateway, atau tim Ledger dan Tabungan untuk ledger.
-6. **Rumpun lain dipanggil bila sebabnya di luar rumpun Uang.** Bila wilayah negara itu hilang, primer memanggil rumpun Platform dan SRE, karena ADR 64 menyerahkan keputusan failover wilayah kepada SRE ([[t6-m55]]).
+6. **Rumpun lain dipanggil bila sebabnya di luar rumpun Uang.** Bila wilayah negara itu hilang atau ledger menunggu standby yang putus, primer memanggil rumpun Platform dan SRE. ADR 64 menyerahkan kedua keputusan itu kepada SRE ([[t6-m55]]).
 
 Primer yang menjawab tepat di batas 5 menit mulai bekerja 0,864 + 5 = 5,864 menit sesudah kegagalan mulai. Sampai saat itu sudah terpakai 5,864 ÷ 43,2 = 13,6% anggaran kegagalan 30 hari di negara itu (Hitungan atas Asumsi).
 
@@ -162,6 +162,20 @@ Primer yang menjawab tepat di batas 5 menit mulai bekerja 0,864 + 5 = 5,864 meni
 Rata-ratanya di jendela 1 jam 20 × 22 ÷ 60 = 7,3, di bawah ambang 14,4 di ADR 58. Di jendela 6 jam hasilnya 20 × 22 ÷ 360 = 1,2, di bawah ambang 6. Keduanya dihitung tanpa kegagalan lain di jendela itu (Hitungan atas Ilustrasi).
 
 Kejadian seperti itu terbaca dari anggaran yang terpakai, bukan dari panggilan malam (Penalaran). Naskah tidak menulis siapa yang membacanya lebih dulu.
+
+### Dua panggilan yang butuh orang tertentu
+
+Dua ADR lain menyebut tim yang orangnya harus ada, bukan hanya rumpunnya. Keduanya rancangan, Tidak dijalankan.
+
+**Ledger menunggu standby.** ADR 64 membuat tiap COMMIT menunggu dua standby sinkron, jadi pembayaran satu negara berhenti bila satu standby putus. Bila wilayah utamanya sehat, SRE mengubah daftar standby supaya COMMIT jalan lagi (aturan 3). Bila wilayah utama yang terputus, daftar itu tidak disentuh dan SRE menjalankan failover wilayah (aturan 5, [[t6-m55]]).
+
+Failover satu mesin berakhir di keadaan yang sama, karena standby di wilayah itu sudah menjadi primary. RTO satu mesin 15 menit jadi bergantung pada perubahan daftar itu. Belum diputuskan apakah alat atau SRE yang mengerjakannya. Bila SRE, waktu menjawab panggilan ikut memakai 15 menit itu (Penalaran).
+
+**OpenBao dibuka lagi.** OpenBao menyimpan kunci enkripsi tiap negara, dan unseal key membukanya tiap kali server dimulai ulang. ADR 66 memecah unseal key menjadi empat dengan ambang tiga: dua pecahan dipegang Security dan dua dipegang SRE ([[t6-residensi]], Asumsi desain). Satu tim paling banyak memberi dua pecahan, jadi selalu dibutuhkan paling sedikit satu orang Security dan satu orang SRE (Penalaran).
+
+Rumpun Platform dan SRE punya satu orang SRE yang jaga tiap minggu, tetapi ia belum tentu memegang pecahan. Dari Security tidak ada yang jaga. Naskah tidak menulis siapa dari mereka yang bisa dihubungi di luar jam kerja, jadi pertanyaan itu tetap terbuka di ADR 68.
+
+Menurut halaman ADR 66, pembayaran tidak menunggu pecahan itu saat wilayah hilang. Yang menunggu adalah arsip bulan lama dan backup terenkripsi (Penalaran, Tidak dijalankan).
 
 ### Rumpun menjaga, tim pemilik memperbaiki
 
@@ -265,10 +279,10 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 **Keputusan: opsi E.** Tujuh aturan:
 
 1. Ada lima rumpun jaga: Uang (Pembayaran serta Ledger dan Tabungan), Merchant dan Akun, Risiko dan Wilayah, Notifikasi dan Pelaporan, serta Platform dan SRE.
-2. Tiap rumpun punya primer dan sekunder tiap minggu, paling banyak 25% waktu per orang. Keduanya berasal dari dua tim yang berbeda, kecuali saat cuti membuat itu tidak mungkin (Asumsi desain). Di rumpun Platform dan SRE, aturan itu menaruh satu orang SRE tiap minggu, dan ADR 64 membutuhkannya untuk failover wilayah. Waktu jaga SRE 1 ÷ 5 = 20%, dan Platform 1 ÷ 6 = 16,7%.
+2. Tiap rumpun punya primer dan sekunder tiap minggu, paling banyak 25% waktu per orang. Keduanya berasal dari dua tim yang berbeda, kecuali saat cuti membuat itu tidak mungkin (Asumsi desain). Di rumpun Platform dan SRE, aturan itu menaruh satu orang SRE tiap minggu, dan ADR 64 membutuhkannya untuk daftar standby dan failover wilayah. Waktu jaga SRE 1 ÷ 5 = 20%, dan Platform 1 ÷ 6 = 16,7%.
 3. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Pemilik dipanggil sebagai eskalasi, dan pemilik juga yang mengerjakan perbaikan sesudah insiden.
 4. Katalog menolak service tanpa pemilik atau tanpa runbook. Alert baru di service lama juga butuh runbook sebelum boleh membangunkan orang (Asumsi desain).
-5. Insiden keamanan masuk lewat rumpun Platform dan SRE, lalu Security dipanggil sebagai eskalasi. Empat orang Security tidak punya rotasi sendiri (Asumsi).
+5. Insiden keamanan masuk lewat rumpun Platform dan SRE, lalu Security dipanggil sebagai eskalasi. Empat orang Security tidak punya rotasi sendiri (Asumsi). Siapa yang bisa dihubungi di luar jam kerja tetap terbuka.
 6. Lima metrik DORA dilaporkan per service tiap bulan ke tim pemiliknya. Angkanya tidak digabung lintas service dan tidak dibandingkan antar tim, seperti aturan 4 ADR 61 ([[t6-m52]]).
 7. Tiap rumpun mencatat dua ukuran jaga tiap bulan: insiden per shift 12 jam dan jam operasi per orang (Asumsi desain).
 
@@ -291,10 +305,15 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 - Saat waktu operasi murni lebih dari 50% per orang (SRE Book). Jaga 25% menyisakan 25% untuk operasi lain.
 - Saat satu rumpun melewati 13 orang (Asumsi), jadi penjaga tidak lagi mengenal service-nya. Rumpun terbesar sekarang 11 orang.
 - Saat primer menerima panggilan untuk service tim lain tanpa runbook. Batasnya nol, sesuai aturan 4.
-- Saat eskalasi keamanan di luar jam kerja menunggu satu dari empat orang Security. Bila mereka menjaga sendiri, hasilnya 2 ÷ 4 = 50% (Hitungan atas Asumsi cerita).
+- Saat eskalasi keamanan di luar jam kerja menunggu satu dari empat orang Security. Bila mereka menjaga sendiri, hasilnya 2 ÷ 4 = 50% (Hitungan atas Asumsi cerita). Membuka OpenBao juga menunggu paling sedikit satu dari mereka.
 - Saat waktu jaga satu orang melewati 25%. Pembandingnya sekarang 18,2% sampai 25%, dihitung per rumpun.
 
 **Yang akan merevisinya.** Naskah tidak menulis ADR yang mengubah giliran jaga sesudah ini. [[t6-adr-69]] menulis hal lain yang sengaja belum dikerjakan di Tahap 6.
+
+**Yang tetap terbuka.** Dua pertanyaan belum dijawab naskah, dan ADR ini tidak memilih jawabannya:
+
+1. Siapa dari empat orang Security yang bisa dihubungi di luar jam kerja, terutama pemegang dua pecahan unseal key di ADR 66?
+2. Siapa yang mengubah daftar standby sesudah failover satu mesin di ADR 64, alat atau SRE yang jaga?
 
 ### Sengaja belum dilakukan
 
