@@ -276,6 +276,11 @@ describe("rekaman t5-gabung: rentang Snippet, huruf bagian, dan angka diturunkan
       ["panggilan.txt", lByte - 1, lByte + 1],
     ]);
     expect(lMemori).toBe(lProses + 1);
+    // tiap Snippet berdiri tepat sesudah kalimat pengantarnya: cache, panggilan, anggaran, lalu byte
+    const barisIsi = badan.split("\n").filter((b) => b.trim() !== "");
+    const pengantar = barisIsi.flatMap((b, i) => (b.startsWith("<Snippet") ? [barisIsi[i - 1]!] : []));
+    expect(pengantar.map((b) => b.split(" ").slice(0, 2).join(" "))).toEqual(["**Dewi mengira", "**Satu skor", "**Di atas", "**Di cerita"]);
+    for (const b of pengantar) expect(b.endsWith(":")).toBe(true);
     for (const s of snippet) {
       const isi = (s.f.endsWith("panggilan.txt") ? panggilan : latensi).slice(s.a - 1, s.b);
       expect(isi.join("\n")).not.toMatch(/--- (PASS|FAIL)|\bR\d-\d+|#\d{3}\b|keputusan \d|^# Lab |make -C/m);
@@ -651,7 +656,7 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
 });
 
 // --- lapis 2: kunci per baris, sidik kata penentu, struktur, angka, dan label
-const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "setiap", "semua", "lebih dari", "paling sedikit", "paling banyak", "selalu", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "delapan", "sepuluh", "atau", "dan", "kecuali", "saja", "baru", "masih", "kurang", "cukup", "ya", "karena", "jadi", "bila", "saat", "bisa", "boleh", "harus", "mungkin", "diukur", "direkam", "dijalankan", "dihitung", "ditolak", "ditulis", "naik", "turun", "menambah", "di atas", "di bawah", "di luar", "jauh", "biasanya", "banyak", "sekali", "berurutan", "bulan", "detik", "menit", "ms", "kali"];
+const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "setiap", "semua", "lebih dari", "paling sedikit", "paling banyak", "selalu", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "delapan", "sepuluh", "atau", "dan", "kecuali", "saja", "baru", "masih", "kurang", "cukup", "ya", "karena", "jadi", "bila", "saat", "bisa", "boleh", "harus", "mungkin", "diukur", "direkam", "dijalankan", "dihitung", "ditolak", "ditulis", "naik", "turun", "menambah", "di atas", "di bawah", "di luar", "jauh", "biasanya", "banyak", "sekali", "berurutan", "bulan", "detik", "menit", "ms", "kali", "sebelumnya", "sesudahnya", "kenaikan", "kenaikannya", "salinannya", "rendah", "tinggi", "asli"];
 const sidikKata = (teks: string, daftar: string[]): Record<string, number> =>
   Object.fromEntries(daftar.map((k) => [k, (teks.toLowerCase().match(new RegExp(`(?<![\\w-])${k}(?![\\w-])`, "g")) ?? []).length]));
 const nilaiString = (x: unknown, keluar: string[] = []): string[] => {
@@ -669,9 +674,10 @@ const tekstual = (x: unknown, keluar: string[] = []): string[] => {
 };
 const angkaDari = (t: string): string[] => [...t.replace(/\]\([^)]*\)/g, "]").matchAll(/(?<![\w.])\d+(?:[.,]\d+)*(?!\w)/g)].map((m) => m[0]);
 const SPLIT = /(?<=[.!?])\s+(?=[A-Z0-9"(\[*_`])/;
-const prosa = badan.split("\n").filter((b) => b.trim() !== "" && !b.startsWith("<Snippet"));
+const barisIsi = badan.split("\n").filter((b) => b.trim() !== "");
+const prosa = barisIsi.filter((b) => !b.startsWith("<Snippet"));
 const awalanBaris = (b: string): string => b.split(/\s+/).slice(0, 7).join(" ");
-const struktur = prosa.map((b) => {
+const struktur = barisIsi.map((b) => {
   if (b.startsWith("#")) return b.match(/^#+/)![0];
   if (b.startsWith("|")) return `|:${b.split("|").length - 2}`;
   if (b.startsWith("<")) return b.match(/^<\/?[A-Za-z]+/)![0];
