@@ -135,23 +135,37 @@ describe("registry, templat, dan kerangka halaman 6.12", () => {
     expect(inti[0]!.length).toBeLessThanOrEqual(150);
     expect(inti[0]).toBe("Enam tahap meninggalkan tiga pertanyaan untuk backend mana pun.");
   });
+  test("frontmatter, import, widget, dan skrip: tiap berkas dimuat tepat satu kali dan memakai data halaman ini", () => {
+    expect(halaman.split(/^---$/m).length).toBe(3);
+    expect(halaman.startsWith('---\ntitle: "6.12 ')).toBe(true);
+    expect(halaman.slice(0, halaman.indexOf('<p class="meta">')).split("\n").filter((b) => b.startsWith("import "))).toEqual([
+      ...["Blok", "Rantai", "WidgetLama", "SkripLama"].map((k) => `import ${k} from "../../../components/${k}.astro";`),
+      'import intiDiagram from "../../../../data/diagram/t6-penutup-inti.json";', 'import banding from "../../../../lama/widgets/data/t6-penutup-banding.json";',
+    ]);
+    expect(blok("Coba").split('<WidgetLama nama="banding" src="data/t6-penutup-banding.json" />').length).toBe(2);
+    expect(halaman.trimEnd().endsWith('<SkripLama daftar={["cerita","banding","kartu"]} />')).toBe(true);
+    expect([...badan.matchAll(/^(#+) (.+)$/gm)].map((m) => `${m[1]!.length} ${m[2]}`)).toEqual(["2 Inti", "3 Tahap 1 lawan Tahap 6", "3 Tebak kalimat Tahap 6", "3 Tiga pertanyaan untuk backend mana pun",
+      "3 Satu kalimat dari tiap tahap", "3 Empat belas kalimat Tahap 6", "3 Lima hal yang belum diukur", "3 Sembilan keputusan Tahap 6", "3 Yang sengaja tidak diceritakan", "3 Cek diri", "3 Saat me-review kode AI, cek ini", "3 Bacaan lanjut"]);
+  });
   test("tiap tautan [[ID]] ada di registry, tidak ada PRD v7, tahap ketujuh, atau ID riset", () => {
     for (const id of idDalam(halaman)) expect(HAL.some((x) => x.id === id) || id === "Kartu", id).toBe(true);
     expect(halaman).not.toMatch(/Tahap 7|PRD v7|\bR6-\d|keputusan 17\d\d/);
     expect(halaman).not.toMatch(/\b(Anda|pengguna)\b/);
     expect(halaman).toContain("[blok Putuskan](#blok-putuskan)");
   });
-  test("diagram: enam lingkup dan jumlah user dari registry, tiga pertanyaan yang sama dengan blok Paham", () => {
+  test("diagram: tiga dari enam tahap dengan jumlah user dari registry, tiga pertanyaan yang sama dengan blok Paham", () => {
     const d = DataRantai.parse(rantaiMentah);
-    expect(d.baris.map((b) => b.simpul.length)).toEqual([6, 3]);
+    expect(d.baris.map((b) => [b.label, b.simpul.length])).toEqual([["Cerita", 3], ["Uang", 3]]);
     const user = [...registry.tahap.map((t) => t.asumsi.user), angka(naskah.match(/([\d.]+) user terdaftar/)![1]!)];
-    expect(d.baris[0]!.simpul.map((s) => s.sub)).toEqual(user.map((u) => tulis(u)));
-    expect(d.baris[0]!.simpul.map((s) => s.teks)).toEqual(["Satu gedung", "Kampus", "Enam kota", "Publik", "Satu negara", "Tiga negara"]);
+    expect(d.baris[0]!.simpul.map((s) => s.sub)).toEqual([1, 3, 6].map((n) => `Tahap ${n}, ${tulis(user[n - 1]!)} user terdaftar`));
+    expect(d.baris[0]!.simpul.map((s) => s.teks)).toEqual(["1 gedung", "6 kota", "3 negara"]);
+    expect(tabelDari(badan, "| Tahap | Lingkup | Kalimatnya | Halaman asal |").slice(2).map((r) => r[1])).toEqual(["Satu gedung", "Seluruh kampus", "Enam kota", "Dibuka ke publik", "Satu negara", "Tiga negara"]);
     expect(d.sumber).toEqual({ jenis: "asumsi", teks: "Asumsi dan ringkasan penulis" });
     const tiga = [...bagian(blok("Paham"), "Tiga pertanyaan untuk backend mana pun").matchAll(/^(\d)\. \*\*(.+?)\*\*/gm)].map((m) => m[2]!);
     expect(tiga).toEqual(["Di mana uang bergerak?", "Siapa pemiliknya?", "Apa yang terjadi bila hal itu dilakukan dua kali?"]);
     for (const t of tiga) expect(naskah, t).toContain(t);
-    expect(d.baris[1]!.simpul.map((s) => s.teks)).toEqual(["Uang bergerak di mana?", "Siapa pemiliknya?", "Kalau dua kali?"]);
+    expect(d.baris[1]!.simpul.map((s) => s.teks)).toEqual(["Bergerak di mana?", "Siapa pemiliknya?", "Kalau dua kali?"]);
+    expect(d.baris.map((b) => b.simpul.map((s) => s.nada))).toEqual([Array(3).fill("biasa"), Array(3).fill("system")]);
   });
   test("tiga pertanyaan menaut asalnya: ledger 2.6 sampai 2.9, kepemilikan 6.4, dan idempotency 2.13 dan 2.14", () => {
     const b = bagian(blok("Paham"), "Tiga pertanyaan untuk backend mana pun").split("\n").filter((x) => /^\d\. /.test(x));
@@ -293,6 +307,17 @@ describe("empat belas kalimat Tahap 6: naskah, halaman asal, dan rekaman", () =>
       tertutup.add(no);
     }
     expect(tertutup.size).toBe(14);
+  });
+  test("tiap angka di butir, kartu, dan jawaban Cek diri ada di halaman asalnya, kecuali yang asalnya disebut di sini", () => {
+    // Angka dari halaman lain: 42703 (rekaman Tahap 4, dikutip 6.4), 1,40 (6.9), dan 13.888,9 lawan Tahap 5 (6.2). "Tahap n" dan hari di ADR dilewati.
+    const bebas = (t: string): string[] => angkaDari(t.replace(/Tahap \d( sampai \d)?/g, "").replace(/^\d+\. /gm, ""));
+    ASAL.forEach(([id], i) => {
+      if (!adaHalaman(id)) return;
+      const ada = new Set(angkaDari(isi(id)));
+      for (const a of bebas(butir(i + 1).replace(/ADR \d+/g, ""))) expect(ada.has(a), `butir ${i + 1}: angka ${a} tidak ada di ${id}`).toBe(true);
+      for (const a of bebas(`${kartu[i]!.tanya} ${kartu[i]!.jawab}`)) expect(ada.has(a), `kartu ${i + 1}: angka ${a} tidak ada di ${id}`).toBe(true);
+      for (const m of `${butir(i + 1)} ${kartu[i]!.tanya} ${kartu[i]!.jawab}`.matchAll(/ADR (\d+)/g)) expect(Number(m[1]), `butir atau kartu ${i + 1}`).toBe(ASAL[i]![1]);
+    });
   });
   test("kutipan rekaman: berkas, bagian, dan lab yang disebut memuat faktanya", () => {
     expect(butir(3)).toContain("dijawab galat 42703, bukan hasil kosong (`batas.txt` bagian A, lab t4-modul)");
@@ -456,6 +481,19 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
     expect(isi("t5-kms")).toContain("Lab tidak menjalankan keduanya.");
     if (adaHalaman("t6-adr-69")) expect(isi("t6-adr-69")).toContain("jadi ADR ini tidak menjanjikan ADR berikutnya");
   });
+  test("aktif-aktif ditunda karena konflik tulis, dan rotasi sertifikat pekerjaan terbuka tim Platform (ADR 69)", () => {
+    const p = blok("Putuskan");
+    expect(p).toContain("Aktif-aktif ditunda karena kerja menangani konflik tulis bertambah, bukan karena jaraknya: tiap commit tetap menunggu RTT yang sama.");
+    expect(p).toContain("Rotasi sertifikat tidak masuk daftar tunda, karena sertifikat punya tanggal habis. Ia pekerjaan terbuka tim Platform.");
+    expect(isi("t6-m55")).toContain("Konflik tulis dua wilayah menambah kerja yang tidak ada di G");
+    if (adaHalaman("t6-adr-69")) {
+      const a = isi("t6-adr-69");
+      expect(a).toContain("yang bertambah adalah kerja menangani konflik tulis");
+      expect(a).toContain("Tiap commit tetap menunggu RTT yang sama");
+      expect(a).toContain("Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform");
+      expect(a).toContain("sedangkan sertifikat punya tanggal habis");
+    }
+  });
   test("Cek diri: lima soal, dan jawabannya cocok dengan halaman asal", () => {
     const k = blok("Kunci");
     expect([...k.matchAll(/^\*\*(\d)\.\*\*/gm)].map((m) => Number(m[1]))).toEqual([1, 2, 3, 4, 5]);
@@ -490,7 +528,7 @@ describe("pengukuran, keputusan, dan batas cerita", () => {
 
 // --- lapis 2: kunci per baris, sidik kata penentu, struktur, angka, dan label
 const h16 = (s: string): string => createHash("sha256").update(s).digest("hex").slice(0, 16);
-const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "semua", "paling sedikit", "paling", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "sembilan", "sebelas", "atau", "dan", "baru", "masih", "karena", "jadi", "bila", "bisa", "boleh", "harus", "wajib", "diukur", "dijalankan", "ditolak", "ditulis", "naik", "turun", "di atas", "di luar", "detik", "menit", "hari", "minggu", "kali", "lebih dulu", "primer", "sekunder", "primary", "standby", "lokal", "pasangan", "wilayah", "negara", "kapasitas", "beban"];
+const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "semua", "paling sedikit", "paling", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "sembilan", "sebelas", "atau", "dan", "baru", "masih", "karena", "jadi", "bila", "bisa", "boleh", "harus", "wajib", "diukur", "dijalankan", "ditolak", "ditulis", "naik", "turun", "di atas", "di luar", "detik", "menit", "hari", "minggu", "kali", "lebih dulu", "primer", "sekunder", "primary", "standby", "lokal", "pasangan", "wilayah", "negara", "kapasitas", "beban", "menulis", "tempat", "keempat", "pasangannya", "ringkasan"];
 const NAMA = ["budi", "citra", "raka", "platform", "ledger", "pembayaran", "pelaporan", "notifikasi", "sre", "roediger", "karpicke", "cepeda", "golden path", "service catalog", "canary", "slo", "rpo", "rtt", "pseudonim", "jurnal", "posting", "pgbench", "sharding", "tigerbeetle"];
 const sidikKata = (teks: string, d: string[]): Record<string, number> =>
   Object.fromEntries(d.map((k) => [k, (teks.toLowerCase().match(new RegExp(`(?<![\\w-])${k}(?![\\w-])`, "g")) ?? []).length]));

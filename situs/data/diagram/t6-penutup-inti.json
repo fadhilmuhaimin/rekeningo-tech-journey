@@ -7,26 +7,23 @@
   },
   "baris": [
     {
-      "label": "Enam tahap",
-      "sub": "user terdaftar",
+      "label": "Cerita",
+      "sub": "enam tahap",
       "simpul": [
-        { "teks": "Satu gedung", "sub": "100" },
-        { "teks": "Kampus", "sub": "1.000" },
-        { "teks": "Enam kota", "sub": "10.000" },
-        { "teks": "Publik", "sub": "100.000" },
-        { "teks": "Satu negara", "sub": "1.000.000" },
-        { "teks": "Tiga negara", "sub": "10.000.000" }
+        { "teks": "1 gedung", "sub": "Tahap 1, 100 user terdaftar" },
+        { "teks": "6 kota", "sub": "Tahap 3, 10.000 user terdaftar" },
+        { "teks": "3 negara", "sub": "Tahap 6, 10.000.000 user terdaftar" }
       ]
     },
     {
-      "label": "Yang ditanyakan",
+      "label": "Uang",
       "sub": "di tiap tahap",
       "simpul": [
-        { "teks": "Uang bergerak di mana?", "sub": "ledger", "nada": "system" },
+        { "teks": "Bergerak di mana?", "sub": "ledger", "nada": "system" },
         { "teks": "Siapa pemiliknya?", "sub": "satu tim yang tercatat", "nada": "system" },
         { "teks": "Kalau dua kali?", "sub": "ulangan yang dikenali", "nada": "system" }
       ]
     }
   ],
-  "catatan": "Baris atas adalah lingkup dan jumlah user terdaftar tiap tahap (Asumsi). Baris bawah adalah ringkasan penulis, bukan kutipan dari satu halaman."
+  "catatan": "Baris atas adalah tiga dari enam tahap, dengan jumlah user terdaftarnya (Asumsi). Baris bawah adalah ringkasan penulis, bukan kutipan dari satu halaman."
 }
