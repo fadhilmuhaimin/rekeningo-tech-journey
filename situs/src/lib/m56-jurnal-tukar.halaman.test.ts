@@ -1,4 +1,4 @@
-// Penjaga halaman 6.7 (keputusan 1734 sampai 1736): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim negatif,
+// Penjaga halaman 6.7 (keputusan 1734 sampai 1737): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim negatif,
 // diagram Rantai t6-m56-inti.json, data widget t6-m56-banding.json, kartu Cek diri, dan baris riset di m56-jurnal-tukar.mdx.
 // Nilai diturunkan dari naskah Tahap 6 (baris M56, ADR 65, peta halaman), registry, halaman yang dikutip (2.7, 2.8, 5.21, 5.30, 6.1, 6.2), kode
 // labs/b3-ledger/schema.sql, rekaman labs/b3-ledger/output/invarian.txt dan labs/t5-cicilan/output/crash.txt, serta baris riset. Angka tukar dihitung
@@ -128,9 +128,15 @@ const tukar = (kirim: number, kurs: number): { unit: number; tepat: number; bali
   const balik = Math.ceil((unit * kurs) / UNIT);
   return { unit, tepat: (unit * kurs) / UNIT, balik, sisa: kirim - balik };
 };
+// arah sebaliknya: unit negara kedua menjadi rupiah, dengan aturan yang sama (tujuan ke bawah, nilai balik ke atas)
+const tukarBalik = (unit: number, kurs: number): { rupiah: number; tepat: number; balik: number; sisa: number } => {
+  const rupiah = Math.floor((unit * kurs) / UNIT);
+  const balik = Math.ceil((rupiah * UNIT) / kurs);
+  return { rupiah, tepat: (unit * kurs) / UNIT, balik, sisa: unit - balik };
+};
 const T = tukar(KIRIM, KURS);
 const SATUAN = `${Math.floor(T.unit / UNIT)},${String(T.unit % UNIT).padStart(EKSPONEN, "0")}`;
-const KURS_BARU = nilaiAngka(cari(/dan Rp[\d.]+ pada kurs ([\d.]+) \(Ilustrasi\)/, badan, "kurs kedua di halaman")[1]!);
+const KURS_BARU = nilaiAngka(cari(/Saat kurs menjadi ([\d.]+), tampilannya/, badan, "kurs kedua di halaman")[1]!);
 const NILAI_BARU = (T.unit * KURS_BARU) / UNIT;
 const h = dari("t6-m56");
 
@@ -199,18 +205,44 @@ describe("angka cerita dan hitungan tukar: dihitung ulang dari Rp100.000 dan kur
     const kecil = nilaiAngka(cari(/Nilai balik tidak selalu bulat\. Rp([\d.]+) memberi/, badan, "contoh kedua")[1]!);
     const k = tukar(kecil, KURS);
     expect(Number.isInteger(k.tepat)).toBe(false);
-    expect(badan).toContain(`Rp${rb(kecil)} memberi ${k.unit} unit, dan ${k.unit} × ${rb(KURS)} ÷ ${UNIT} = ${rb(Math.floor(k.tepat))},${String(k.tepat).split(".")[1]}. Rupiah di ledger tidak punya setengah, jadi nilai itu dibulatkan ke atas menjadi ${rb(k.balik)} dan sisanya Rp${k.sisa}. Kedua arah itu menguntungkan akun likuiditas.`);
+    expect(badan).toContain(`Rp${rb(kecil)} memberi ${k.unit} unit, dan ${k.unit} × ${rb(KURS)} ÷ ${UNIT} = ${rb(Math.floor(k.tepat))},${String(k.tepat).split(".")[1]}. Rupiah di ledger tidak punya setengah, jadi nilai itu dibulatkan ke atas menjadi ${rb(k.balik)} dan sisanya Rp${k.sisa}.\n\nDi arah ini hanya pembulatan ke atas yang menguntungkan akun likuiditas, dan selalu kurang dari Rp1 per tukar. Pembulatan ke bawah tidak, karena sisanya masuk akun selisih pembulatan (Hitungan atas Ilustrasi).`);
     expect(badan).toContain(`Untuk Rp${rb(kecil)} pada kurs ${rb(KURS)}: ${k.unit} unit, nilai balik ${rb(k.balik)}, dan sisa Rp${k.sisa} (Hitungan atas Ilustrasi).`);
-    expect(badan).toContain(`Sisa satu tukar selalu di bawah nilai satu unit terkecil, yaitu ${rb(KURS)} ÷ ${UNIT} = Rp${String(KURS / UNIT).replace(".", ",")} pada kurs ini (Hitungan atas Ilustrasi).`);
+    expect(badan).toContain(`Sisanya selalu di bawah nilai satu unit terkecil negara kedua, yaitu ${rb(KURS)} ÷ ${UNIT} = Rp${String(KURS / UNIT).replace(".", ",")} pada kurs ini (Hitungan atas Ilustrasi).`);
     // klaim "selalu di bawah" dan "tidak pernah negatif" dicoba pada 200.000 jumlah
     for (let s = 1; s <= 200000; s++) { const r = tukar(s, KURS).sisa; if (r < 0 || r >= KURS / UNIT) throw new Error(`sisa ${r} untuk Rp${s}`); }
+    // yang diterima akun likuiditas dikurangi nilai unit yang ia lepas: 0 sampai di bawah Rp1; sisa pembulatan ke bawah tidak pernah masuk ke sana
+    for (let s = 1; s <= 200000; s++) { const x = tukar(s, KURS); const untung = x.balik - x.tepat; if (untung < 0 || untung >= 1) throw new Error(`untung likuiditas ${untung} untuk Rp${s}`); }
+    expect(badan).not.toContain("menguntungkan akun likuiditas. ");
   });
-  test("normalisasi: nilai 966 unit pada kurs kedua naik Rp483 tanpa jurnal, sama di teks, tabel ADR, noscript, dan widget", () => {
+  test("jumlah yang menghasilkan 0 unit ditolak, dan batasnya dihitung", () => {
+    let batas = 1;
+    while (tukar(batas, KURS).unit === 0) { expect(tukar(batas, KURS).sisa).toBe(batas); batas++; }
+    expect(batas).toBe(104);
+    expect(badan).toContain(`Jumlah di bawah Rp${batas} menghasilkan 0 unit, dan seluruhnya akan menjadi sisa (Hitungan atas Ilustrasi). Karena itu tukar yang hasilnya 0 unit ditolak sebelum jurnal asal ditulis (Asumsi desain).`);
+    expect(hitung(badan, "hasilnya 0 unit ditolak sebelum jurnal asal ditulis")).toBe(2);
+    expect(badan).toContain("sisanya punya posting, dan hasil 0 unit ditolak.");
+  });
+  test("arah sebaliknya: 967 unit, sisa selalu 0 unit, dan tukar bolak-balik tidak menambah uang", () => {
+    const u = nilaiAngka(cari(/([\d.]+) unit bernilai [\d.]+ × /, badan, "contoh arah sebaliknya")[1]!);
+    const b = tukarBalik(u, KURS);
+    expect(b.tepat - b.rupiah).toBe(0.5);
+    expect([b.balik, b.sisa]).toEqual([u, 0]);
+    expect(badan).toContain(`**Arah sebaliknya memakai aturan yang sama.** ${u} unit bernilai ${u} × ${rb(KURS)} ÷ ${UNIT} = ${rb(b.rupiah)},5 rupiah, jadi penerima mendapat Rp${rb(b.rupiah)}. Nilai baliknya ${b.balik} unit dan sisanya ${b.sisa}, jadi setengah rupiah tinggal di akun likuiditas. Tukar bolak-balik pada kurs yang sama tidak menambah uang: ${T.unit} unit kembali menjadi Rp${rb(tukarBalik(T.unit, KURS).rupiah)} (Hitungan atas Ilustrasi).`);
+    for (let s = 1; s <= 200000; s++) {
+      const x = tukar(s, KURS).unit; if (x > 0 && tukarBalik(x, KURS).rupiah > s) throw new Error(`Rp${s} bertambah`);
+      const y = tukarBalik(s, KURS); if (y.sisa !== 0 || tukar(y.rupiah, KURS).unit > s) throw new Error(`${s} unit bertambah atau bersisa`);
+    }
+  });
+  test("normalisasi: saldo dalam rupiah menampilkan 961 unit pada kurs kedua (teks dan tabel ADR); penilaian ulang 966 unit berbeda Rp483 (noscript dan widget)", () => {
     expect(Number.isInteger(NILAI_BARU)).toBe(true);
     const naik = NILAI_BARU - T.balik;
     expect(naik).toBeGreaterThan(0);
-    expect(badan).toContain(`Saldo Citra ${T.unit} unit bernilai Rp${rb(T.balik)} pada kurs ${rb(KURS)} dan Rp${rb(NILAI_BARU)} pada kurs ${rb(KURS_BARU)} (Ilustrasi). Bila saldonya disimpan dalam rupiah, ia naik Rp${naik} tanpa satu pun jurnal.`);
-    expect(badan).toContain(`Saldo Citra naik Rp${naik} saat kurs bergerak ke ${rb(KURS_BARU)}, tanpa jurnal`);
+    // yang tersimpan adalah rupiah, jadi kurs yang naik menurunkan tampilan dalam unit negara kedua
+    const tampilan = Math.floor((T.balik * UNIT) / KURS_BARU);
+    expect([Math.floor((T.balik * UNIT) / KURS), tampilan, T.unit - tampilan]).toEqual([T.unit, 961, 5]);
+    expect(badan).toContain(`Andaikan saldo Citra disimpan sebagai Rp${rb(T.balik)}, dan app menampilkannya sebagai ${T.unit} unit pada kurs ${rb(KURS)}. Saat kurs menjadi ${rb(KURS_BARU)}, tampilannya ${rb(T.balik)} × ${UNIT} ÷ ${rb(KURS_BARU)} = ${potongDesimal(T.balik * UNIT, KURS_BARU, 2)}… menjadi ${tampilan} unit. Citra kehilangan ${T.unit - tampilan} unit tanpa satu pun jurnal (Hitungan atas Ilustrasi).`);
+    expect(badan).toContain(`Saldo Citra turun dari ${T.unit} menjadi ${tampilan} unit saat kurs bergerak ke ${rb(KURS_BARU)}, tanpa jurnal`);
+    expect(badan).toContain(`Di ADR 65 yang disimpan adalah ${T.unit} unit. Kurs baru hanya mengubah nilainya bila dilihat dalam rupiah, bukan saldonya.`);
     expect(badan).toContain(`pemeriksaan ulang pada kurs ${rb(KURS_BARU)} menilai ${T.unit} unit sebagai Rp${rb(NILAI_BARU)}, bukan Rp${rb(T.balik)}.`);
     const c = banding.fitur[0]!.catatan;
     expect(c.satu).toContain(`Besok kurs menjadi ${rb(KURS_BARU)}. Jurnal tidak menyimpan kurs lama, jadi pemeriksaan ulang menilai ${T.unit} unit sebagai Rp${rb(NILAI_BARU)}, bukan Rp${rb(T.balik)}. Beda Rp${naik} muncul tanpa kejadian`);
@@ -431,9 +463,9 @@ describe("sumber luar: tautan, tanggal buka, kutipan, dan baris riset R6-140 sam
     expect(badan).toContain("Sumbernya juga menulis dua kekurangan: tidak ada rollback otomatis, dan saga yang berjalan bersamaan tidak terisolasi");
   });
   test("Square Books: byline, 16 Oktober 2019, kutipan jumlah nol, Spanner, dan batasnya", () => {
-    for (const k of ["Łukasz Strzałkowski", "2019-10-16", "must balance to 0", "adding a sharding scheme to the SQL database", "eventually we had to deal with cross-shard transactions", "globally distributed SQL database", "no update statements", "kata currency tidak muncul di teksnya"]) expect(books).toContain(k);
+    for (const k of ["Łukasz Strzałkowski", "2019-10-16", "must balance to 0", "adding a sharding scheme to the SQL database", "eventually we had to deal with cross-shard transactions", "globally distributed SQL database", "no update statements", '"every dollar, euro, or pound we move is accounted for"', "kata currency tidak muncul dan cara mencatat tukar tidak dijelaskan"]) expect(books).toContain(k);
     expect(badan).toContain('Łukasz Strzałkowski menulis pada 16 Oktober 2019 tentang Books, database akuntansi double-entry di Square. Tiap transaksi di sana "must balance to 0", dan kesalahan dikoreksi dengan entri baru, bukan UPDATE.');
-    expect(badan).toContain('dan kata "currency" tidak muncul di teksnya. Jadi kasus ini mendukung aturan jumlah nol dan koreksi dengan entri baru. Pilihan databasenya justru lebih dekat ke opsi B.');
+    expect(badan).toContain('Dollar, euro, dan pound disebut di satu kalimat, tetapi cara mencatat tukar antar mata uang tidak dijelaskan. Jadi kasus ini mendukung aturan jumlah nol dan koreksi dengan entri baru. Pilihan databasenya justru lebih dekat ke opsi B.');
     expect(hitung(badan, "16 Oktober 2019")).toBe(2);
   });
   test("baris R6-144 menyebut baris kode dan rekaman yang dipakai Snippet", () => {
@@ -457,14 +489,14 @@ describe("ADR 65, registry, template, kartu, dan istilah", () => {
   });
   test("sembilan aturan mengikuti kalimat keputusan naskah, dan pre-mortem tepat tiga dengan pencegahan", () => {
     const aturan = badan.slice(badan.indexOf("**Keputusan: opsi E.**"), badan.indexOf("**Kenapa E, bukan A, B, C, atau D.**")).split("\n").filter((b) => /^\d+\. /.test(b));
-    expect(badan).toContain(`**Keputusan: opsi E.** ${besar(kata(aturan.length))} aturan:`);
+    expect(badan).toContain(`**Keputusan: opsi E.** ${besar(kata(aturan.length))} aturan (Asumsi desain, Tidak dijalankan):`);
     const pasangan: [string, string][] = [
       ["Tiap mata uang punya ledger sendiri, di database negara pemiliknya", "1. Tiap mata uang punya ledger sendiri di database negara pemiliknya."],
       ["bilangan bulat dalam unit terkecil dengan eksponen per buku (rupiah: 0, Asumsi desain)", "2. Jumlah disimpan sebagai bilangan bulat dalam unit terkecil. Tiap buku membawa kode mata uang dan eksponen (rupiah 0, Asumsi desain)."],
       ["Jurnal seimbang per mata uang", "3. Satu jurnal hanya memuat buku dengan satu mata uang. Aturan jumlah nol berlaku untuk semua jurnal, dan pengecualian untuk tukar dihapus."],
       ["Tukar adalah dua jurnal terhubung, satu di tiap ledger, lewat akun likuiditas", "4. Tukar adalah dua jurnal, satu di tiap ledger, lewat dua akun likuiditas dengan pemilik yang sama."],
       ["Kurs disimpan sebagai pembilang dan penyebut bilangan bulat dengan versi", `5. Kurs disimpan sebagai pembilang dan penyebut bilangan bulat, misalnya ${rb(KURS)} rupiah per ${UNIT} unit`],
-      ["Pembulatan ke bawah ke unit terkecil, dan sisanya masuk akun selisih pembulatan", "6. Jumlah tujuan dibulatkan ke bawah, dan nilai baliknya ke atas. Sisanya masuk akun selisih pembulatan di ledger asal. Bila sisanya 0, posting itu tidak ditulis."],
+      ["Pembulatan ke bawah ke unit terkecil, dan sisanya masuk akun selisih pembulatan", "6. Jumlah tujuan dibulatkan ke bawah, dan nilai baliknya ke atas. Sisanya masuk akun selisih pembulatan di ledger asal. Bila sisanya 0, posting itu tidak ditulis. Tukar yang hasilnya 0 unit ditolak sebelum jurnal asal ditulis."],
       ["Spread adalah posting terpisah", "7. Spread adalah posting terpisah di jurnal asal, bukan kurs yang digeser."],
       ["saga dengan Idempotency-Key dan referensi unik di jurnal yang tidak kedaluwarsa", "8. Kedua jurnal membawa referensi `tukar:<nomor>` yang unik dan tidak kedaluwarsa"],
       ["Tidak ada saldo yang dinormalkan ke satu mata uang", "9. Tidak ada saldo yang dinormalkan ke satu mata uang."],
@@ -472,7 +504,7 @@ describe("ADR 65, registry, template, kartu, dan istilah", () => {
     expect(aturan).toHaveLength(pasangan.length);
     pasangan.forEach(([sumber, teks], i) => { expect(keputusan65).toContain(sumber); expect(aturan[i]!.startsWith(teks), `aturan ${i + 1}`).toBe(true); });
     expect(schemaBaris[lKolom - 1]).toContain("CHECK (jumlah <> 0)"); // dasar "bila sisanya 0, posting itu tidak ditulis"
-    expect(aturan[7]).toContain("Jawaban yang tidak datang diulang dengan referensi yang sama. Hanya penolakan yang pasti yang dikompensasi");
+    expect(aturan[7]).toContain("Jawaban yang tidak datang diulang dengan referensi yang sama. Hanya penolakan yang pasti yang dikompensasi dengan jurnal pembalik, dan seperti di ADR 54 admin yang membuatnya. Penolakan itu disimpan lebih dulu dengan referensi yang sama, supaya perintah yang terlambat ikut ditolak.");
     const pre = badan.slice(badan.indexOf("**Pre-mortem.**"), badan.indexOf("**Kapan keputusan ini salah.**")).split("\n").filter((b) => /^\d+\. /.test(b));
     expect(pre).toHaveLength(3);
     for (const p of pre) expect(p).toContain("Pencegahannya");
@@ -490,7 +522,8 @@ describe("ADR 65, registry, template, kartu, dan istilah", () => {
     expect(badan).toContain(`**Saga-nya ${kata(s.length)} langkah (Asumsi desain, Tidak dijalankan).**`);
     expect(s[1]).toContain("Jurnal asal tercatat di ledger rupiah dengan referensi `tukar:<nomor>`");
     expect(s[3]).toContain("Ledger negara kedua mencatat jurnal tujuan");
-    expect(s[4]).toContain("Bila negara kedua menolak dengan pasti");
+    expect(s[4]).toContain("Bila negara kedua menolak dengan pasti, misalnya akun Citra dibekukan, penolakan itu disimpan di sana dengan referensi yang sama. Sesudahnya admin membalik jurnal asal");
+    expect(badan).toContain("**Penolakan juga harus tersimpan.** Worker bisa mengirim perintah yang sama lebih dari sekali. Tanpa catatan penolakan, perintah yang terlambat bisa diterima sesudah akun Citra dibuka lagi. Jurnal asalnya sudah dibalik, jadi uangnya ada di dua tempat (Penalaran, Tidak dijalankan).");
     expect(badan).toContain("**Di antara langkah 2 dan 4, uangnya sedang di jalan.** Kedua ledger tetap berjumlah nol, tetapi Citra belum menerima apa pun. Jawaban yang tidak datang bukan penolakan. Jurnal tujuan bisa saja sudah tercatat, jadi perintahnya dikirim ulang, bukan dibalik (Penalaran, Tidak dijalankan).");
     expect(badan).toContain("Penahan di langkah 4 sudah direkam di Tahap 5 untuk angsuran, di satu database ([[t5-batch]]).");
   });
@@ -554,8 +587,8 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
   const semuaTeks = [badan, JSON.stringify(banding), JSON.stringify(rantaiMentah)].join("\n");
   test("tiap angka di teks halaman berasal dari masukan naskah, hitungan, halaman yang dikutip, atau nomor yang disebut di sini", () => {
     const prosaSaja = badan.split("\n").filter((b) => !b.startsWith("<Snippet")).join("\n").replace(/\]\([^)]*\)/g, "]").replace(/\[\[[^\]]*\]\]/g, "").replace(/^\d+\. /gm, "").replace(/^\*\*\d\.\*\* /gm, "").replace(/2026-12-24/g, "");
-    const turunan = [KIRIM, KURS, KURS_BARU, JURNAL, RATA, AMBANG, T.balik, T.unit, NILAI_BARU, NILAI_BARU - T.balik, KIRIM * UNIT, KIRIM / UNIT, JURNAL * RATA, bulat((JURNAL * RATA) / 7), Math.ceil(AMBANG / RATA), 50000, kecil.unit, kecil.balik, kecil.sisa, KIRIM - T.unit, UNIT, DIGIT, minggu].map(rb);
-    const lain = ["49.990,5", "966,18", "9,66", "9,66183574", "9,66183", "0,00183", "103,5", "2,2", "2.000", "207", "694,4", "463,0"];
+    const turunan = [KIRIM, KURS, KURS_BARU, JURNAL, RATA, AMBANG, T.balik, T.unit, NILAI_BARU, NILAI_BARU - T.balik, KIRIM * UNIT, KIRIM / UNIT, JURNAL * RATA, bulat((JURNAL * RATA) / 7), Math.ceil(AMBANG / RATA), 50000, kecil.unit, kecil.balik, kecil.sisa, 104, 967, tukarBalik(967, KURS).rupiah, 961, KIRIM - T.unit, UNIT, DIGIT, minggu].map(rb);
+    const lain = ["49.990,5", "100.084,5", "961,35", "966,18", "9,66", "9,66183574", "9,66183", "0,00183", "103,5", "2,2", "2.000", "207", "694,4", "463,0"];
     // dibaca di halaman yang dikutip atau dijaga tes lain: bawaan 16 angka, 64-bit, tanggal Square, nomor tahap, ADR, aturan, dan pembagi 7 hari
     const nomor = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "16", "17", "18", "23", "54", "56", "60", "64", "65", "1.000", "2019", "2026"];
     const boleh = new Set([...turunan, ...lain, ...nomor]);
@@ -573,7 +606,7 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
     const adr60 = cari(/^title: .*ADR (\d+)/m, hal530, "ADR 5.30")[1]!;
     const n = nomorDi(/\bADR (\d+)/g);
     expect(Object.keys(n).sort()).toEqual(["6", adr54, adr60, String(h.adr![0])].sort());
-    expect(n).toEqual({ "6": 1, "54": 5, "60": 4, "65": 16 });
+    expect(n).toEqual({ "6": 1, "54": 5, "60": 4, "65": 18 });
     expect(nomorDi(/\bTahap (\d)\b/g)).toEqual({ "1": 1, "2": 8, "5": 2, "6": 1 });
     expect(nomorDi(/PostgreSQL (\d+)/g)).toEqual({ "17": 2 });
     const daftar = badan.split("\n").map((b) => b.match(/^(\d+)\. /)?.[1]).filter((x): x is string => !!x).map(Number);
@@ -628,7 +661,8 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
       "Cerita hanya menulis empat posting dan rata-rata Rp19.",
       "Bentuk lain hanya dipakai di batas pihak luar, lewat satu fungsi konversi.",
       "Cerita hanya menulis tukar dari negara pertama ke negara kedua",
-      "Jumlah tujuan ke bawah dan nilai baliknya ke atas, jadi keduanya menguntungkan akun likuiditas. Sisanya masuk akun selisih pembulatan di ledger asal.",
+      "Jumlah tujuan ke bawah dan nilai baliknya ke atas. Sisanya masuk akun selisih pembulatan di ledger asal, bukan akun likuiditas.",
+      "Asumsi desain berarti Asumsi tentang rancangan ADR 65, bukan tentang beban.",
       "Jurnal tujuan bisa saja sudah tercatat, dan membalik jurnal asal membuat uangnya ada di dua tempat.",
     ]) expect(hitung(badan, k), k).toBe(k.startsWith("Jurnal di ledger rupiah") || k.startsWith("Kenapa itu belum") ? 2 : 1); // dua soal di blok Mulai diulang di Cek diri
   });

@@ -4613,7 +4613,7 @@
   "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65 (multi-mata uang)",
   "url": "tahap-6/m56-jurnal-tukar/",
   "tanya": "Satu tukar membulatkan dua kali. Ke arah mana masing-masing dibulatkan, dan ke akun mana sisanya?",
-  "jawab": "Jumlah tujuan ke bawah dan nilai baliknya ke atas, jadi keduanya menguntungkan akun likuiditas. Sisanya masuk akun selisih pembulatan di ledger asal. Untuk Rp50.000 pada kurs 10.350: 483 unit, nilai balik 49.991, dan sisa Rp9 (Hitungan atas Ilustrasi)."
+  "jawab": "Jumlah tujuan ke bawah dan nilai baliknya ke atas. Sisanya masuk akun selisih pembulatan di ledger asal, bukan akun likuiditas. Untuk Rp50.000 pada kurs 10.350: 483 unit, nilai balik 49.991, dan sisa Rp9 (Hitungan atas Ilustrasi)."
  },
  {
   "id": "t6-m56-3",
