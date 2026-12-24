@@ -28,6 +28,8 @@ Tahap 6 tidak punya lab. Kelima label sumber dijelaskan di [Label sumber](/cara-
 - **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.
 - **Penalaran:** kesimpulan dari sumber atau angka di halaman, tanpa menjalankan apa pun, jadi labelnya Tidak dijalankan.
 
+Kata sesudah Asumsi menyebut asalnya: *desain* dari ADR, *produk* dari PRD v6, *cerita* dan *naskah* dari cerita, dan *lab* dari lab Tahap 5.
+
 <details class="question">
 <summary>Sudah tahu? Cek 3 pertanyaan</summary>
 
@@ -140,14 +142,14 @@ Semuanya Hitungan atas Asumsi dan Penalaran, Tidak dijalankan. Enam service bera
 
 <Blok nama="Yang dipilih dan kenapa">
 
-**Keputusan: opsi C.** Tujuh aturan:
+**Keputusan: opsi C.** Tujuh aturan berikut adalah rancangan ADR 69 (Asumsi desain, Tidak dijalankan):
 
 1. Dua belas baris di tabel "Kapan keputusan ini salah" tidak dipasang di Tahap 6. Bagian butir 1 dan 2 yang sudah dikerjakan tetap milik ADR 61 dan ADR 64.
-2. Tiap baris dibaca satu tim. Ia dibaca tiap kuartal bersama latihan failover wilayah, dan tiap ada PRD baru (Asumsi desain).
+2. Tiap baris dibaca satu tim. Ia dibaca tiap kuartal bersama latihan failover wilayah, dan tiap ada PRD baru.
 3. Pemicu yang terpenuhi membuka ADR baru dengan angka. Ia tidak otomatis memasang komponennya.
-4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit (Asumsi desain). Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.
+4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit. Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.
 5. Satu komponen per masalah, dengan urutan [[t2-adr-21]]: query dan index, kerja lambat keluar dari request, cache baca, lalu instance. Sharding dan aktif-aktif ada di luar urutan itu.
-6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path (Asumsi desain).
+6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path.
 7. Semua ambang berlabel Asumsi sampai ada ukuran dasar, seperti aturan 6 ADR 60.
 
 **Kenapa C, bukan A.** Enam baris belum punya angka, jadi memasangnya berarti membayar jawaban sebelum pertanyaannya diukur. A benar di satu keadaan: kapasitas satu primary ternyata di bawah 416,7, dan memecah database memakan waktu berbulan-bulan. Satu load test bisa menunjukkan keadaan itu dengan biaya lebih kecil daripada dua belas pemasangan (Penalaran).

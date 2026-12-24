@@ -382,14 +382,14 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
   });
   test("tujuh aturan dan tepat tiga penyebab pre-mortem", () => {
     const b = blok("Yang dipilih dan kenapa");
-    const aturan = b.slice(b.indexOf("**Keputusan: opsi C.** Tujuh aturan:"), b.indexOf("**Kenapa C, bukan A.**")).split("\n").filter((x) => /^\d\. /.test(x));
+    const aturan = b.slice(b.indexOf("**Keputusan: opsi C.** Tujuh aturan berikut"), b.indexOf("**Kenapa C, bukan A.**")).split("\n").filter((x) => /^\d\. /.test(x));
     expect(aturan).toEqual([
       '1. Dua belas baris di tabel "Kapan keputusan ini salah" tidak dipasang di Tahap 6. Bagian butir 1 dan 2 yang sudah dikerjakan tetap milik ADR 61 dan ADR 64.',
-      "2. Tiap baris dibaca satu tim. Ia dibaca tiap kuartal bersama latihan failover wilayah, dan tiap ada PRD baru (Asumsi desain).",
+      "2. Tiap baris dibaca satu tim. Ia dibaca tiap kuartal bersama latihan failover wilayah, dan tiap ada PRD baru.",
       "3. Pemicu yang terpenuhi membuka ADR baru dengan angka. Ia tidak otomatis memasang komponennya.",
-      "4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit (Asumsi desain). Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.",
+      "4. Kapasitas satu primary diukur di server sungguhan dengan dua standby sinkron seperti di ADR 64, paling singkat 10 menit. Sebelum itu tidak ada dokumen yang menulis satu primary cukup atau tidak cukup.",
       "5. Satu komponen per masalah, dengan urutan [[t2-adr-21]]: query dan index, kerja lambat keluar dari request, cache baca, lalu instance. Sharding dan aktif-aktif ada di luar urutan itu.",
-      "6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path (Asumsi desain).",
+      "6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path.",
       "7. Semua ambang berlabel Asumsi sampai ada ukuran dasar, seperti aturan 6 ADR 60.",
     ]);
     expect(hal530).toContain("6. Semua ambang berlabel Asumsi sampai ada ukuran dasar.");
@@ -604,6 +604,8 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     sekali("Tahap 6 tidak punya lab. Kelima label sumber dijelaskan di [Label sumber](/cara-pakai/#label-sumber), dan dua label turunan dipakai berdampingan dengannya:");
     sekali("- **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.");
     sekali("- **Penalaran:** kesimpulan dari sumber atau angka di halaman, tanpa menjalankan apa pun, jadi labelnya Tidak dijalankan.");
+    sekali("Kata sesudah Asumsi menyebut asalnya: *desain* dari ADR, *produk* dari PRD v6, *cerita* dan *naskah* dari cerita, dan *lab* dari lab Tahap 5.");
+    for (const m of badan.matchAll(/\(Asumsi (\w+)/g)) expect(["cerita", "desain", "lab", "naskah", "produk"], badan.slice(m.index - 30, m.index + 30)).toContain(m[1]);
     for (const x of [halaman, JSON.stringify(rantaiMentah), JSON.stringify(banding), JSON.stringify(kartuT6)]) expect(x).not.toMatch(/\bR\d-\d+|keputusan \d{3,4}|#\d{3}\b/);
     for (const m of halaman.matchAll(/Rekaman lab( Tahap (\d))?/g)) expect(["3", "5"], halaman.slice(m.index - 30, m.index + 40)).toContain(m[2]);
     for (const m of badan.matchAll(/Hitungan (\S+) (\S+)/g)) if (!["di", "koneksi"].includes(m[1]!)) expect([m[1], /^Asumsi/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
@@ -683,7 +685,7 @@ describe("penutup celah mutasi tanpa kunci: kalimat ganda, urutan nomor, bacaan 
       "PRD v6 meminta multi-region, dan ADR 64 memasangnya.", "Kenapa butir 2 tetap ada di daftar tunda?", "Merchant besar memakai 35% batas satu akun pada jarak 1.000 km.", "Kenapa aktif-aktif tidak menurunkan angka itu?", "Kenapa rotasi sertifikat tidak menjadi butir ke-13?",
     ]);
     for (const s of ganda) expect(n.get(s), s).toBe(2);
-    expect(badan.split("\n")).toContain("**Keputusan: opsi C.** Tujuh aturan:");
+    expect(badan.split("\n")).toContain("**Keputusan: opsi C.** Tujuh aturan berikut adalah rancangan ADR 69 (Asumsi desain, Tidak dijalankan):");
   });
   test("nomor daftar berurutan, ringkasan lipatan, dan kepala tabel", () => {
     const daftar = badan.split("\n").map((b) => b.match(/^(\d+)\. /)?.[1]).filter(Boolean).map(Number);
