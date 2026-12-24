@@ -7,7 +7,7 @@
 // bisa dimatikan (TANPA_KUNCI=1, TANPA_SIDIK=1) untuk mutasi, dan dibuat ulang sesudah teks sengaja diubah:
 // PERBARUI_KUNCI=1 vitest run src/lib/sengaja-belum-t6.halaman.test.ts.
 // Penjaga tidak menangkap SALAHNYA kalimat yang terkunci. Halaman ini tanpa lab: kapasitas satu primary, jaringan antar wilayah dan antar host, request per
-// layar, dan umur event tertua tidak pernah diukur. Halaman 6.6, 6.8, 6.9, dan 6.10 belum merge saat ini ditulis, jadi kalimatnya tidak dikunci di sini.
+// layar, dan umur event tertua tidak pernah diukur. Halaman 6.9 dan 6.10 belum merge saat ini ditulis, jadi kalimatnya tidak dikunci di sini.
 import { createHash } from "node:crypto";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -46,6 +46,8 @@ const hal231 = baca("situs/src/content/docs/tahap-2/sengaja-belum.mdx");
 const hal314 = baca("situs/src/content/docs/tahap-3/m21-satu-proses-mati.mdx");
 const hal61 = baca("situs/src/content/docs/tahap-6/prd-v6.mdx");
 const hal62 = baca("situs/src/content/docs/tahap-6/fitur-ke-teknis.mdx");
+const hal66 = baca("situs/src/content/docs/tahap-6/m55-wilayah-hilang.mdx");
+const hal68 = baca("situs/src/content/docs/tahap-6/keamanan-13-data-per-negara.mdx");
 const panggilan = baca("labs/t5-gabung/output/panggilan.txt").split("\n");
 const latensi = baca("labs/t5-gabung/output/latensi.txt").split("\n");
 const outboxGo = baca("labs/api-t5/internal/repo/outbox.go").split("\n");
@@ -351,6 +353,12 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
     sekali(`- **Baris 3, server database.** Enam service di tiga negara berarti ${SERVICE} × ${NEGARA} = ${SERVICE * NEGARA} database. ADR 64 memakai satu primary dan dua standby sinkron, jadi ${SERVICE * NEGARA} × ${server} = ${opsiA} server, lawan ${NEGARA} × ${server} = ${sekarang} sekarang. Untuk ${jaga} orang di Platform dan SRE, itu ${opsiA} ÷ ${jaga} = ${f(opsiA / jaga, 1)} server per orang, lawan ${sekarang} ÷ ${jaga} = ${f(sekarang / jaga, 1)}. Tiap server boleh lebih kecil, tetapi jumlah yang dirawat tidak berubah.`);
     expect(naskah).toContain("satu standby sinkron tetap di wilayah yang sama untuk RTO satu mesin");
     expect(naskah).toContain("memuat paling sedikit satu standby di wilayah pasangan");
+    // fakta ADR 64 dan ADR 66 yang dipakai di sini, dibaca longgar supaya suntingan kalimat di 6.6 dan 6.8 tidak mematahkan tes ini
+    expect(hal66).toMatch(/`ANY 2 \(lokal, pasangan\)`/);
+    expect(hal66).toMatch(/failover wilayah tiap kuartal/);
+    expect(hal66).toMatch(new RegExp(`${f(merchant, 1)} ÷ ${f(batasAkun)} = ${persen(merchant, batasAkun)}`));
+    expect(hal66).toMatch(/Aktif-aktif \| Batas satu akunnya sama dengan aktif-pasif/);
+    expect(hal68).toMatch(/Tiap negara punya server database sendiri/);
     sekali(`${SERVICE} service × ${NEGARA} negara × ${server} server = ${opsiA}, lawan ${sekarang} sekarang. Tiga server berarti satu primary dan dua standby sinkron seperti di ADR 64. Itu batas bawah karena service baru Tahap 6 dan replica laporan tidak dihitung (Hitungan atas Asumsi).`);
   });
   test("proxy, aktif-aktif, dan sharding: tiga baris lain opsi A", () => {
@@ -668,13 +676,14 @@ describe("penutup celah mutasi tanpa kunci: kalimat ganda, urutan nomor, bacaan 
     const n = new Map<string, number>();
     for (const b of badan.split("\n")) {
       if (b.startsWith("|") || b.startsWith("<Snippet") || b.trim() === "") continue;
-      for (const s of b.replace(/^(?:- |\d+\. |\*\*\d\.\*\* )/, "").split(/(?<=[.?!:])(?:\*\*)?\s+/)) if (s.split(" ").length >= 3) n.set(s, (n.get(s) ?? 0) + 1);
+      for (const s of b.replace(/<[^>]+>/g, "").replace(/^(?:- |\d+\. |\*\*\d\.\*\* )/, "").split(/(?<=[.?!:])(?:\*\*)?\s+/)) if (s.split(" ").length >= 3) n.set(s, (n.get(s) ?? 0) + 1);
     }
     const ganda = [...n].filter(([, x]) => x > 1).map(([s]) => s);
     expect(ganda).toEqual([
       "PRD v6 meminta multi-region, dan ADR 64 memasangnya.", "Kenapa butir 2 tetap ada di daftar tunda?", "Merchant besar memakai 35% batas satu akun pada jarak 1.000 km.", "Kenapa aktif-aktif tidak menurunkan angka itu?", "Kenapa rotasi sertifikat tidak menjadi butir ke-13?",
     ]);
     for (const s of ganda) expect(n.get(s), s).toBe(2);
+    expect(badan.split("\n")).toContain("**Keputusan: opsi C.** Tujuh aturan:");
   });
   test("nomor daftar berurutan, ringkasan lipatan, dan kepala tabel", () => {
     const daftar = badan.split("\n").map((b) => b.match(/^(\d+)\. /)?.[1]).filter(Boolean).map(Number);
@@ -716,7 +725,7 @@ describe("penutup celah mutasi tanpa kunci: kalimat ganda, urutan nomor, bacaan 
     // kutipan disalin dari teks mentah yang dibuka 2026-12-24, bukan dari baris riset
     const harap: Record<string, string[]> = {
       "R6-162": ["postgresql.org/docs/17/pgbench.html", '"runs the same sequence of SQL commands over and over, possibly in multiple concurrent database sessions, and then calculates the average transaction rate"', '"Execute transactions targeting the specified rate instead of running as fast as possible"', '"at least a few minutes"', "| Melengkapi R5-251 |"],
-      "R6-163": ["Istio (kaki halaman: Istio 1.32.2)", '"Sidecar or ambient?" menulis sidecar', 'ambient "uses a per-node Layer 4 proxy"', '"Security": "Istio agents, running alongside each Envoy proxy, work together with istiod to automate key and certificate rotation at scale"', '"The Istio service mesh": kemampuan "without code changes"', 'cert-manager, "Certificate" (tanpa nomor versi): "cert-manager will automatically renew Certificates", bawaannya "2/3', "AWS, whitepaper pemulihan bencana: multi-site active/active \"is the most", 'but it can reduce your recovery time to near zero for most disasters with the correct technology choices and implementation"', 'Azure, pola Sharding (diperbarui 2026-12-17): "Reconsider your shard key or whether sharding fits your needs if your workload requires strong transactional integrity across shard boundaries"'],
+      "R6-163": ["Istio (kaki halaman: Istio 1.32.2)", '"Sidecar or ambient?" menulis sidecar', 'ambient "uses a per-node Layer 4 proxy"', '"Security": "Istio agents, running alongside each Envoy proxy, work together with istiod to automate key and certificate rotation at scale"', '"The Istio service mesh": kemampuan "without code changes"', 'cert-manager, "Certificate" (tanpa nomor versi): "cert-manager will automatically renew Certificates", bawaannya "2/3', "duration\". AWS, whitepaper pemulihan bencana: multi-site active/active \"is the most", 'but it can reduce your recovery time to near zero for most disasters with the correct technology choices and implementation"', 'implementation". Azure, pola Sharding (diperbarui 2026-12-17): "Reconsider your shard key or whether sharding fits your needs if your workload requires strong transactional integrity across shard boundaries"'],
       "R6-164": ["(naskah menulis September 2025)", '"a query language and execution engine for describing and performing the capabilities and requirements of data models for client-server applications"', "masalah N+1 dan batching", "(ms.date 2025-03-19, diperbarui 2026-11-21)", "`specification/assets/provider-tck/v0.1.0` (2026-10-16) adalah aset uji", "| Baris 5 dan 12, Empat hal yang ada |", "GraphQL edisi September 2025 (R6-19) menjadi September 2026"],
     };
     for (const [x, daftar] of Object.entries(harap)) for (const k of daftar) expect(barisRiset(x), k).toContain(k);
