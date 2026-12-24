@@ -1091,7 +1091,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-kebijakan-sebagai-kode",
   "t": "Kebijakan sebagai kode",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "Kelas queue": {
   "b": "t3-m27",
@@ -1732,7 +1732,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-pseudonim",
   "t": "Pseudonim",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "Pull request review": {
   "b": "t2-tim-infra",
@@ -1884,7 +1884,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-residensi-data",
   "t": "Residensi data",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "Retry": {
   "b": "t2-idempotency",
@@ -3103,7 +3103,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-kebijakan-sebagai-kode",
   "t": "Kebijakan sebagai kode",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "kelas queue": {
   "b": "t3-m27",
@@ -3620,7 +3620,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-pseudonim",
   "t": "Pseudonim",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "pull request review": {
   "b": "t2-tim-infra",
@@ -3705,7 +3705,7 @@ window.ISTILAH = {
   "n": "6.8 Keamanan 13",
   "s": "istilah-residensi-data",
   "t": "Residensi data",
-  "u": null
+  "u": "tahap-6/keamanan-13-data-per-negara/"
  },
  "retry": {
   "b": "t2-idempotency",

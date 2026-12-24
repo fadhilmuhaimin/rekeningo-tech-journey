@@ -1,0 +1,357 @@
+---
+title: "6.8 Keamanan 13: Data per negara, kunci per wilayah, fraud lintas negara + ADR 66"
+description: Minggu 17. Skor tiap negara hanya melihat sebagian dari 38 akun di empat perangkat, dan satu graf pusat membawa data identitas keluar dari wilayahnya. ADR 66 menulis apa yang tinggal, apa yang melintas, dan di mana kuncinya.
+---
+import Blok from "../../../components/Blok.astro";
+import Rantai from "../../../components/Rantai.astro";
+import Snippet from "../../../components/Snippet.astro";
+import WidgetLama from "../../../components/WidgetLama.astro";
+import SkripLama from "../../../components/SkripLama.astro";
+import intiDiagram from "../../../../data/diagram/t6-residensi-inti.json";
+
+<p class="meta">Baca 20 menit · coba 3 menit · Prasyarat: [[t6-m56]], [[t5-kms]] · Jalur inti</p>
+
+<Blok nama="Mulai" buka>
+
+## Inti
+
+Skor lintas negara butuh jumlah akun per perangkat, bukan nama dan nomor identitas.
+
+<Rantai data={intiDiagram} ringkas />
+
+Skor risiko menilai tiap pembayaran dan transfer, dan graf akun-perangkat menghubungkan akun yang memakai perangkat yang sama. Data identitas dan saldo satu negara tinggal di wilayahnya dan di wilayah pasangan yang diizinkan (Asumsi produk, [[t6-prd]]). Yang melintas hanya pseudonim perangkat, jumlah akun, dan jendela waktunya. Pseudonim adalah pengenal pengganti, dan di sini ia dihitung dari pengenal perangkat dengan satu kunci.
+
+ADR 66 juga menaruh kunci enkripsi di wilayah datanya, menulis aturan tiap negara di luar kode, dan mencatat akses staf di negara pemilik data. Kejadian di halaman ini Ilustrasi, dan rancangannya Tidak dijalankan ([Label sumber](/cara-pakai/#label-sumber)).
+
+### Gejala
+
+Senin minggu 17, pukul 09.00. Ratih membuka back office dan melihat transfer kecil masuk ke 38 akun dalam 6 menit. Pengirimnya akun-akun yang baru dibuat.
+
+Skor risiko di tiga negara diam. Negara pertama hanya melihat 12 akun, negara kedua 14, dan negara ketiga 12. Ke-38 akun itu berbagi empat perangkat.
+
+Kirana mengusulkan satu graf akun-perangkat di wilayah pusat, dengan data identitas dari tiga negara. Makin banyak data, makin tepat skornya, katanya.
+
+Laras menolak. Data negara kedua dan ketiga tidak boleh keluar dari wilayahnya. Arga lalu bertanya siapa yang memegang kunci cadangan kalau wilayah negara itu hilang.
+
+*Angka cerita (Ilustrasi):* minggu, jam, 38 akun, empat perangkat, dan 6 menit berasal dari naskah, bukan dari rekaman. Tempat tinggal data tiap negara adalah Asumsi produk. Halaman ini tidak menyebut negara nyata dan tidak membawa klaim izin, lisensi, atau kepatuhan regulasi.
+
+<details class="question">
+<summary>Sudah tahu? Cek 3 pertanyaan</summary>
+
+1. Tiga negara melihat 12, 14, dan 12 akun di empat perangkat yang sama. Hitungan apa yang harus digabung, dan data apa yang tetap di negaranya?
+2. KEK dipisah per wilayah, sedangkan kunci untuk pseudonim dipakai tiga negara. Apa beda akibatnya bila salah satunya bocor?
+3. Staf negara pertama ingin membuka data user negara kedua. Aturan negara mana yang berlaku, dan di mana catatannya ditulis?
+
+Yakin dengan ketiganya? Lompat ke [[t6-m57]].
+
+</details>
+
+</Blok>
+
+<Blok nama="Coba" buka aman="Kalau berhenti di sini, kamu sudah tahu: untuk tiap salinan data, tanyakan di wilayah mana salinannya dan di wilayah mana kuncinya.">
+
+Tebak dulu satu pemulihan, lalu pilih kejadian di widget perbandingan dan lihat simpul mana yang terkena di kedua sisi.
+
+Halaman ini memakai dua label turunan, dan masing-masing berdampingan dengan salah satu dari lima label sumber:
+
+- **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.
+- **Penalaran:** kesimpulan dari kalimat atau dokumentasi yang sudah tertulis, tanpa menjalankan apa pun.
+
+<details class="question">
+<summary>Tebak dulu: wilayah negara kedua hilang. Pasangannya memegang standby database dan salinan semua file arsip, tetapi kunci pembungkusnya hanya ada di wilayah yang hilang. Apa yang masih bisa dibaca di pasangan?</summary>
+
+Saldo dan data identitas di standby masih bisa dibaca, karena standby menyimpan datanya langsung. File arsip tidak: isinya ciphertext, dan data key-nya terbungkus KEK yang ikut hilang (Penalaran dari ADR 57, Tidak dijalankan).
+
+</details>
+
+<WidgetLama nama="banding" src="data/t6-residensi-banding.json" />
+
+**Ubah satu hal:** pilih kejadian lain di widget. Perhatikan berapa negara yang terkena di sisi pusat, dan berapa di sisi ADR 66.
+
+<noscript>
+<p>Tanpa JavaScript widget perbandingan tidak tampil. Staf membuka data: di sisi pusat staf mana pun membaca satu graf, dan di sisi ADR 66 aturan dan catatan negara pemilik yang berlaku (Penalaran, Tidak dijalankan).</p>
+<p>Pemulihan wilayah: di sisi pusat 36 file arsip per tahun dari tiga negara menunggu satu KMS, dan di sisi ADR 66 hanya 12 file satu negara. Kunci dicabut: 36 file arsip per tahun dienkripsi ulang di sisi pusat, dan 12 di sisi ADR 66 (Hitungan atas Asumsi, Tidak dijalankan).</p>
+</noscript>
+
+</Blok>
+
+<Blok nama="Paham">
+
+### Kenapa ini ada
+
+PRD v6 menulis data per negara dan skor risiko real-time, dan keduanya P0 ([[t6-prd]]). Yang pertama menahan data di negaranya. Yang kedua butuh pola yang hanya terlihat lintas negara. Di minggu 17 keduanya bertemu.
+
+Dua ADR Tahap 5 meninggalkan pertanyaan untuk halaman ini. ADR 57 menulis tempat KEK dan tempat file arsip di produksi sebagai belum diputuskan ([[t5-kms]]). ADR 59 menulis lokasi data sebagai syarat yang mendahului biaya ([[t5-onprem]]).
+
+### Yang dikira
+
+Dugaan pertama datang dari Kirana: ketepatan skor selalu naik bersama jumlah data. Tiga skor masing-masing melihat sebagian, jadi satukan semua datanya lalu hitung ulang.
+
+Dugaan kedua datang dari Arga, soal aturan yang berbeda tiap negara. Ia menulisnya sebagai percabangan di kode: satu `switch` atas negara di tiap handler yang membutuhkannya.
+
+### Yang sebenarnya
+
+**Yang kurang satu hitungan, bukan satu tabel identitas.** Tabel ini membagi 38 akun ke empat perangkat. Jumlah per negara berasal dari cerita, dan pembagian per perangkat adalah contoh penulis (keduanya Ilustrasi).
+
+| Perangkat | Negara pertama | Negara kedua | Negara ketiga | Tiga negara |
+|---|---|---|---|---|
+| Satu | 3 | 4 | 3 | 10 |
+| Dua | 3 | 4 | 3 | 10 |
+| Tiga | 3 | 3 | 3 | 9 |
+| Empat | 3 | 3 | 3 | 9 |
+| Jumlah akun | 12 | 14 | 12 | 38 |
+
+Andaikan skor menandai perangkat yang dipakai lima akun atau lebih dalam 6 menit (Ilustrasi). Di dalam satu negara angka terbesar 4, jadi ketiga skor diam. Dijumlahkan lintas negara, tiap perangkat punya 9 atau 10 akun, dan keempatnya ditandai (Hitungan atas Ilustrasi).
+
+Nama dan nomor identitas tidak muncul di hitungan itu. Menambahkannya tidak mengubah satu sel pun. Dugaan Kirana benar untuk jumlah akun per perangkat, dan tidak berlaku untuk data identitas di kejadian ini (Penalaran, Tidak dijalankan).
+
+Usul graf pusat juga punya harga yang bisa dihitung. File identitas tumbuh 36,5 TB per tahun ([[t6-fitur-teknis]]). Negara kedua dan ketiga memegang 25% + 15% = 40% user. Jadi 36,5 × 40% = 14,6 TB per tahun keluar dari wilayahnya (Hitungan atas Asumsi cerita).
+
+### Pseudonim: menghubungkan tanpa nama
+
+Server tiap negara menghitung pseudonim dari pengenal perangkat dengan HMAC, yaitu hash yang memakai kunci. Kunci itu disebut kunci sinyal. Pengenal dan kunci yang sama memberi pseudonim yang sama di tiga negara, jadi jumlah akunnya bisa digabung.
+
+Kenapa hash biasa tidak cukup? NIST menulis bahwa hash tanpa kunci umumnya tidak memberi keamanan, karena semua nilai yang mungkin bisa dicoba satu per satu. Sebagai contoh hash berkunci ia menyebut SHA-256 HMAC dengan kunci acak 256 bit ([NIST SP 800-188](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf), bagian 4.3.1, September 2023, dibuka 2026-12-24, Tidak dijalankan).
+
+Dokumen yang sama menulis batas yang harus dibaca bersama rancangan ini. Kunci yang terlepas bisa membuka identitas di seluruh dataset, dan tidak ada cara memastikan kunci belum terlepas. Karena itu bagian 4.3.2 tidak menyarankan enkripsi atau hash untuk melindungi pengenal langsung. Lingkup dokumen itu dataset pemerintah, bukan sinyal antar server.
+
+Rekeningo tetap memakai pseudonim dengan dua pagar (Asumsi desain). Pseudonim diperlakukan sebagai data sensitif. Yang dikirim ke negara lain hanya jumlah akun per pseudonim, bukan daftar akunnya. Apakah pseudonim ini tidak bisa dibalik belum bisa dijawab halaman ini [perlu verifikasi]: rancangannya belum ditinjau kriptografer.
+
+**Satu kunci dipakai bersama.** Supaya pseudonimnya cocok, tiga negara memakai kunci sinyal yang sama. KEK yang bocor menyentuh arsip satu negara. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara, dengan 10.000.000 user terdaftar (Asumsi, [[t6-prd]]).
+
+Kunci sinyal karena itu dirotasi tiap 30 hari (Asumsi desain). Pseudonim dari kunci lama tidak cocok dengan pseudonim dari kunci baru. Jadi rotasi membatasi umur kebocoran, dan ia sekaligus membatasi graf lintas negara ke 30 hari terakhir (Penalaran, Tidak dijalankan). Kejadian 6 menit muat di jendela itu.
+
+### Rumah data: daftar izin dan database per negara
+
+Daftar izin negara menulis wilayah yang boleh menyimpan data satu negara, per jenis data. Isinya Asumsi produk, dan bentuk di bawah adalah Asumsi desain ADR 66.
+
+| Jenis data | Boleh ada di | Bentuknya di sana |
+|---|---|---|
+| Data identitas dan saldo | Wilayah negara itu, dan wilayah pasangan bila diizinkan | Primary dan standby, data langsung |
+| Replica laporan dan backup | Sama dengan data identitas | Salinan data yang sama |
+| File arsip | Sama dengan data identitas | Ciphertext, dengan data key terbungkus KEK |
+| KEK | KMS wilayah negara itu | Tidak pernah keluar dalam bentuk terbuka |
+| Cadangan KEK | Wilayah pasangan yang diizinkan | Snapshot terenkripsi, kunci pembukanya di tempat lain |
+| `audit_log` | Sama dengan data identitas | Baris akses staf dari negara mana pun |
+| Sinyal fraud | Ketiga negara | Pseudonim perangkat, jumlah akun, jendela waktu |
+
+Wilayah pasangan diatur ADR 64 ([[t6-m55]]): paling jauh 1.000 km, dan 3.000 km hanya bila daftar izin negara itu mengizinkan. Baris kedua mempersempit ADR 64. ADR itu mengizinkan replica laporan di wilayah mana pun, padahal replica memuat data identitas yang sama (Penalaran).
+
+**Tiga database berarti tiga server.** Dokumentasi PostgreSQL 17 menulis bahwa replikasi lewat pengiriman WAL hanya bisa dilakukan untuk seluruh server database ([PostgreSQL 17: perbandingan solusi replikasi](https://www.postgresql.org/docs/17/different-replication-solutions.html), dibuka 2026-12-24, Tidak dijalankan). Bila tiga negara berbagi satu server, standby di pasangan negara pertama ikut menyimpan data negara kedua dan ketiga (Penalaran).
+
+**Ini sharding, dan alasannya residensi data.** Skemanya sama, datanya berbeda, dan negara menjadi shard key, sesuai definisi di [[t5-adr-60]]. Dokumentasi Azure menyebutnya strategi geografis, dan menulis residensi data sebagai salah satu pendorongnya ([Azure: pola Sharding](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding), dibuka 2026-12-24, Tidak dijalankan). Kapasitas satu primary tetap belum diukur, jadi ia bukan alasan di sini.
+
+Dokumentasi yang sama menulis harganya. Kapasitas yang ditambah di satu wilayah tidak meringankan wilayah lain, dan query lintas wilayah berlatensi lebih tinggi. Negara pertama memegang 60% user (Asumsi cerita), jadi beban ketiga database memang tidak rata.
+
+Rumah data ditentukan negara akun, bukan lokasi HP. Budi yang membuka app di negara kedua tetap dilayani database negara pertama (Ilustrasi).
+
+### Kunci per wilayah
+
+ADR 57 mengunci tiap file arsip dengan satu data key, lalu membungkus data key itu dengan KEK di KMS ([[t5-kms]]). ADR 66 memberi tiap negara satu KEK di KMS wilayahnya. KEK yang dibuat tanpa `exportable` tidak bisa dibaca keluar, dan rekaman Tahap 5 menunjukkan operator pun ditolak:
+
+<Snippet file="labs/t5-kms/output/arsip.txt" lines="12:14" title="Rekaman lab Tahap 5: labs/t5-kms/output/arsip.txt, bagian A (operator meminta isi KEK)" />
+
+Lab yang sama merekam akibat kehilangan KEK. OpenBao, KMS yang dipakai lab itu, berjalan dalam mode dev yang menyimpan semuanya di memori. Sesudah dimulai ulang, arsipnya tidak terbuka lagi:
+
+<Snippet file="labs/t5-kms/output/rotasi.txt" lines="128:131" title="Rekaman lab Tahap 5: labs/t5-kms/output/rotasi.txt, bagian F (arsip dibuka sesudah OpenBao dimulai ulang)" />
+
+Lab itu satu server di satu mesin, bukan wilayah yang hilang. Tetapi ciphertext tanpa KEK sama tidak terbacanya di keduanya (Penalaran, Tidak dijalankan).
+
+NIST menulis tentang kunci yang membungkus kunci lain di penyimpanan. Kunci itu sebaiknya dicadangkan atau diarsipkan selama isinya mungkin masih dibutuhkan ([NIST SP 800-57 Part 1 Rev. 5](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf), lampiran B.3.5, Mei 2020, dibuka 2026-12-24, Tidak dijalankan).
+
+Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final yang terbuka saat dibaca.
+
+KEK yang diduga bocor adalah kejadian lain. NIST menulis bahwa semua bahan kunci yang terkena perlu diganti (bagian 8.2.2 dokumen yang sama). Data key yang pernah dibungkus KEK itu ikut diganti, jadi file arsipnya dienkripsi ulang (Penalaran).
+
+ADR 57 menulis satu file arsip per bulan, yaitu 12 per tahun untuk satu negara. Dengan satu KEK untuk tiga negara, 3 × 12 = 36 file per tahun (Hitungan atas Asumsi).
+
+**Jawaban untuk Arga.** Cadangannya adalah snapshot OpenBao yang disimpan di wilayah pasangan. Dokumentasi OpenBao menulis bahwa datanya terenkripsi di penyimpanan dan butuh unseal key untuk dibuka. Unseal key itu bisa dipecah menjadi beberapa bagian dengan ambang tertentu ([OpenBao v2.7.2: seal](https://github.com/openbao/openbao/blob/v2.7.2/website/content/docs/concepts/seal.mdx), dibuka 2026-12-24, Tidak dijalankan).
+
+ADR 66 memakai empat pecahan dengan ambang tiga: dua dipegang tim Security dan dua tim SRE. Satu tim hanya punya dua pecahan, jadi tidak bisa membukanya sendirian (Asumsi desain). Pecahan tidak disimpan di wilayah yang menyimpan snapshot, supaya satu salinan tidak membawa keduanya seperti yang ditanyakan ADR 57.
+
+Pembayaran tidak menunggu langkah ini. Ledger dilanjutkan standby di pasangan, dan yang menunggu pecahan kunci hanya arsip bulan lama (Penalaran, Tidak dijalankan).
+
+### Siapa boleh membuka data siapa
+
+Pertanyaan Laras di awal Tahap 6 dan pertanyaan kedua PRD v6 punya satu jawaban: aturan negara pemilik data yang berlaku, bukan negara staf. Permintaan staf negara pertama dikirim ke back office negara kedua. Kebijakan negara kedua menjawab boleh atau tidak, dan bawaannya menolak (Asumsi desain).
+
+Bila boleh, baris `audit_log` di negara kedua ditulis sebelum data dibuka, seperti aksi membuka file di ADR 43 ([[t4-audit]]). PRD v6 menargetkan 0 akses staf lintas negara yang tidak tercatat (Asumsi).
+
+ADR 43 sendiri menulis dua celah untuk target itu. Percobaan yang ditolak tidak menulis baris, dan akses lewat role pemilik schema tidak meninggalkan catatan. ADR 66 menutup yang pertama untuk akses lintas negara. Yang kedua masih terbuka (Tidak dijalankan).
+
+### Aturan per negara di luar kode
+
+Batas harian, tingkat verifikasi, dan jenis transaksi berbeda tiap negara (Asumsi produk). Dengan percabangan di kode, satu perubahan batas menjadi rilis tiap service yang memuat percabangan itu. Service yang terlewat tetap memakai angka lama, dan perilaku satu negara terbelah (Penalaran, Tidak dijalankan).
+
+Kebijakan sebagai kode menaruh aturan itu di paket berversi. Service bertanya, mesin kebijakan menjawab, dan service yang menegakkan jawabannya. Open Policy Agent (OPA) adalah contoh mesinnya, dan rilis terbarunya v1.23.3, terbit 2026-12-16 ([OPA: rilis](https://github.com/open-policy-agent/opa/releases), dibuka 2026-12-24, Tidak dijalankan).
+
+Tempat mesin itu menentukan harganya. Sebagai satu server di jaringan, ia menjadi service kelima di jalur bayar. Lima service 99,9% berurutan memberi 0,999 dipangkatkan 5 = 99,5%, lawan 99,6% untuk empat ([[t6-fitur-teknis]], Hitungan atas Asumsi).
+
+Dokumentasi OPA menulis bahwa menjalankannya di host yang sama dengan service membantu keputusan cepat dan sangat tersedia. Paket aktif bisa disimpan ke disk, dan OPA mulai dari sana saat server paket tidak terjangkau ([OPA: integrasi](https://www.openpolicyagent.org/docs/integration) dan [OPA: bundles](https://www.openpolicyagent.org/docs/management-bundles), dibuka 2026-12-24, Tidak dijalankan).
+
+### Yang dikerjakan app
+
+App mengirim pengenal perangkat bersama login, pembayaran, dan transfer, ke endpoint wilayah negara akun. Pseudonim dihitung di server, bukan di app. Kunci yang ikut terpasang di HP user tidak bisa dijaga (Penalaran, Tidak dijalankan).
+
+Pengenal itu sinyal, bukan bukti. Di Android 8.0 ke atas, `ANDROID_ID` unik per kombinasi kunci penanda tangan app, user, dan perangkat, dan nilainya bisa berubah sesudah factory reset ([Android: Settings.Secure](https://developer.android.com/reference/android/provider/Settings.Secure#ANDROID_ID)). Di iOS, `identifierForVendor` berubah bila semua app dari vendor itu dihapus lalu dipasang lagi ([Apple: identifierForVendor](https://developer.apple.com/documentation/uikit/uidevice/identifierforvendor)). Keduanya dibuka 2026-12-24, Tidak dijalankan.
+
+Akibatnya satu HP bisa terbaca sebagai dua perangkat. Jumlah akun per perangkat karena itu bisa lebih rendah dari kenyataan (Penalaran).
+
+### Yang tidak direkam
+
+- Graf akun-perangkat, pseudonim, kunci sinyal, dan skor lintas negara tidak punya lab di repo ini. Sumber primer tentang fraud lintas negara yang dicoba saat riset tidak terbuka, jadi seluruh kejadiannya Ilustrasi.
+- Dua wilayah, tiga server database, snapshot OpenBao, dan pecahan unseal key Tidak dijalankan. Lab Tahap 5 memakai satu OpenBao mode dev di satu mesin.
+- Mesin kebijakan, paket kebijakan, dan pemeriksaan daftar izin di pipeline Tidak dijalankan.
+- Izin dan kepatuhan regulasi di negara mana pun tidak dibahas. Daftar izin hanya mencatat pilihan produk.
+
+</Blok>
+
+<Blok nama="Putuskan">
+
+### ADR 66: data tinggal di negaranya, KEK per wilayah, dan hanya jumlah per pseudonim yang melintas
+
+**Kebutuhan.** PRD v6 menulis data per negara dan skor risiko 50 ms sebagai P0 ([[t6-prd]]). Di minggu 17 tiga skor melihat 12, 14, dan 12 akun dari 38 (Ilustrasi). Puncaknya 694,4 transaksi uang per detik, atau 463,0 bila tiap user aktif melakukan 2 transaksi per hari (Hitungan atas Asumsi, [[t6-fitur-teknis]]).
+
+**Status:** diterima di minggu 17 Tahap 6. ADR ini melanjutkan ADR 57 untuk tempat KEK, dan mempersempit ADR 64 untuk replica laporan. Tahap 6 tanpa lab, jadi bukti tiap opsi paling kuat Hitungan atas Asumsi atau rekaman Tahap 5.
+
+Ada dua keputusan, jadi ada dua tabel. Tabel pertama membandingkan cara skor melihat pola lintas negara:
+
+| | A. Semua data identitas di wilayah pusat | B. Graf per negara tanpa lintas | C. Kueri federasi saat transaksi | D. Tokenisasi oleh pihak ketiga | E. Data tinggal, jumlah per pseudonim melintas |
+|---|---|---|---|---|---|
+| Cara kerja | Satu graf akun-perangkat di wilayah pusat memuat identitas tiga negara (usul Kirana) | Tiap negara menghitung skor dari datanya sendiri | Tiap skor bertanya ke dua wilayah lain, dan wilayah itu menjawab dengan jumlah | Pihak luar menukar pengenal dengan pengganti dan menyimpan pemetaannya | Tiap negara mengirim jumlah akun per pseudonim untuk satu jendela waktu, dan skor membaca salinannya di wilayah sendiri |
+| Kelebihan | Satu query untuk pola lintas negara | Tidak ada yang melintas | Jumlahnya selalu terbaru, dan tidak ada salinan sinyal | Kunci dan pemetaan bukan urusan Rekeningo | 38 akun terlihat tanpa nama, dan skor tidak menunggu wilayah lain |
+| Kekurangan | Data negara kedua dan ketiga keluar dari wilayahnya, 14,6 TB file per tahun | 38 akun terbaca sebagai 12, 14, dan 12 | Skor menunggu RTT, 30 ms dari 50 ms pada 3.000 km, dan bergantung pada jaringan antar wilayah | Data keluar ke pihak luar, dan tempat simpannya di luar daftar izin | Jumlahnya tertinggal, dan satu kunci sinyal dipakai tiga negara |
+| Biaya operasional | Satu graf besar dan satu tempat yang harus dijaga untuk tiga negara (Penalaran) | Nol komponen baru | 694,4 × 2 = 1.388,8 pertanyaan antar wilayah per detik (2 transaksi: 926,0) | Perjanjian dan panggilan ke pihak luar (Penalaran) | Rotasi kunci sinyal serentak di tiga negara, dan pengiriman jumlah |
+| Bukti | Hitungan atas Asumsi, Tidak dijalankan | Ilustrasi, dari cerita | Hitungan atas Asumsi, Tidak dijalankan | Tidak dijalankan | Hitungan atas Ilustrasi. NIST SP 800-188 untuk hash berkunci dan batasnya, Tidak dijalankan |
+
+Tabel kedua membandingkan tempat aturan per negara ditulis:
+
+| | F. Percabangan di kode | G. Paket kebijakan berversi |
+|---|---|---|
+| Cara kerja | Tiap handler memilih aturan lewat `switch` atas negara (usul Arga) | Aturan tiap negara ada di paket di luar kode, dan mesin kebijakan di samping tiap service menilainya |
+| Kelebihan | Tanpa komponen baru, dan dibaca bersama kodenya | Satu perubahan aturan dirilis sekali, dengan versi, pemilik, dan tes sendiri |
+| Kekurangan | Tiap perubahan aturan menjadi rilis service, dan service yang terlewat memakai angka lama (Penalaran) | Satu bahasa dan satu proses tambahan, dan paket yang salah berlaku di semua service negara itu (Penalaran) |
+| Biaya operasional | Tinjauan di tiap service, untuk tiga negara | Server paket, canary paket, dan pemantauan versi paket di tiap host |
+| Bukti | Tidak dijalankan | Tidak dijalankan: dokumentasi OPA |
+
+**Keputusan: opsi E untuk sinyal dan opsi G untuk aturan.** Lima aturan:
+
+1. Data identitas dan saldo user satu negara disimpan hanya di wilayah negara itu dan pasangan yang ada di daftar izinnya (Asumsi produk). Replica laporan, backup, dan arsip ikut aturan yang sama. Daftar izin ditulis di katalog, dan pipeline IaC menolak sumber daya di luar daftar. Tiap negara punya server database sendiri.
+2. Tiap negara punya KEK di KMS wilayahnya, dengan pola ADR 57. Pasangan menyimpan arsip sebagai ciphertext dan snapshot KMS yang terenkripsi, dan KEK tidak pernah keluar dalam bentuk terbuka. Unseal key dipecah empat dengan ambang tiga, dua pecahan untuk Security dan dua untuk SRE (Asumsi desain).
+3. Sinyal fraud yang melintas berisi tiga hal: pseudonim perangkat, jumlah akun, dan jendela waktu. Tidak ada nama, nomor identitas, atau daftar akun. Kunci sinyal dirotasi tiap 30 hari di tiga negara, dan tiap sinyal membawa versi kuncinya. Pseudonim diperlakukan sebagai data sensitif (Asumsi desain).
+4. Batas harian, tingkat verifikasi, dan jenis transaksi tiap negara dibaca dari paket kebijakan berversi. Paket diuji di pipeline, lalu dirilis lewat canary ADR 63 ([[t6-m54]]). Mesin kebijakan berjalan di samping tiap service dan menyimpan paket terakhir di disk.
+5. Akses staf ke data negara lain dinilai kebijakan negara pemilik, dan bawaannya menolak. Akses yang diizinkan dan yang ditolak ditulis di `audit_log` negara pemilik. Aturan alasan tertulis dari ADR 43 tetap berlaku.
+
+**Kenapa E dan G, bukan yang lain.**
+
+- **A ditolak** karena melanggar aturan 1, dan data identitas tidak mengubah hitungan yang kurang (Penalaran).
+- **B ditolak** karena kejadian minggu 17 lolos: angka terbesar per perangkat 4 di dalam satu negara, dan 9 sampai 10 bila digabung (Hitungan atas Ilustrasi).
+- **C ditunda.** Jawabannya paling baru, tetapi pada 3.000 km RTT saja memakan 30 ÷ 50 = 60% anggaran skor (Hitungan atas Asumsi). Pertanyaan Ratih yang tidak mengejar 50 ms boleh memakai cara ini, dengan jawaban berupa jumlah.
+- **D ditolak** karena datanya keluar ke pihak di luar daftar izin. Opsi ini Tidak dijalankan.
+- **F ditolak** karena satu perubahan aturan menjadi beberapa rilis, dan aturan negara terpecah di banyak service (Penalaran).
+
+**Kasus industri: Cloudflare Geo Key Manager.** Tanya Verma menulis pada 27 Januari 2023 tentang sistem yang membatasi di lokasi mana private key TLS pelanggan boleh dipakai. Versi pertamanya, dari 2017, membekukan daftar wilayah dan pusat data saat penyiapan. Mengubah daftar itu sulit, pusat data baru tidak mendapat kunci dekripsi, dan rotasi kuncinya manual dan rawan salah ([Inside Geo Key Manager v2](https://blog.cloudflare.com/inside-geo-key-manager-v2/), dibuka 2026-12-24).
+
+Versi kedua menambah satu lapis kunci per kebijakan, sehingga rotasi kunci induk hanya mengenkripsi ulang kunci-kunci kebijakan itu. Tulisan itu juga menulis harganya: latensi ekor yang tinggi kadang mengganggu ketersediaan sampai diperbaiki, dan permintaan dari lokasi yang tidak diizinkan diteruskan ke lokasi lain.
+
+Batasnya: tulisan karyawan tentang produknya sendiri, untuk private key TLS, bukan data identitas atau ledger. Kriptografinya, attribute-based encryption, tidak dipakai ADR 66. Yang diambil dari kasus itu satu hal: daftar izin harus bisa berubah tanpa membangun ulang sistem (Penalaran).
+
+**Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
+
+1. Salinan yang terlupa membawa data keluar, misalnya replica laporan atau dump untuk staging di wilayah lain. Pencegahannya aturan 1: daftar izin diperiksa pipeline IaC, dan hak membuat sumber daya di luar pipeline dicabut (Asumsi desain).
+2. Cadangan KEK ada, tetapi tidak pernah dicoba. Saat wilayah hilang, dua pemegang pecahan tidak terjangkau dan ambang tiga tidak tercapai. Pencegahannya latihan failover wilayah tiap kuartal ([[t6-m55]]) juga membuka satu arsip di pasangan (Asumsi desain).
+3. Rotasi kunci sinyal tidak serentak. Pseudonim satu negara berhenti cocok, dan skor kembali melihat sebagian tanpa galat apa pun. Pencegahannya versi kunci di tiap sinyal, dan alert bila satu negara mengirim versi yang berbeda (Asumsi desain).
+
+**Kapan keputusan ini salah.** Tiap baris menulis keadaan yang membuka ADR ini lagi.
+
+| Salah saat | Yang diperiksa | Pembanding | Dibaca dari |
+|---|---|---|---|
+| Daftar izin satu negara berubah: pasangannya harus di dalam negeri, atau tidak ada pasangan dalam 1.000 km | Jarak ke pasangan yang diizinkan | 1.000 km: RTT 10 ms, batas satu akun 100 per detik. 3.000 km: 30 ms dan 33,3 per detik (Hitungan atas Asumsi, [[t6-m55]]) | Daftar izin di katalog |
+| Kunci sinyal bocor | Umur kunci sinyal | Rotasi tiap 30 hari (Asumsi desain). Pseudonim di jendela itu bisa ditautkan untuk 10.000.000 user terdaftar | KMS dan catatan rotasi |
+| Tim Risiko meminta atribut di luar hash perangkat | Jumlah isian di sinyal yang melintas | Tiga isian menurut aturan 3 | Skema sinyal di katalog |
+| KEK satu wilayah hilang dan cadangannya tidak terbuka | Lama membuka satu arsip di pasangan saat latihan | RTO wilayah 30 menit (Asumsi produk, [[t6-prd]]). RTO 15 menit di ADR 57 hanya membandingkan lama menunggu OpenBao | Catatan latihan SRE |
+| Mesin kebijakan menjadi titik gagal tunggal: batas dan verifikasi tidak terbaca | Jumlah lompatan jaringan ke mesin kebijakan | 0 lompatan di host yang sama. Satu lompatan menurunkan jalur bayar dari 99,6% ke 99,5% (Hitungan atas Asumsi) | Konfigurasi service |
+
+**Yang akan merevisinya.** [[t6-m57]] menaruh skor risiko dalam satu proses yang membaca salinan fitur, termasuk jumlah lintas negara ini. [[t6-tim-infra]] membahas siapa yang dipanggil saat tim Security di luar jam kerja. [[t6-adr-69]] menulis sharding karena kapasitas, di dalam satu negara, sebagai sengaja belum.
+
+### Sengaja belum dilakukan
+
+| Yang ditunda | Kenapa ditunda | Muncul lagi di |
+|---|---|---|
+| Memindahkan akun user dari satu negara ke negara lain | Data, saldo, dan mata uangnya berpindah rumah, dan PRD v6 tidak memintanya | Belum dijadwalkan |
+| Mencatat akses lewat role pemilik schema | ADR 43 menulisnya sebagai celah, dan pencatatan sesinya Tidak dijalankan | Belum dijadwalkan |
+| Tinjauan kriptografer atas pseudonim dan rotasi kunci sinyal | Belum ada di tim, dan pembalikannya [perlu verifikasi] | Belum dijadwalkan |
+| Pencocokan tanpa membagikan pseudonim (private set intersection) | NIST SP 800-188 menyebutnya sebagai alternatif, dan biayanya belum dipelajari | Belum dijadwalkan |
+| Memecah satu negara ke beberapa database | Kapasitas satu primary belum diukur | [[t6-adr-69]] |
+
+</Blok>
+
+<Blok nama="Kunci">
+
+### Cek diri
+
+**1.** Tiga negara melihat 12, 14, dan 12 akun di empat perangkat yang sama. Hitungan apa yang harus digabung, dan data apa yang tetap di negaranya?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Yang digabung jumlah akun per perangkat: paling banyak 4 di satu negara, dan 9 sampai 10 di tiga negara (Hitungan atas Ilustrasi). Nama, nomor identitas, saldo, dan daftar akun tetap di negaranya. Yang melintas hanya pseudonim perangkat, jumlah, dan jendela waktu.
+
+</details>
+
+**2.** KEK dipisah per wilayah, sedangkan kunci sinyal dipakai tiga negara. Apa beda akibatnya bila salah satunya bocor?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+KEK yang bocor menyentuh arsip satu negara, 12 file per tahun. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara selama jendela rotasinya, 30 hari (Hitungan dan Asumsi desain, Tidak dijalankan).
+
+</details>
+
+**3.** Staf negara pertama ingin membuka data user negara kedua. Aturan negara mana yang berlaku, dan di mana catatannya ditulis?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Aturan negara kedua, sebagai pemilik data, dan bawaannya menolak. Barisnya ditulis di `audit_log` negara kedua, untuk akses yang diizinkan dan yang ditolak (ADR 66 aturan 5, Asumsi desain).
+
+</details>
+
+**4.** Tiga database negara ditaruh di satu server PostgreSQL. Kenapa itu melanggar daftar izin begitu standby dipasang?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Replikasi lewat WAL berlaku untuk seluruh server, menurut dokumentasi PostgreSQL 17. Standby di pasangan satu negara jadi menyimpan data dua negara lain juga (Penalaran, Tidak dijalankan).
+
+</details>
+
+**5.** Aturan batas harian dibaca dari mesin kebijakan. Kenapa mesin itu berjalan di samping tiap service, bukan sebagai satu server?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Satu server menjadi service kelima di jalur bayar, dan 0,999 dipangkatkan 5 = 99,5%, lawan 99,6% untuk empat (Hitungan atas Asumsi). Di host yang sama tidak ada lompatan jaringan, dan paket terakhir di disk tetap bisa dibaca (Tidak dijalankan).
+
+</details>
+
+### Saat me-review kode AI, cek ini
+
+- [ ] Sumber daya baru yang menyimpan data user (database, replica, backup, bucket) ada di wilayah yang tertulis di daftar izin negaranya.
+- [ ] Payload yang dikirim ke negara lain hanya memuat pseudonim, jumlah, jendela waktu, dan versi kunci.
+- [ ] Pseudonim dihitung di server dengan HMAC. Kunci sinyal tidak ada di app, di repo, atau di catatan server.
+- [ ] Tidak ada `if` atau `switch` atas negara untuk batas, verifikasi, atau jenis transaksi. Aturannya ditanyakan ke mesin kebijakan.
+- [ ] Akses staf lintas negara menulis `audit_log` negara pemilik sebelum data dibuka, dan penolakan ikut ditulis.
+- [ ] Mesin kebijakan yang tidak menjawab dibaca sebagai penolakan, bukan izin.
+
+### Bacaan lanjut
+
+- [NIST SP 800-57 Part 1 Rev. 5: Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final) (Mei 2020)
+- [NIST SP 800-188: De-Identifying Government Datasets](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf) (September 2023)
+- [Azure: pola Sharding, strategi geografis](https://learn.microsoft.com/en-us/azure/architecture/patterns/sharding)
+- [OPA: integrasi](https://www.openpolicyagent.org/docs/integration)
+- [Cloudflare: Inside Geo Key Manager v2](https://blog.cloudflare.com/inside-geo-key-manager-v2/) (27 Januari 2023)
+
+</Blok>
+
+<SkripLama daftar={["cerita","banding"]} />
