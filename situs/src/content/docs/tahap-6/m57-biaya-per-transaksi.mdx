@@ -54,12 +54,14 @@ Yakin dengan ketiganya? Lompat ke [[t6-tim-infra]].
 
 Tebak dulu, lalu pilih satu tombol di widget dan baca catatan di kedua sisi. Judul widget menyebut tombol itu fitur. Di luar widget, fitur selalu berarti ringkasan data yang dipakai skor.
 
-Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu. Satu domain adalah satu bidang data dengan satu tim pemilik, misalnya riwayat.
+Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu. Permintaan skor dari Pembayaran sama di tiap bentuk, jadi tidak ikut dihitung. Satu domain adalah satu bidang data dengan satu tim pemilik, misalnya riwayat.
 
 Dua label turunan dipakai, dan masing-masing berdampingan dengan salah satu dari lima label sumber:
 
 - **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.
 - **Penalaran:** kesimpulan dari sumber atau angka di halaman, bukan hasil ukuran.
+
+Kata sesudah Asumsi menyebut asalnya: *desain* dari ADR 67, *produk* dari PRD v6, *cerita* atau *naskah* dari cerita, dan *lab* dari lab Tahap 5.
 
 <details class="question">
 <summary>Tebak dulu: satu skor melewati 6 panggilan berurutan, dan tiap panggilan menambah 10 ms (Asumsi). Nadia menggandakan pod ketiga service. Berapa waktu paling singkat satu skor sesudah itu: 30, 60, atau 120 ms?</summary>
@@ -74,7 +76,7 @@ Tetap 60 ms, karena 6 × 10 = 60 dan pod tambahan tidak menghapus satu panggilan
 
 <noscript>
 <p>Tanpa JavaScript widget perbandingan tidak tampil. Panggilan: tiga service lewat queue memakai 6 per skor, atau 4.166,4 per detik di puncak, dan satu proses memakai 0 (Rekaman lab Tahap 5 untuk 6 dan 0, Hitungan atas Asumsi untuk per detik).</p>
-<p>Latensi: dengan jeda buatan 10 ms per panggilan, batas bawah tiga service 60 ms, di atas anggaran 50 ms (Rekaman lab Tahap 5). Biaya: tiga service membayar rantai panggilan, dan satu proses membayar pengisian salinan (Penalaran). Umur data: salinan boleh tertinggal 5 detik (Asumsi). Satu domain mati: rantai menjawab 504 di lab, dan satu proses tetap punya salinan (Penalaran, Tidak dijalankan).</p>
+<p>Latensi: dengan jeda buatan 10 ms per panggilan, batas bawah tiga service 60 ms, di atas anggaran 50 ms (Rekaman lab Tahap 5). Biaya: tiga service membayar rantai panggilan, dan satu proses membayar pengisian salinan (Penalaran). Umur data: salinan boleh tertinggal 5 detik (Asumsi). Satu domain mati: rantai menjawab 504 di lab, dan satu proses memakai salinannya sampai umurnya lewat 5 detik (Asumsi desain, Tidak dijalankan).</p>
 </noscript>
 
 </Blok>
@@ -137,25 +139,27 @@ Jumlahkan harga ketiganya, lalu bagi dengan jumlah transaksi. Harga per service,
 | Transaksi | 100 | 130 | 130 |
 | Biaya per transaksi | 1,00 | 240 ÷ 130 = 1,85 | 182,6 ÷ 130 = 1,40 |
 
-Kenaikannya 240 − 100 = 140 satuan, dan bagian tim Risiko 41% × 140 = 57,4 (Hitungan atas Ilustrasi). Sisanya, 82,6 satuan, ada di sepuluh tim lain dan biaya bersama. Jadi memperbaiki skor saja meninggalkan biaya per transaksi 1,40 kali bulan sebelumnya. Karena itu ADR 67 punya dua bagian: satu aturan untuk tiap ADR, dan satu perbaikan untuk skor.
+Kenaikannya 240 − 100 = 140 satuan, dan bagian tim Risiko 41% × 140 = 57,4 (Hitungan atas Ilustrasi). Sisanya, 82,6 satuan, ada di sepuluh tim lain dan biaya bersama.
+
+Tim Risiko juga memegang graf akun-perangkat dan back office ([[t6-prd]]), jadi 41% itu bukan biaya skor saja. Bila seluruh kenaikannya datang dari skor dan hilang, biaya per transaksi masih 1,40 kali bulan sebelumnya. Karena itu ADR 67 punya dua bagian: satu aturan untuk tiap ADR, dan satu perbaikan untuk skor.
 
 ### Biaya per transaksi sebagai ukuran arsitektur
 
-FinOps adalah kerangka kerja dan praktik budaya untuk mendapat nilai bisnis terbesar dari teknologi, lewat kolaborasi engineering, keuangan, dan bisnis. FinOps Foundation menulis bahwa praktik itu tidak dikerjakan satu orang atau satu tim ([What is FinOps?](https://www.finops.org/introduction/what-is-finops/), dibuka 2026-12-24, Tidak dijalankan).
+FinOps adalah kerangka kerja dan praktik budaya untuk mendapat nilai bisnis terbesar dari teknologi. Menurut definisi Desember 2026, ia mendukung keputusan dari data yang tepat waktu dan membangun tanggung jawab keuangan lewat kolaborasi engineering, keuangan, dan bisnis. FinOps Foundation menulis bahwa praktik itu tidak dikerjakan satu orang atau satu tim ([What is FinOps?](https://www.finops.org/introduction/what-is-finops/), dibuka 2026-12-24, Tidak dijalankan).
 
 Tiga hal dari kerangka itu dipakai di sini:
 
 - **Pemilik biaya adalah tim yang merancang.** Prinsipnya menulis bahwa engineer memegang biaya dari rancangan arsitektur sampai operasi ([FinOps Principles](https://www.finops.org/framework/principles/), dibuka 2026-12-24, Tidak dijalankan).
-- **Ukuran per satuan.** Biaya per transaksi termasuk ukuran satuan bisnis, sedangkan biaya per GB termasuk ukuran efisiensi resource. Dokumen itu menulis bahwa banyak organisasi paling terbantu oleh tren dari waktu ke waktu di satu lingkup ([Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/), dibuka 2026-12-24, Tidak dijalankan).
+- **Ukuran per satuan.** Biaya per transaksi termasuk ukuran satuan bisnis, sedangkan biaya per GB termasuk ukuran efisiensi resource. Dokumen itu menulis bahwa banyak organisasi menemukan tren dari waktu ke waktu di satu lingkup paling mudah ditindaklanjuti ([Unit Economics](https://www.finops.org/framework/capabilities/unit-economics/), dibuka 2026-12-24, Tidak dijalankan).
 - **Biaya punya nama tim.** Label dan struktur akun membagi biaya ke pemiliknya, dan biaya bersama dibagi dengan strategi tertulis ([Allocation](https://www.finops.org/framework/capabilities/allocation/), dibuka 2026-12-24, Tidak dijalankan).
 
 Angka 1,85 kali adalah tren seperti itu: satu ukuran, dua bulan, satu perusahaan. ADR 59 membandingkan biaya total tiga tahun untuk memilih tempat menjalankan sistem ([[t5-onprem]]). Biaya per transaksi menjawab pertanyaan lain: apakah biaya satu transaksi ikut naik saat pemakaian naik.
 
 ### Kapan menggabungkan kembali
 
-ADR 50 menulis bahwa komponen yang bertukar data besar dan sering rugi bila dipisah. Skor di M57 memenuhi satu dari dua kata itu: sering, tetapi datanya kecil. Aturan 8 di ADR yang sama menilai pemecahan per pasangan service. Bila satu syarat terpenuhi, dua service digabung kembali atau panggilannya diganti ([[t5-service]]).
+ADR 50 menulis bahwa komponen yang bertukar data besar dan sering rugi bila dipisah. Skor di M57 memenuhi satu dari dua kata itu: sering, tetapi datanya kecil. Jadi syarat itu tidak terpenuhi. Empat syarat lain di tabelnya juga tidak menyebut biaya per transaksi atau anggaran total satu skor ([[t5-service]]).
 
-ADR 67 memakai jalan kedua. Domain akun, perangkat, dan riwayat tetap milik timnya, dan panggilan saat skor dihitung diganti salinan yang diisi sebelumnya.
+ADR 67 menambah dua ukuran itu, lalu memakai dua jalan yang sudah ditulis aturan 8 ADR 50: service digabung kembali, atau panggilannya diganti. Tiga bagian skor digabung ke satu proses. Panggilan ke domain akun, perangkat, dan riwayat diganti salinan yang diisi sebelumnya, dan ketiga domain tetap milik timnya.
 
 Kalau kamu pernah membuat layar app membaca database lokal yang disinkronkan di latar, bukan memanggil tiga endpoint saat dibuka, polanya sama. Layarnya cepat, dan datanya bisa tertinggal.
 
@@ -178,11 +182,13 @@ Tiga bentuk skor dibandingkan dengan jeda yang sama, 10 ms per panggilan (Asumsi
 | Satu service memanggil tiap domain, berurutan | 3 (Tidak dijalankan) | 3 × 694,4 = 2.083,2 | 3 × 10 = 30 ms (Tidak dijalankan) |
 | Satu proses dengan salinan fitur | 0 (Rekaman lab Tahap 5, data di memori) | 0 | 0 ms, ditambah satu pembacaan salinan yang belum diukur |
 
-Kolom per detik adalah Hitungan atas Asumsi. Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue. Bentuk itu lolos anggaran 50 ms pada jeda yang sama, jadi alasan menolaknya di ADR 67 bukan latensi.
+Kolom per detik adalah Hitungan atas Asumsi. Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue. Bentuk itu lolos anggaran 50 ms pada jeda yang sama, dan turun ke 10 ms bila ketiganya dipanggil bersamaan (Hitungan atas Asumsi, Tidak dijalankan). Jadi alasan menolaknya di ADR 67 bukan latensi.
 
-**Salinan dipakai skor, bukan saldo.** Aturan Pak Hadi di PRD v5 menulis: "Salinan boleh untuk dilihat, bukan untuk memutuskan." ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani.
+**Salinan dipakai skor, bukan saldo.** Aturan Pak Hadi di PRD v5 menulis: "Salinan boleh untuk dilihat, bukan untuk memutuskan." ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani. [[t6-fitur-teknis]] mengulangnya untuk salinan, ringkasan, dan sinyal.
 
-Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tidak menentukan jumlah uang atau saldo siapa pun. Halaman ini membaca keduanya sebagai dua keputusan yang berbeda (Penalaran), dan aturan 8 di ADR 67 menjaga batasnya.
+Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Dibaca kata per kata, aturan itu melarang skor membaca salinan. Halaman ini membacanya lebih sempit, sebagai aturan untuk uang dan saldo (Penalaran).
+
+Dasarnya aturan 2 ADR 46, yang menyebut tiga hal yang memutuskan uang: saldo untuk bayar, cek batas harian, dan tutup buku resmi ([[t5-read-replica]]). Daftar itu ditulis sebelum ada skor risiko, jadi ia tidak mengizinkan atau melarang skor. Skor tidak menentukan jumlah uang atau saldo siapa pun, dan aturan 8 di ADR 67 menjaga batasnya.
 
 ### Yang tidak direkam
 
@@ -204,7 +210,7 @@ Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tida
 | | A. Tiga service lewat queue | B. Satu service memanggil tiap domain | C. Skor batch tiap 5 menit | D. Layanan skor pihak ketiga | E. Semua service jadi satu monolith | F. Satu proses dengan salinan fitur |
 |---|---|---|---|---|---|---|
 | Cara kerja | Tiap domain menambah bagiannya, lalu meneruskan pesan lewat queue | Service skor bertanya ke tiga domain saat transaksi datang | Job menghitung skor semua akun tiap 5 menit, dan transaksi membaca skor terakhir | Tiap transaksi dikirim ke pihak luar, dan skornya dijawab lewat API | Keenam service Tahap 5 dan skor kembali ke satu artefak deploy | Satu proses membaca salinan fitur yang diisi event dari tiga domain |
-| Kelebihan | Tiap domain memegang data dan kodenya sendiri | Data selalu terbaru, tanpa salinan | Tidak ada kerja skor di jalur pembayaran selain satu pembacaan | Tidak ada model atau proses skor yang dijaga sendiri | Tidak ada panggilan antar service | Tidak ada panggilan antar service saat skor dihitung, dan domain yang mati tidak menghentikan skor |
+| Kelebihan | Tiap domain memegang data dan kodenya sendiri | Data selalu terbaru, tanpa salinan | Tidak ada kerja skor di jalur pembayaran selain satu pembacaan | Tidak ada model atau proses skor yang dijaga sendiri | Tidak ada panggilan antar service | Tidak ada panggilan antar service saat skor dihitung. Domain yang lambat tidak menahan skor, dan domain yang mati baru terasa sesudah 5 detik (aturan 6) |
 | Kekurangan | 6 panggilan dan batas bawah 60 ms pada jeda 10 ms | Satu domain yang mati atau lambat menahan tiap skor | Kejadian di dalam jendela 5 menit tidak terlihat | Data transaksi dan perangkat keluar dari wilayahnya | Delapan tim produk kembali menunggu satu rilis, seperti [[t5-m44]] | Data bisa tertinggal, dan salinannya harus dirawat |
 | Biaya operasional | Tiga service, satu broker, dan 4.166,4 panggilan per detik di puncak | Satu service, ditambah 2.083,2 panggilan per detik ke tiga domain | Satu job, dan hasil untuk semua akun walau tidak dipakai | Harga per skor milik pihak luar | Satu artefak, dan waktu tunggu rilis semua tim | Satu proses, satu salinan, dan pembaca event |
 | Bukti | Rekaman lab Tahap 5, dan Hitungan atas Asumsi | Tidak dijalankan: Hitungan atas Asumsi | Tidak dijalankan: Hitungan atas Asumsi | Tidak dijalankan: Penalaran dari Asumsi produk PRD v6 | Tidak dijalankan: ADR 50 dan kasus Prime Video | 0 panggilan dari Rekaman lab Tahap 5. Event dan salinan Tidak dijalankan |
@@ -215,14 +221,14 @@ Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tida
 2. Platform memasang label biaya per tim lewat golden path ([[t6-m52]]). Pipeline menolak resource baru tanpa label. Biaya bersama dibagi dengan aturan tertulis, dan biaya tanpa label dilaporkan sebagai barisnya sendiri (Asumsi desain).
 3. Skor risiko dihitung dalam satu proses milik tim Risiko, di wilayah negara itu, tanpa panggilan ke service lain saat skor dihitung. Satu proses berarti satu service, bukan satu pod: jumlah pod-nya tetap boleh bertambah.
 4. Proses itu membaca salinan fitur baca-saja di wilayah yang sama, yang diisi event berversi dari domain akun, perangkat, dan riwayat ([[t6-m53]]). Isinya hanya fitur, tanpa nama dan nomor identitas, dan hanya proses skor yang boleh membacanya (Asumsi desain).
-5. Tiap domain mengirim event penanda tiap detik. Umur salinan dihitung dari penanda terakhir, dan alert menyala saat umurnya lewat 5 detik (Asumsi).
-6. Bila salinan tidak tersedia atau lewat umur itu, transaksi memakai batas nominal rendah per negara, bukan setuju semua atau tolak semua. Transaksi yang lewat tanpa skor dicatat dan dinilai sesudah salinan kembali (Asumsi desain).
-7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66 ([[t6-residensi]]).
+5. Tiap domain mengirim event penanda tiap detik, lewat queue yang sama dengan event datanya. Umur salinan dihitung dari penanda terakhir tiap domain, dan yang tertua yang dipakai. Alert menyala saat umur itu lewat 5 detik (Asumsi).
+6. Bila salinan tidak tersedia atau lewat umur itu, transaksi memakai batas nominal rendah per negara, bukan setuju semua atau tolak semua. Hal yang sama berlaku bila proses skor tidak menjawab sampai batas tunggu Pembayaran (aturan 7 di [[t5-service]]). Transaksi yang lewat tanpa skor dicatat dan dinilai sesudah skor kembali (Asumsi desain).
+7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66: pseudonim perangkat, jumlah akun, dan jendela waktu ([[t6-residensi]]).
 8. Skor tidak menulis uang dan tidak menggantikan pemeriksaan saldo. Ledger tetap memeriksa saldo di primary (aturan 2 di [[t4-adr-45]]).
 
 **Angka ADR ini menurut aturannya sendiri.** Panggilan saat skor dihitung turun dari 6 menjadi 0. Biayanya tidak ikut nol, karena salinan harus diisi. Riwayat berubah di tiap transaksi, jadi paling sedikit ada satu event per transaksi (Penalaran).
 
-Satu kirim dan satu ambil berarti 2 × 694,4 = 1.388,8 panggilan per detik, di luar 50 ms milik skor (Hitungan atas Asumsi, Tidak dijalankan). Biaya rupiah per transaksi belum bisa ditulis sampai tagihan bulan berikutnya datang.
+Satu kirim dan satu ambil berarti 2 × 694,4 = 1.388,8 panggilan per detik, di luar 50 ms milik skor (Hitungan atas Asumsi, Tidak dijalankan). Angka itu berlaku bila event dikirim dan diambil satu per satu, dan turun bila dikelompokkan (Penalaran). Biaya rupiah per transaksi belum bisa ditulis sampai tagihan bulan berikutnya datang.
 
 **Kenapa F, bukan A, B, C, D, atau E.**
 
@@ -236,7 +242,9 @@ Satu kirim dan satu ambil berarti 2 × 694,4 = 1.388,8 panggilan per detik, di l
 
 Sesudah semua komponen masuk satu proses, biaya infrastrukturnya turun lebih dari 90%. Mereka juga menggandakan konversi media dan menaruhnya dekat pemakainya. Menyimpan hasilnya di cache dinilai tidak hemat ([arsip Wayback Machine 2023-05-04, artikel asli Prime Video Tech](https://web.archive.org/web/20230504223922/https://www.primevideotech.com/video-streaming/scaling-up-the-prime-video-audio-video-monitoring-service-and-reducing-costs-by-90), dibuka 2026-12-24, Tidak dijalankan).
 
-Batasnya: satu service pemantau milik satu tim, bukan seluruh Prime Video. Penulisnya karyawan yang menulis tentang sistemnya sendiri, dan ia menulis bahwa pilihan microservices atau monolith dibuat kasus per kasus. Alamat aslinya sudah dialihkan, jadi hanya arsipnya yang dibaca. Angka 90% itu bukan ramalan untuk Rekeningo.
+Batasnya: satu service pemantau milik satu tim, bukan seluruh Prime Video. Penulisnya karyawan yang menulis tentang sistemnya sendiri, dan ia menulis bahwa pilihan microservices atau monolith dibuat kasus per kasus. Alamat aslinya sudah dialihkan, jadi hanya arsipnya yang dibaca.
+
+Perpindahan itu juga mengganti komponen serverless, yaitu komponen tanpa server yang diurus tim, dengan Amazon EC2 dan ECS. Jadi penurunan 90% bukan hasil penggabungan saja (Penalaran), dan bukan ramalan untuk Rekeningo.
 
 **Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
 
@@ -264,6 +272,7 @@ Angka 50 ms di tabel ini bukan anggaran 50 ms di ADR 37, yaitu tambahan p95 satu
 |---|---|---|
 | Biaya rupiah per transaksi | Tidak ada tagihan atau harga penyedia di cerita ini | Belum dijadwalkan |
 | p95 skor antar host | Lab Tahap 5 berjalan di satu mesin dengan jeda buatan | [[t6-adr-69]] |
+| Nilai batas tunggu Pembayaran ke skor | p95 skor belum diukur, dan 50 ms adalah anggaran yang dibandingkan dengan p95, bukan batas tunggu | Belum dijadwalkan |
 | Produk khusus untuk menyimpan fitur | Salinannya dibaca satu proses, jadi satu tabel cukup (Penalaran) | Belum dijadwalkan |
 | Menahan transfer kecil saat salinan mati | Batas nominal rendah tidak menangkap pola transfer kecil seperti di [[t6-residensi]]. Transaksi itu baru dinilai sesudah salinan kembali (Penalaran) | Belum dijadwalkan |
 | Menggabungkan pasangan service lain | Aturan 8 ADR 50 menilai per pasangan, dan hanya skor yang punya angka | Belum dijadwalkan |

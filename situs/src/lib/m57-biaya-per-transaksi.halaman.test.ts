@@ -1,7 +1,7 @@
-// Penjaga halaman 6.9 (keputusan 1742 sampai 1744): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim negatif,
+// Penjaga halaman 6.9 (keputusan 1742 sampai 1744, tinjauan 1745): angka, hitungan, ID, nomor ADR, tautan, label sumber, rentang Snippet, klaim negatif,
 // diagram Rantai t6-m57-inti.json, widget banding t6-m57-banding.json, kartu Cek diri, dan baris riset di m57-biaya-per-transaksi.mdx.
 // Nilai diturunkan dari naskah Tahap 6 (baris M57, ADR 67, baris Skor risiko dan Transaksi uang di tabel beban, tabel tim, peta halaman), registry,
-// halaman yang dikutip (4.13, 4.29, 5.1, 5.13, 5.28, 5.29, 6.1, 6.2, 6.4), rekaman labs/t5-gabung/output, kode labs/t5-gabung, dan baris riset.
+// halaman yang dikutip (4.13, 4.29, 5.1, 5.5, 5.13, 5.28, 5.29, 6.1, 6.2, 6.4), rekaman labs/t5-gabung/output, kode labs/t5-gabung, dan baris riset.
 // Dua lapis: (1) nilai turunan dan kalimat berangka diperiksa terhadap sumbernya; (2) kata-kata halaman, JSON, dan kartu dikunci per baris di
 // m57-biaya-per-transaksi.halaman.nilai.ts. Lapis 2 bisa dimatikan (TANPA_KUNCI=1, TANPA_SIDIK=1) untuk mutasi tanpa kunci, dan dibuat ulang sesudah
 // teks sengaja diubah: PERBARUI_KUNCI=1 vitest run src/lib/m57-biaya-per-transaksi.halaman.test.ts.
@@ -47,6 +47,7 @@ const layanan = baca("labs/t5-gabung/layanan/layanan.go");
 const hal413 = dok("tahap-4/modular-monolith");
 const hal429 = dok("tahap-4/sengaja-belum");
 const hal51 = dok("tahap-5/prd-v5");
+const hal55 = dok("tahap-5/read-replica");
 const hal512 = dok("tahap-5/m44-rilis-menunggu-lima-tim");
 const hal513 = dok("tahap-5/modul-ke-service");
 const hal528 = dok("tahap-5/on-prem-lawan-cloud");
@@ -213,7 +214,12 @@ describe("angka cerita: diturunkan dari baris M57 naskah", () => {
     expect(badan).toContain(`Kenaikannya ${lalu} − 100 = ${beda} satuan, dan bagian tim Risiko ${persenRisiko}% × ${beda} = ${tulis(bagian, 1)} (Hitungan atas Ilustrasi).`);
     expect(tabelTim).toHaveLength(11);
     expect(badan).toContain(`Sisanya, ${tulis(beda - bulat(bagian, 1), 1)} satuan, ada di ${kata(tabelTim.length - 1)} tim lain dan biaya bersama.`);
-    expect(badan).toContain(`meninggalkan biaya per transaksi ${tulis(sisa / trx, 2)} kali bulan sebelumnya`);
+    expect(badan).toContain(`Bila seluruh kenaikannya datang dari skor dan hilang, biaya per transaksi masih ${tulis(sisa / trx, 2)} kali bulan sebelumnya.`);
+    // 41% adalah bagian tim Risiko, bukan bagian skor: tim itu memegang tiga hal di tabel tim PRD v6 (6.1 dan naskah)
+    const pegang = tabelTim.find((r) => r[0] === "Risiko")![3]!;
+    expect(pegang.split(", ")).toEqual(["skor risiko", "graf akun-perangkat", "back office bersama tim risk"]);
+    expect(hal61).toContain(`dipimpin Kirana | ${pegang} |`);
+    expect(badan).toContain(`Tim Risiko juga memegang graf akun-perangkat dan back office ([[t6-prd]]), jadi ${persenRisiko}% itu bukan biaya skor saja.`);
     expect(cekDiri).toContain(`2,4 ÷ 1,3 = ${naik} kali. Dari 100 satuan, kenaikannya ${beda} dan bagian tim Risiko ${tulis(bagian, 1)}. Tanpa itu tagihannya ${tulis(sisa, 1)}, dan ${tulis(sisa, 1)} ÷ ${trx} = ${tulis(sisa / trx, 2)} kali.`);
     expect(frontmatter).toContain(`title: "${h.nomor} M57: Biaya per transaksi naik ${naik} kali + ADR 67"`);
     expect(badan).toContain(`**Kebutuhan.** M57: biaya per transaksi naik ${naik} kali, dan p95 skor ${p95} ms lawan anggaran ${anggaran} ms (Ilustrasi).`);
@@ -261,8 +267,9 @@ describe("beban: 694,4 dan 463,0 dari naskah dan 6.2, dan semua turunannya dihit
     expect(kenapa).toContain(`Bila puncak bertahan ${menitBatch} menit, ${tulis(puncak3, 1)} × ${menitBatch * 60} = ${tulis(puncak3 * menitBatch * 60)} transaksi lewat sebelum skor berikutnya (Hitungan atas Asumsi).`);
     expect(opsi[0]![3]).toBe(`C. Skor batch tiap ${menitBatch} menit`);
     expect(badan).toContain(`Di puncak, ${byteTeks[1]} byte × ${tulis(puncak3, 1)} = ${tulis(byte * puncak3)} byte per detik, atau ±${tulis((byte * puncak3) / 1e6, 2)} MB per detik yang dikirim (Hitungan atas Asumsi).`);
-    expect(aturan[4]).toContain(`alert menyala saat umurnya lewat ${batasUmur} detik (Asumsi)`);
-    expect(hitung(badan, `${batasUmur} detik`)).toBe(7);
+    expect(aturan[4]).toContain(`Alert menyala saat umur itu lewat ${batasUmur} detik (Asumsi)`);
+    expect(hitung(badan, `${batasUmur} detik`)).toBe(9);
+    expect(badan).toContain("Angka itu berlaku bila event dikirim dan diambil satu per satu, dan turun bila dikelompokkan (Penalaran).");
   });
 });
 
@@ -343,7 +350,7 @@ describe("halaman yang dikutip: ADR 37, 45, 50, 59, 62, aturan Pak Hadi, dan PRD
     expect(badan).toContain(`ADR ${adrDi(hal528)} membandingkan biaya total tiga tahun untuk memilih tempat menjalankan sistem ([[t5-onprem]]).`);
     expect(badan).toContain(`ADR ${adrDi(hal64)} mengatur siapa pemilik data dan lewat apa tim lain membacanya ([[t6-m53]]).`);
     expect(badan).toContain("diperiksa seperti hak lintas schema di ADR 62 ([[t6-m53]])");
-    expect(badan).toContain("sinyal pseudonim dari ADR 66 ([[t6-residensi]])");
+    expect(badan).toMatch(/sinyal pseudonim dari ADR 66: [^\n.]+ \(\[\[t6-residensi\]\]\)\./);
     expect(dari("t6-residensi").adr).toEqual([66]);
     expect(dari("t4-modul").adr).toEqual([37]);
     expect(hal528).toContain("Model biaya tiga tahun");
@@ -353,7 +360,15 @@ describe("halaman yang dikutip: ADR 37, 45, 50, 59, 62, aturan Pak Hadi, dan PRD
     expect(badan).toContain("ADR 50 menulis bahwa komponen yang bertukar data besar dan sering rugi bila dipisah.");
     const a8 = hal513.split("\n").find((b) => b.startsWith("8. Pemecahan dinilai per pasangan service")) ?? "";
     expect(a8).toContain("dua service digabung kembali atau panggilannya diganti");
-    expect(badan).toContain("Aturan 8 di ADR yang sama menilai pemecahan per pasangan service. Bila satu syarat terpenuhi, dua service digabung kembali atau panggilannya diganti ([[t5-service]]).");
+    // syarat data besar DAN sering tidak terpenuhi (datanya kecil), dan empat baris lain tabel ADR 50 tidak memuat dua ukuran ADR 67
+    const salah50 = tabelDari(hal513, "| Salah saat | Yang diperiksa |").slice(2);
+    expect(salah50).toHaveLength(5);
+    const lain = salah50.filter((r) => !r[0]!.startsWith("Komponen yang bertukar data besar"));
+    expect(lain).toHaveLength(4);
+    for (const r of lain) expect(r.join(" ")).not.toMatch(/biaya|skor/i);
+    expect(byte).toBeLessThan(1024);
+    expect(badan).toContain(`Jadi syarat itu tidak terpenuhi. ${besar(kata(lain.length))} syarat lain di tabelnya juga tidak menyebut biaya per transaksi atau anggaran total satu skor ([[t5-service]]).`);
+    expect(badan).toContain("ADR 67 menambah dua ukuran itu, lalu memakai dua jalan yang sudah ditulis aturan 8 ADR 50: service digabung kembali, atau panggilannya diganti. Tiga bagian skor digabung ke satu proses. Panggilan ke domain akun, perangkat, dan riwayat diganti salinan yang diisi sebelumnya, dan ketiga domain tetap milik timnya.");
     expect(tabelBelum.at(-1)![1]).toBe("Aturan 8 ADR 50 menilai per pasangan, dan hanya skor yang punya angka");
   });
   test("ADR 45 aturan 2, dan anggaran 50 ms ADR 37 yang berarti lain", () => {
@@ -373,7 +388,15 @@ describe("halaman yang dikutip: ADR 37, 45, 50, 59, 62, aturan Pak Hadi, dan PRD
     const [pertama, kedua] = aturanV5.split(/(?<=\.) /) as [string, string];
     expect(pertama).toMatch(/^Angka yang saya tanda tangani/);
     expect(badan).toContain(`Aturan Pak Hadi di PRD v5 menulis: "${kedua}" ([[t5-prd]]). Kalimat sebelumnya di aturan itu tentang angka yang ia tanda tangani.`);
-    expect(badan).toContain("Halaman ini membaca keduanya sebagai dua keputusan yang berbeda (Penalaran), dan aturan 8 di ADR 67 menjaga batasnya.");
+    expect(badan).toContain("Dibaca kata per kata, aturan itu melarang skor membaca salinan. Halaman ini membacanya lebih sempit, sebagai aturan untuk uang dan saldo (Penalaran).");
+    expect(hal62).toContain("Salinan, ringkasan, dan sinyal hanya untuk dilihat, bukan untuk memutuskan (syarat Pak Hadi di [[t5-prd]])");
+    expect(badan).toContain("[[t6-fitur-teknis]] mengulangnya untuk salinan, ringkasan, dan sinyal.");
+    const a2 = cari(/^2\. Semua yang memutuskan uang dibaca dari primary di dalam transaction: ([^.]+)\./m, hal55, "aturan 2 ADR 46")[1]!;
+    expect(a2.split(/, (?:dan )?/)).toHaveLength(3);
+    expect(a2).not.toMatch(/skor/i);
+    expect(dari("t5-read-replica").adr).toEqual([46]);
+    expect(badan).toContain(`Dasarnya aturan 2 ADR 46, yang menyebut tiga hal yang memutuskan uang: ${a2} ([[t5-read-replica]]). Daftar itu ditulis sebelum ada skor risiko, jadi ia tidak mengizinkan atau melarang skor.`);
+    expect(badan).toContain("Skor tidak menentukan jumlah uang atau saldo siapa pun, dan aturan 8 di ADR 67 menjaga batasnya.");
   });
   test("PRD v6: skor 50 ms dan label biaya P0, laporan per bulan per tim, delapan tim produk, dan M44", () => {
     expect(hal61).toMatch(/\| P0 \| Skor risiko real-time \| Tiap pembayaran dan transfer mendapat skor dalam 50 ms/);
@@ -423,7 +446,11 @@ describe("ADR 67: keputusan, opsi, dan ambang sesuai baris ADR 67 naskah", () =>
     expect(aturan[5]).toContain("transaksi memakai batas nominal rendah per negara, bukan setuju semua atau tolak semua");
     expect(aturan[5]).toContain("(Asumsi desain)");
     expect(adrKeputusan).toContain("Fitur lintas wilayah hanya sinyal pseudonim (ADR 66)");
-    expect(aturan[6]).toBe("7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66 ([[t6-residensi]]).");
+    expect(aturan[6]).toBe("7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66: pseudonim perangkat, jumlah akun, dan jendela waktu ([[t6-residensi]]).");
+    if (dari("t6-residensi").ada) expect(dok("tahap-6/keamanan-13-data-per-negara")).toContain("pseudonim perangkat, jumlah akun, dan jendela waktu");
+    expect(aturan[5]).toContain("Hal yang sama berlaku bila proses skor tidak menjawab sampai batas tunggu Pembayaran (aturan 7 di [[t5-service]]).");
+    expect(hal513).toMatch(/^7\. Tiap panggilan ke service lain punya batas tunggu dan jawaban gagal yang ditentukan\./m);
+    expect(aturan[5]).toContain("Transaksi yang lewat tanpa skor dicatat dan dinilai sesudah skor kembali (Asumsi desain).");
     expect(adrKeputusan).toContain("pembacaan salinan fitur dari database tidak dihitung di lab");
   });
   test("pre-mortem tepat tiga, dan aturan yang dirujuknya benar", () => {
@@ -431,7 +458,9 @@ describe("ADR 67: keputusan, opsi, dan ambang sesuai baris ADR 67 naskah", () =>
     expect(butir).toHaveLength(3);
     expect(preMortem).toContain("Tiga penyebab yang paling mungkin:");
     expect(butir[0]).toContain("Pencegahannya event penanda tiap detik di aturan 5.");
-    expect(aturan[4]).toContain("Tiap domain mengirim event penanda tiap detik.");
+    expect(aturan[4]).toContain("Tiap domain mengirim event penanda tiap detik, lewat queue yang sama dengan event datanya. Umur salinan dihitung dari penanda terakhir tiap domain, dan yang tertua yang dipakai.");
+    // domain yang mati berhenti mengirim penanda, jadi kelebihan opsi F hanya berlaku sampai umur salinan lewat batasnya
+    expect(opsi[3]![6]).toBe(`Tidak ada panggilan antar service saat skor dihitung. Domain yang lambat tidak menahan skor, dan domain yang mati baru terasa sesudah ${batasUmur} detik (aturan 6)`);
     expect(butir[1]).toContain("Pencegahannya aturan 4");
     expect(butir[2]).toContain("ADR yang meleset lebih dari 2 kali dibuka lagi (Asumsi)");
   });
@@ -492,7 +521,10 @@ describe("sumber luar: nama, tanggal, alamat, dan pelunak cocok dengan baris ris
     expect(barisRiset("R6-150")).toContain("engineer memegang biaya dari rancangan arsitektur sampai operasi");
     expect(badan).toContain("Prinsipnya menulis bahwa engineer memegang biaya dari rancangan arsitektur sampai operasi ([FinOps Principles]");
     expect(barisRiset("R6-151")).toContain("many organizations");
-    expect(badan).toContain("banyak organisasi paling terbantu oleh tren dari waktu ke waktu di satu lingkup ([Unit Economics]");
+    expect(badan).toContain("banyak organisasi menemukan tren dari waktu ke waktu di satu lingkup paling mudah ditindaklanjuti ([Unit Economics]");
+    expect(barisRiset("R6-150")).toContain("teks definisi Desember 2026 menambah keputusan berbasis data yang tepat waktu dan akuntabilitas keuangan");
+    expect(badan).toContain("Menurut definisi Desember 2026, ia mendukung keputusan dari data yang tepat waktu dan membangun tanggung jawab keuangan lewat kolaborasi engineering, keuangan, dan bisnis.");
+    expect(barisRiset("R6-151")).toContain("paragraf Shifting Left menaruh syarat sebelum resource dibuat di tahap Walk, sedangkan daftar Maturity Assessment menulis Walk diperiksa berkala tanpa memblokir dan baru Run memblokir");
     expect(barisRiset("R6-151")).toContain("satuan bisnis (contoh biaya per transaksi)");
     expect(badan).toContain("Biaya per transaksi termasuk ukuran satuan bisnis, sedangkan biaya per GB termasuk ukuran efisiensi resource.");
   });
@@ -511,7 +543,8 @@ describe("sumber luar: nama, tanggal, alamat, dan pelunak cocok dengan baris ris
     expect(kasus).toContain("orkestrasi, yang ditagih per perpindahan status");
     expect(barisRiset("R6-152")).toContain("cache dinilai tidak hemat");
     expect(kasus).toContain("Menyimpan hasilnya di cache dinilai tidak hemat");
-    expect(kasus).toContain("Angka 90% itu bukan ramalan untuk Rekeningo.");
+    expect(barisRiset("R6-152")).toContain("mengganti komponen serverless (Step Functions, Lambda) dengan EC2 dan ECS, jadi 90% bukan ukuran penggabungan saja");
+    expect(kasus).toContain("Perpindahan itu juga mengganti komponen serverless, yaitu komponen tanpa server yang diurus tim, dengan Amazon EC2 dan ECS. Jadi penurunan 90% bukan hasil penggabungan saja (Penalaran), dan bukan ramalan untuk Rekeningo.");
     expect(sebenarnya).toContain("terbit 2023-03-22");
     expect(badan).toContain("(22 Maret 2023)");
   });
@@ -588,13 +621,13 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
     expect(c(1, "proses")).toContain(`p95 satu proses di bawah ${anggaran} ms pada semua jeda di lab`);
     expect(c(2, "rantai")).toContain(`${byteTeks[1]} byte dikirim per transaksi (Rekaman lab Tahap 5, panggilan.txt bagian ${bagianDi(panggilan, lByte)})`);
     expect(c(2, "rantai")).toContain(`${nPanggilan} panggilan per skor`);
-    expect(c(2, "proses")).toContain(`paling sedikit satu event per transaksi, atau 2 × ${p} = ${tulis(2 * puncak3, 1)} panggilan per detik (Hitungan atas Asumsi, Tidak dijalankan)`);
+    expect(c(2, "proses")).toContain(`paling sedikit satu event per transaksi. Dikirim satu per satu, itu 2 × ${p} = ${tulis(2 * puncak3, 1)} panggilan per detik (Hitungan atas Asumsi, Tidak dijalankan)`);
     expect(c(3, "proses")).toBe(`Salinan boleh tertinggal sampai ${batasUmur} detik (Asumsi). Di puncak itu ${p} × ${batasUmur} = ${tulis(puncak3 * batasUmur)} transaksi uang terakhir di tiga negara yang belum terlihat skor (Hitungan atas Asumsi).`);
     expect(c(4, "rantai")).toBe(`Proses riwayat mati: permintaan dijawab 504 sesudah menunggu paling sedikit ${mMati[1]} detik, tanpa skor (Rekaman lab Tahap 5, mati.txt bagian ${bagianDi(mati, lMati)}).`);
     expect(c(4, "proses")).toContain(`Lewat ${batasUmur} detik, batas nominal rendah per negara berlaku (Asumsi desain, Tidak dijalankan).`);
     for (const f of banding.fitur) for (const o of banding.opsi) expect(f.catatan[o.id], `${f.label} ${o.id} tanpa label`).toMatch(/Rekaman lab Tahap 5|Asumsi|Tidak dijalankan/);
     const noscript = cari(/<noscript>([\s\S]*?)<\/noscript>/, coba, "noscript")[1]!;
-    for (const x of [`memakai ${nPanggilan} per skor, atau ${tulis(nPanggilan * puncak3, 1)} per detik`, `batas bawah tiga service ${batasBawah} ms, di atas anggaran ${anggaran} ms`, `salinan boleh tertinggal ${batasUmur} detik (Asumsi)`, "rantai menjawab 504 di lab"]) expect(noscript).toContain(x);
+    for (const x of [`memakai ${nPanggilan} per skor, atau ${tulis(nPanggilan * puncak3, 1)} per detik`, `batas bawah tiga service ${batasBawah} ms, di atas anggaran ${anggaran} ms`, `salinan boleh tertinggal ${batasUmur} detik (Asumsi)`, "rantai menjawab 504 di lab", `satu proses memakai salinannya sampai umurnya lewat ${batasUmur} detik (Asumsi desain, Tidak dijalankan)`]) expect(noscript).toContain(x);
     for (const f of banding.fitur) expect(noscript).toContain(`${f.label}: `);
     expect(coba).toContain("**Ubah satu hal:** pindah dari Latensi ke Umur data.");
   });
@@ -608,6 +641,7 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
     expect(d.baris[0]!.simpul[2]!.sub).toBe(`${tulis(xTagihan, 1)} ÷ ${tulis(xTransaksi, 1)}`);
     expect(d.baris[1]!.simpul.map((s) => s.teks)).toEqual(["Skor satu proses", "Salinan data", "Biaya di tiap ADR"]);
     expect(d.baris.map((b) => b.simpul.map((s) => s.nada))).toEqual([["biasa", "biasa", "warn"], ["good", "good", "good"]]);
+    expect(d.catatan).toBe("Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 67 (Asumsi desain), dan Tidak dijalankan di Tahap 6.");
     expect(d.baris.flatMap((b) => b.simpul).every((s) => s.teks.length <= 24)).toBe(true);
   });
   test("semua tabel GFM: lima tabel, jumlah kolom sama di header, pemisah, dan tiap baris", () => {
@@ -620,7 +654,8 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
       for (let j = i; b[j]?.startsWith("|"); j++) expect(pecahBaris(b[j]!).length, `tabel ${ke} baris ${j + 1}`).toBe(n);
     }
     expect(ke).toBe(5);
-    expect([tabelBiaya, tabelBentuk, opsi, tabelSalah, tabelBelum].map((x) => [x.length, x[0]!.length])).toEqual([[5, 4], [5, 4], [7, 7], [7, 4], [7, 3]]);
+    expect([tabelBiaya, tabelBentuk, opsi, tabelSalah, tabelBelum].map((x) => [x.length, x[0]!.length])).toEqual([[5, 4], [5, 4], [7, 7], [7, 4], [8, 3]]);
+    expect(tabelBelum[4]).toEqual(["Nilai batas tunggu Pembayaran ke skor", `p95 skor belum diukur, dan ${anggaran} ms adalah anggaran yang dibandingkan dengan p95, bukan batas tunggu`, "Belum dijadwalkan"]);
   });
   test("kartu Cek diri: lima kartu, tanya sama dengan soal di halaman", () => {
     const kartu = kartuSemua.filter((x) => x.halaman === "t6-m57");
@@ -638,13 +673,18 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
     }
     expect(coba).toContain("Judul widget menyebut tombol itu fitur. Di luar widget, fitur selalu berarti ringkasan data yang dipakai skor.");
     expect(baca("situs/lama/widgets/banding.js")).toContain("Pilih fitur, lihat siapa yang mengerjakannya");
-    expect(coba).toContain("Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu.");
+    expect(coba).toContain("Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu. Permintaan skor dari Pembayaran sama di tiap bentuk, jadi tidak ikut dihitung.");
+    expect(panggilan[lJedaNol]).toBe("# Panggilan dari client ke pintu masuk (satu POST per transaksi) sama di kedua versi dan tidak ikut dihitung di bawah.");
+    expect(badan).toContain(`dan turun ke ${jeda} ms bila ketiganya dipanggil bersamaan (Hitungan atas Asumsi, Tidak dijalankan). Jadi alasan menolaknya di ADR 67 bukan latensi.`);
+    expect(coba).toContain("Kata sesudah Asumsi menyebut asalnya: *desain* dari ADR 67, *produk* dari PRD v6, *cerita* atau *naskah* dari cerita, dan *lab* dari lab Tahap 5.");
+    // hanya kata yang diartikan di sana yang boleh mengikuti "Asumsi" di dalam kurung
+    expect([...new Set([...badan.matchAll(/\(Asumsi ([a-z]+)/g)].map((m) => m[1]!))].sort()).toEqual(["cerita", "desain", "lab", "naskah", "produk"]);
     expect(badan).toContain("Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue.");
   });
   test("himpunan nomor: ADR, Tahap, milidetik, dan detik yang disebut hanya yang punya sumber di halaman ini", () => {
     const himpunan = (pola: RegExp, teks: string): string[] => [...new Set([...teks.matchAll(pola)].map((m) => m[1]!))].sort((x, y) => angka(x) - angka(y));
     const semua = [halaman, JSON.stringify(rantaiMentah), JSON.stringify(banding)].join("\n");
-    const adr = [dari("t4-modul"), dari("t5-service"), dari("t5-onprem"), dari("t6-m53"), dari("t6-residensi"), h].map((x) => String(x.adr![0]));
+    const adr = [dari("t4-modul"), dari("t5-read-replica"), dari("t5-service"), dari("t5-onprem"), dari("t6-m53"), dari("t6-residensi"), h].map((x) => String(x.adr![0]));
     expect(himpunan(/\bADR (\d+)/g, semua)).toEqual(adr);
     expect(himpunan(/\bTahap (\d)/g, semua)).toEqual(["5", "6"]);
     expect(himpunan(/(\d+(?:,\d+)?) ms\b/g, semua)).toEqual(["0", tulis(anggaran / nPanggilan, 2), String(jeda), String(3 * jeda), String(anggaran), String(batasBawah), String(batasBawah * 2), String(p95)]);

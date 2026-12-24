@@ -59,7 +59,7 @@
       "sorot": { "rantai": ["akun", "perangkat", "riwayat", "queue"], "proses": ["skor", "salinan", "event"] },
       "catatan": {
         "rantai": "Yang dibayar tiga service, satu broker, dan 6 panggilan per skor. Datanya kecil: 620,14 byte dikirim per transaksi (Rekaman lab Tahap 5, panggilan.txt bagian D). Rupiahnya tidak dihitung.",
-        "proses": "Yang dibayar satu proses, satu salinan, dan pengisinya: paling sedikit satu event per transaksi, atau 2 × 694,4 = 1.388,8 panggilan per detik (Hitungan atas Asumsi, Tidak dijalankan). Rupiahnya tidak dihitung."
+        "proses": "Yang dibayar satu proses, satu salinan, dan pengisinya: paling sedikit satu event per transaksi. Dikirim satu per satu, itu 2 × 694,4 = 1.388,8 panggilan per detik (Hitungan atas Asumsi, Tidak dijalankan). Rupiahnya tidak dihitung."
       },
       "nada": { "rantai": "warn" }
     },
