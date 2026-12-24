@@ -273,7 +273,7 @@ describe("blok Mulai: Inti hasil-dulu, Rantai, Gejala dari naskah M55, dan angka
     expect(blokMdx("Coba")).toContain('aman="Kalau berhenti di sini, kamu sudah tahu: RPO nol dibayar dengan satu round-trip di tiap commit, dan jarak ke wilayah pasangan menentukan berapa jurnal per detik yang bisa masuk ke satu akun."');
   });
   test("Rantai: ringkas, dua baris (tiga dan dua simpul), sumber ilustrasi; baris atas dari naskah M55, baris bawah dari aturan 1 dan 5", () => {
-    expect(rantai.id).toBe("t6-m55-inti");
+    expect([rantai.id, rantai.judul]).toEqual(["t6-m55-inti", "Dari wilayah hilang ke ADR 64"]);
     expect(rantai.sumber).toEqual({ jenis: "ilustrasi", teks: "Ilustrasi dan Asumsi ADR 64" });
     expect(rantai.baris.map((b) => [b.label, b.sub])).toEqual([["Kejadian", `cerita, minggu ${barisM55[1]}`], ["ADR 64", "keputusan"]]);
     const jeda = barisM55[2]!.match(/jeda (\d,\d) detik/)![1]!;
@@ -796,7 +796,7 @@ describe("sumber eksternal bertanggal akses, label, satu kata per konsep, dan ID
 describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
   const LABEL = ["Hitungan", "Penalaran", "Tidak dijalankan", "[perlu verifikasi]", "Ilustrasi", "Asumsi", "Rekaman lab"];
   const harap: Record<string, { angka: Record<string, number>; negasi: number; label: number[] }> = {
-    Mulai: { angka: { "1": 1, [fmt(JEDA_M55, 1)]: 3, "2": 1, "3": 2, "6": 2, "12": 1, "30": 2, [fmt(neg1, 3)]: 1, [fmt(neg1, 1)]: 2, [String(HENTI)]: 3, "55": 1, "60": 1, [fmt(JEDA_M55 * neg1, 1)]: 1, [fmt(JEDA_M55 * bulat(neg1, 1), 2)]: 1, "63": 5, "64": 1, "69,4": 1, "03.40": 3 }, negasi: 10, label: [1, 0, 1, 0, 3, 3, 0] },
+    Mulai: { angka: { "1": 1, [fmt(JEDA_M55, 1)]: 3, "2": 1, "3": 2, "6": 2, "12": 1, "30": 2, [fmt(neg1, 3)]: 1, [fmt(neg1, 1)]: 2, [String(HENTI)]: 3, "55": 1, "60": 1, [fmt(JEDA_M55 * neg1, 1)]: 1, [fmt(JEDA_M55 * bulat(neg1, 1), 2)]: 1, "63": 5, "64": 1, "69,4": 1, "03.40": 3 }, negasi: 9, label: [1, 0, 1, 0, 3, 3, 0] },
     Coba: { angka: { "2": 3, "3": 1, "5": 1, "6": 3, "10": 1, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 1, "23": 1, "30": 1, [fmt(batas(3000), 1)]: 2, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 2, "50": 1, "55": 1, "6.8": 2, "69": 1, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "1.000": 2, "3.000": 3 }, negasi: 5, label: [4, 2, 0, 1, 0, 2, 1] },
     Paham: { angka: { "0,999": 1, "1": 8, [fmt(JEDA_M55, 1)]: 1, "2": 10, "5": 12, "06": 7, "8": 1, "10": 2, "11": 7, "17": 10, "23": 1, [fmt(merchant(2), 1)]: 1, [fmt(merchant(2), 3)]: 1, "30": 6, [fmt(batas(3000), 1)]: 1, "34,7": 2, [fmt(merchant(3), 3)]: 1, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(neg1, 1)]: 1, [fmt(anggaran, 1)]: 3, "46": 1, [String(HENTI)]: 3, "48": 2, "51": 1, "55": 1, "60": 1, "61": 1, "63": 1, "64": 1, "69": 2, "69,4": 1, "80": 1, "81": 1, "99,9": 1, [fmt(batas(1000), 0)]: 1, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, [fmt((HENTI / anggaran) * 100, 1)]: 1, "201": 1, [fmt(puncak(2) * NEG1, 1)]: 1, "03.40": 1, [fmt(puncak(3) * NEG1, 3)]: 1, [fmt(puncak(3) * NEG1, 1)]: 1, [fmt(puncak(2), 0)]: 1, [fmt(puncak(3), 0)]: 1, [fmt(puncak(3), 1)]: 2, "1.000": 1, "17.11": 1, "2026": 7, "3.000": 1, [titik(MENIT_30HARI)]: 1, "150.000": 1, [titik(KECEPATAN)]: 1 }, negasi: 39, label: [4, 8, 6, 3, 3, 8, 2] },
     Putuskan: { angka: { "1": 6, "2": 10, "3": 8, "4": 1, "5": 11, "6": 8, "06": 1, "7": 1, "8": 3, "10": 3, "11": 1, "12": 1, "15": 3, [fmt(0.5 * bulat(batas(3000), 1), 1)]: 1, "17": 2, "23": 1, "30": 7, [fmt(batas(3000), 1)]: 1, "34,7": 3, [fmt(bulat(merchant(3), 1), 0)]: 1, [fmt(anggaran, 1)]: 2, [String(HENTI)]: 3, "48": 6, "50": 3, "51": 1, "55": 3, "59": 2, "60": 1, "63": 1, "64": 1, "66": 1, "6.8": 2, "68": 1, "69": 2, "95": 1, [fmt(batas(1000), 0)]: 2, [fmt((bulat(merchant(3), 1) / bulat(batas(3000), 1)) * 100, 0)]: 1, "201": 1, [fmt(puncak(3) * NEG1, 1)]: 2, "6.10": 1, "6.11": 1, "1.000": 4, "2012": 2, "2026": 1, "3.000": 5 }, negasi: 59, label: [5, 5, 9, 1, 2, 10, 2] },
@@ -813,6 +813,19 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
     expect(c).toEqual(harap[nama]!.angka);
     expect((x.match(/\b(?:tidak|bukan|belum|tanpa|tak)\b/gi) ?? []).length, "negasi").toBe(harap[nama]!.negasi);
     expect(LABEL.map((l) => hitungKata(x, l)), LABEL.join(", ")).toEqual(harap[nama]!.label);
+  });
+  // Kalimat = potongan yang dipisah titik, tanda tanya, titik dua, atau baris; tabel, tag, dan impor tidak dihitung.
+  const kalimatDari = (x: string): string[] => x.split("\n").filter((b) => b.trim() && !/^(\||<|import |#|---)/.test(b)).flatMap((b) => b.replace(/^(- \[ \] |- |\d\. )/, "").split(/(?<=[.?:])\s+/)).map((k) => k.trim()).filter(Boolean);
+  test("kalimat: jumlah per blok tetap, dan tak satu kalimat pun muncul dua kali di halaman atau deskripsi", () => {
+    expect(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"].map((b) => kalimatDari(blokMdx(b)).length)).toEqual([34, 13, 92, 103, 39]);
+    const semua = [...kalimatDari(badan), ...kalimatDari(front.replace(/^\w+: /gm, ""))].filter((k) => k.split(" ").length >= 5);
+    expect(semua.filter((k, i) => semua.indexOf(k) !== i)).toEqual([]);
+  });
+  test("tiap URL di prosa sama persis dengan satu URL di Bacaan lanjut, dan kelimanya dipakai", () => {
+    const [prosa, lanjut] = badan.split("### Bacaan lanjut") as [string, string];
+    const url = (x: string): string[] => [...new Set([...x.matchAll(/\]\((https:\/\/[^)]+)\)/g)].map((m) => m[1]!))].sort();
+    expect(url(prosa)).toEqual(url(lanjut));
+    expect(url(lanjut)).toHaveLength(5);
   });
   test("tautan [[id]]: jumlah per tujuan; label nomor halaman cocok dengan registry", () => {
     const c: Record<string, number> = {};

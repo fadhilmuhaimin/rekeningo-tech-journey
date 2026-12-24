@@ -31,7 +31,7 @@ export const BARIS_MDX: string[] = [
  "<summary>Sudah tahu? Cek 3 pertanyaan</summary>",
  "1. Daftar standby sinkron berisi satu standby di wilayah yang sama dan satu di wilayah pasangan, dan satu jawaban saja sudah melepas commit. Kenapa RPO nol belum terjamin?",
  "2. Apa yang ikut membesar bila wilayah pasangan dipindah lebih jauh, dan siapa yang pertama merasakannya?",
- "3. Wilayah yang tidak terjangkau tidak bisa dimatikan dari luar. Apa yang mencegah primary lama menjawab sukses sesudah pasangannya dipromosikan?",
+ "3. Primary lama berada di wilayah yang sedang tidak terjangkau. Apa yang mencegahnya menjawab sukses sesudah pasangannya dipromosikan?",
  "Yakin dengan ketiganya? Lompat ke [[t6-m56]].",
  "</details>",
  "</Blok>",
