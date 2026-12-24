@@ -204,6 +204,8 @@ DORA adalah program riset pengiriman software. Panduannya menulis lima metrik, d
 | Change fail rate | Bagian deployment yang butuh penanganan segera sesudahnya | Instability | garis waktu dan daftar rollback |
 | Deployment rework rate | Bagian deployment tidak terencana yang terjadi karena insiden di produksi | Instability | garis waktu dan nomor insiden |
 
+Throughput di panduan itu berarti banyaknya perubahan yang sampai ke produksi dalam satu periode. Instability berarti seberapa baik deployment itu berjalan. Waktu pulih dari deployment yang gagal masuk kelompok throughput.
+
 Garis waktu perubahan sudah ada sebagai rancangan di ADR 63 ([[t6-m54]]), jadi empat dari lima metrik membaca daftar yang sama. Belum ada satu pun angka DORA Rekeningo, karena tidak ada pipeline yang dijalankan.
 
 **Per service, bukan per organisasi.** Panduan itu menulis bahwa metriknya paling cocok untuk satu aplikasi atau satu service pada satu waktu. Menggabungkannya lintas tim bisa bermasalah, karena konteksnya berbeda.

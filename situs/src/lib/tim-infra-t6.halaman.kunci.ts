@@ -64,6 +64,7 @@ export const KUNCI: Kunci[] = [
  {"t": "Katalog menolak service tanpa pemilik atau tanpa runbook. Pemeriksaannya ditaruh di pipeline golden path, sebelum deploy pertama (Asumsi desain, Tidak dijalankan).", "j": "P", "s": [["A68", "Katalog menolak service tanpa pemilik dan runbook"]]},
  {"t": "Jumlah service ikut menentukan jumlah runbook. Skor risiko yang kini satu proses milik tim Risiko ([[t6-m57]]) butuh satu pemilik dan satu kumpulan runbook. Bentuk lamanya, tiga service, butuh tiga (Penalaran).", "j": "P", "s": [["N", "Skor risiko dalam satu proses milik tim Risiko"], ["N", "Skor dipecah menjadi tiga service"]]},
  {"t": "DORA adalah program riset pengiriman software. Panduannya menulis lima metrik, dibagi dua kelompok ([DORA: software delivery performance metrics](https://dora.dev/guides/dora-metrics/), Nathen Harvey, pembaruan terakhir 5 Januari 2026, dibuka 2026-12-24, Tidak dijalankan):", "j": "", "s": [["DORA", "Nathen Harvey"], ["DORA", "Last updated: January 5, 2026"], ["6.1", "DORA adalah program riset pengiriman software"]]},
+ {"t": "Throughput di panduan itu berarti banyaknya perubahan yang sampai ke produksi dalam satu periode. Instability berarti seberapa baik deployment itu berjalan. Waktu pulih dari deployment yang gagal masuk kelompok throughput.", "j": "", "s": [["DORA", "Throughput is a measure of how many changes can move through the system over a period of time"], ["DORA", "Instability is a measure of how well the software deployments go"]]},
  {"t": "Garis waktu perubahan sudah ada sebagai rancangan di ADR 63 ([[t6-m54]]), jadi empat dari lima metrik membaca daftar yang sama. Belum ada satu pun angka DORA Rekeningo, karena tidak ada pipeline yang dijalankan.", "j": "", "s": [["6.5", "Deploy, flag, migration, dan konfigurasi ditulis ke satu garis waktu per negara"]]},
  {"t": "**Per service, bukan per organisasi.** Panduan itu menulis bahwa metriknya paling cocok untuk satu aplikasi atau satu service pada satu waktu. Menggabungkannya lintas tim bisa bermasalah, karena konteksnya berbeda.", "j": "", "s": [["DORA", "best suited for measuring one application or service at a time"], ["DORA", "blend metrics across multiple teams"], ["DORA", "doing so can be problematic"]]},
  {"t": "Angka 11 × 4 = 44 rilis per hari di [[t6-m54]] adalah jumlah seluruh organisasi (Hitungan atas Asumsi cerita). Angka itu tidak menunjukkan service mana yang lambat atau sering gagal.", "j": "H", "s": [["6.5", "11 × 4 = 44 rilis per hari"]]},
@@ -224,6 +225,8 @@ export const KUTIPAN: Record<number, string[]> = {
  "158": [
   "DORA's software delivery performance metrics",
   "Last updated: January 5, 2026",
+  "Throughput is a measure of how many changes can move through the system over a period of time",
+  "Instability is a measure of how well the software deployments go",
   "from committed to version control to deployed in production",
   "The number of deployments over a given period or the time between deployments",
   "The time it takes to recover from a deployment that fails and requires immediate intervention",
