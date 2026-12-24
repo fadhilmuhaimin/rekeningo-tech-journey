@@ -13,7 +13,7 @@ import glosarium from "../../data/glosarium.json";
 import bandingMentah from "../../lama/widgets/data/t6-tim-infra-banding.json";
 import { cekTemplat, daftarBlok } from "./blok";
 import { DataRantai } from "./rantai";
-import { KUNCI } from "./tim-infra-t6.halaman.kunci";
+import { KUNCI, KUTIPAN } from "./tim-infra-t6.halaman.kunci";
 import { BARIS_MDX, BARIS_RISET, TEKS_BANDING, TEKS_INTI } from "./tim-infra-t6.halaman.nilai";
 
 const akar = path.resolve(import.meta.dirname, "../../..");
@@ -110,6 +110,7 @@ describe("susunan, registry, dan meta", () => {
     expect(b.map((x) => x.nama)).toEqual(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"]);
     expect(b.map((x) => x.buka)).toEqual([true, true, false, false, false]);
     expect(hitung(badan, "aman=")).toBe(1);
+    expect([hitung(badan, "<details"), hitung(badan, "</details>"), hitung(badan, "{banding.fitur.map(")]).toEqual([7, 7, 1]);
   });
   test("registry: 6.10, ada, ADR 68, prasyarat, dan peran sesuai jalur naskah", () => {
     expect([reg.nomor, reg.tahap, reg.jenis, reg.ada, reg.inti]).toEqual(["6.10", 6, "tim-infra", true, true]);
@@ -403,19 +404,36 @@ describe("Inti, Rantai, Coba, dan widget", () => {
       [`primer dan sekunder dari ${N} orang`, `${rn.nama}, ${rn.orang} orang`, `primer dan sekunder dari ${S} orang`],
       [`primer dan sekunder dari ${P} orang`, `Pembayaran serta Ledger dan Tabungan, ${rp.orang} orang`, `primer dan sekunder dari ${S} orang`],
     ]);
+    for (const [k, o] of bandingMentah.opsi.entries()) {
+      expect(o.judulBaris).toEqual(["", "Yang dibangunkan lebih dulu", "Dipanggil bila runbook tidak menolong"]);
+      const tim = ["Notifikasi", "Pembayaran"][k]!;
+      expect(o.baris.map((b) => b.map((x) => x.id))).toEqual([["alert"], ["tim", "rumpun", "sre"], ["pemilik"]]);
+      expect(o.baris.flat().map((x) => x.label)).toEqual(["Alert berbunyi", `Penjaga tim ${tim}`, k ? "Penjaga rumpun Uang" : "Penjaga rumpun", "Penjaga SRE", `Pemilik: tim ${tim}`]);
+      expect([o.baris[0]![0]!.sub, o.baris[2]![0]!.sub]).toEqual([k ? "pembayaran negara ketiga gagal" : "pengiriman push berhenti", "memegang SLO dan runbook"]);
+    }
+    expect(bandingMentah.judul).toBe("Alert pukul 03.10: siapa dibangunkan di dua tim yang ukurannya berbeda");
     const c = bandingMentah.fitur.map((f) => f.catatan);
-    expect(c[0]!.notifikasi.startsWith(`${jaga(N)} waktu tiap orang terpakai jaga, di atas batas ${batas}%.`)).toBe(true);
-    expect(c[0]!.notifikasi).toContain(`dua yang tersisa jaga tiap minggu: ${jaga(N - 2)}`);
-    expect(c[0]!.pembayaran.startsWith(`${jaga(P)} waktu tiap orang terpakai jaga, di atas batas ${batas}%.`)).toBe(true);
-    expect(c[1]!.notifikasi.startsWith(`${jaga(rn.orang)}, tepat di batas.`)).toBe(true);
-    expect(c[1]!.pembayaran.startsWith(`${jaga(rp.orang)}, di bawah batas.`)).toBe(true);
-    expect(c[2]!.notifikasi.startsWith(`Tim Notifikasi 0%, dan tiap orang SRE ${jaga(S)}, di atas batas ${batas}%.`)).toBe(true);
-    expect(c[2]!.pembayaran.startsWith(`Tim Pembayaran 0%, dan orang SRE yang sama tetap ${persen(2 / S)}.`)).toBe(true);
+    const H = "Hitungan atas Asumsi cerita";
+    expect(c).toEqual([
+      {
+        notifikasi: `${jaga(N)} waktu tiap orang terpakai jaga, di atas batas ${batas}%. Saat dua orang cuti, dua yang tersisa jaga tiap minggu: ${jaga(N - 2)} (${H} dan Ilustrasi).`,
+        pembayaran: `${jaga(P)} waktu tiap orang terpakai jaga, di atas batas ${batas}%. Penjaganya mengenal service itu, karena timnya yang menulisnya (${H}, Penalaran).`,
+      },
+      {
+        notifikasi: `${jaga(rn.orang)}, tepat di batas. Primer bisa datang dari tim ${rn.tim[1]}, jadi ia memakai runbook, lalu memanggil tim ${rn.tim[0]} bila runbook tidak menolong (${H}, Tidak dijalankan).`,
+        pembayaran: `${jaga(rp.orang)}, di bawah batas. Primer bisa datang dari tim ${rp.tim[1]}, dan tim ${rp.tim[0]} dipanggil sebagai eskalasi (${H}, Tidak dijalankan).`,
+      },
+      {
+        notifikasi: `Tim Notifikasi 0%, dan tiap orang SRE ${jaga(S)}, di atas batas ${batas}%. Bebannya pindah ke lima orang lain (${H}).`,
+        pembayaran: `Tim Pembayaran 0%, dan orang SRE yang sama tetap ${persen(2 / S)}. Dua penjaga itu menerima alert dari service semua tim, jadi mereka butuh runbook untuk service yang tidak mereka tulis (${H}, Penalaran).`,
+      },
+    ]);
+    expect(S).toBe(5);
+    expect(rn.tim).toEqual(["Notifikasi", "Pelaporan"]);
     expect(bandingMentah.fitur.map((f) => f.sorot)).toEqual([
       { notifikasi: ["tim"], pembayaran: ["tim"] }, { notifikasi: ["rumpun", "pemilik"], pembayaran: ["rumpun", "pemilik"] }, { notifikasi: ["sre", "pemilik"], pembayaran: ["sre", "pemilik"] },
     ]);
     expect(bandingMentah.fitur.map((f) => (f as { nada?: unknown }).nada)).toEqual([{ notifikasi: "warn", pembayaran: "warn" }, undefined, { notifikasi: "warn", pembayaran: "warn" }]);
-    for (const x of c) for (const y of Object.values(x)) expect(y).toMatch(/\((Hitungan atas Asumsi cerita)[^()]*\)\.$/);
     // tanpa JavaScript: isi widget yang sama ditulis dari JSON yang sama
     expect(coba).toMatch(/<noscript>[\s\S]*\{banding\.fitur\.map\(\(f\) => \([\s\S]*f\.catatan\[o\.id\][\s\S]*<\/noscript>/);
   });
@@ -526,6 +544,55 @@ describe("DORA dan sumber primer", () => {
     expect(ids[i + 5]!).toBeGreaterThan(159);
     expect(mdx).not.toMatch(/R\d-\d{2,3}|keputusan \d{3,4}|PR #/);
   });
+  test("baris riset: kutipan utuh, tanggal buka, rujukan halaman dan ADR sesuai registry, dan persamaan R6-159 benar", () => {
+    for (const n of [155, 156, 157, 158]) {
+      const r = barisRiset(n);
+      expect([...r.matchAll(/"([^"]+)"/g)].map((m) => m[1]), `R6-${n}`).toEqual(KUTIPAN[n]);
+      const c = sel(r);
+      expect(c[1]).toContain(`(halaman ${reg.nomor}, ADR 68`);
+      expect(c[3]!.startsWith(`${reg.nomor}: `)).toBe(true);
+      expect(c.length).toBe(5);
+      expect([...r.matchAll(/20\d\d-\d\d-\d\d/g)].every((m) => m[0] === "2026-12-24")).toBe(true);
+    }
+    expect(sel(barisRiset(155))[4]).toBe("Tidak berubah dari R6-15 dan R6-116, dicek 2026-12-24");
+    for (const n of [15, 116]) expect(barisRiset(n)).toContain("SRE Book");
+    expect(sel(barisRiset(158))[4]).toBe("Nama kelima metrik tidak berubah dari R6-113 dan R6-122, dicek 2026-12-24");
+    for (const n of [113, 122]) expect(barisRiset(n)).toContain("deployment rework rate");
+    expect(sel(barisRiset(158))[1]).toContain("aturan 6)");
+    expect(sel(barisRiset(155))[1]).toBe("Giliran jaga: 25%, delapan orang, dua giliran per kuartal (halaman 6.10, ADR 68)");
+    expect(sel(barisRiset(155))[3]).toContain("2 insiden per shift 12 jam");
+    expect(sel(barisRiset(156))[1] + sel(barisRiset(156))[3]).toMatch(/shift 12 jam.*shift 12 jam/);
+    const r = sel(barisRiset(159));
+    expect(r[1]).toBe(`Sumber internal dan Hitungan halaman ${reg.nomor} (Asumsi)`);
+    expect(r[3]).toBe(`${reg.nomor}: tabel tim, tabel giliran per kuartal, urutan panggilan 03.10, pre-mortem, Cek diri`);
+    const [asal, hit] = r[2]!.split("Hitungan dengan skrip sendiri: ");
+    const rujuk = [...asal!.matchAll(/(\d\.\d+) (?:di branch PR-nya )?\(([^)]*)\)/g)].map((m) => [m[1], m[2]]);
+    expect(rujuk.map((x) => x[0])).toEqual(["t5-tim-infra", "t6-prd", "t6-fitur-teknis", "t6-m52", "t6-m54", "t6-m55"].map((i) => dari(i).nomor));
+    expect(rujuk.map((x) => x[1])).toEqual([
+      "aturan 7 dan 8 ADR 58: burn rate 14,4 selama 1 jam dan 6 selama 6 jam memanggil orang, giliran jaga mingguan per tim; 0,864 menit sampai alert pada kegagalan total",
+      `tabel sebelas tim, batas ${batas}%, lima metrik tiap bulan`, "pertanyaan Dewi pukul 03.10", "ADR 61 aturan 2 dan 4", "ADR 63 aturan 1 dan 4, 44 rilis per hari, M54", "ADR 64 aturan 5: failover wilayah diputuskan SRE",
+    ]);
+    expect(asal!.startsWith("Dibaca ke halamannya 2026-12-24: ")).toBe(true);
+    const butir = hit!.split("; ");
+    expect(butir.length).toBe(28);
+    for (const b of butir) {
+      const m = cocok(b, /^([\d,]+(?: [+−×÷] [\d,]+)+) = ([\d,]+)(%?)(?: \(ditulis ([\d,]+)\))?$/);
+      const t = m[1]!.split(" ");
+      const suku = [num(t[0]!)];
+      for (let i = 1; i < t.length; i += 2) {
+        const v = num(t[i + 1]!);
+        if (t[i] === "×") suku.push(suku.pop()! * v);
+        else if (t[i] === "÷") suku.push(suku.pop()! / v);
+        else suku.push(t[i] === "−" ? -v : v);
+      }
+      const h = suku.reduce((a, x) => a + x, 0) * (m[3] ? 100 : 1);
+      const des = (x: string) => (x.split(",")[1] ?? "").length;
+      expect(bulat(h, des(m[2]!)), b).toBe(num(m[2]!));
+      if (m[4]) expect(bulat(h, des(m[4])), b).toBe(num(m[4]));
+      // tiap hitungan riset juga tertulis di halaman, sebagai persamaan atau sebagai nilainya
+      expect(badan, b).toContain(m[4] ?? m[2]!);
+    }
+  });
   test("tahun, penulis, dan angka kasus Intercom sama dengan baris riset; batasnya ditulis", () => {
     const r = barisRiset(157);
     expect(r).toContain("Brian Scanlan");
@@ -560,8 +627,9 @@ describe("kunci paragraf dengan frasa sumber", () => {
   const LEWATI = ["import ", "<Blok", "</Blok", "|", "#", "<Rantai", "<WidgetLama", "<SkripLama", "<details", "</details", "<noscript", "</noscript", "<ul>", "</ul>", "{banding", "))}", "<li>", '<p class="meta"'];
   const prosa = badan.split("\n").map((l) => l.trim()).filter((l) => l && !LEWATI.some((a) => l.startsWith(a)));
   const sumber: Record<string, string> = { N: naskah, A68: barisAwal(naskah, "| 68 |"), M21: m21, SRE: barisRiset(155), WBK: barisRiset(156), ICM: barisRiset(157), DORA: barisRiset(158), "5.27": t527, "6.1": t61, "6.2": t62, "6.3": t63, "6.5": t65 };
-  test.skipIf(!KUNCI_AKTIF)("urutan dan isi tiap paragraf prosa sama dengan kuncinya", () => {
-    expect(prosa).toEqual(KUNCI.map((k) => k.t));
+  test.skipIf(!KUNCI_AKTIF)("urutan dan isi tiap paragraf prosa dan baris tabel sama dengan kuncinya", () => {
+    const tabelBaris = badan.split("\n").filter((l) => l.startsWith("| ") && !/^\|[-| ]+\|$/.test(l));
+    expect([...prosa, ...tabelBaris]).toEqual(KUNCI.map((k) => k.t));
   });
   test("tiap frasa sumber masih ada di sumbernya, tiap pilihan penulis berlabel, dan tiap paragraf punya asal", () => {
     for (const k of KUNCI) {

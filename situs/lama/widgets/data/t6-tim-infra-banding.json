@@ -6,32 +6,36 @@
       "nama": "Alert service Notifikasi · tim 4 orang",
       "baris": [
         [
-          { "id": "alert", "label": "Alert berbunyi", "sub": "pengiriman push berhenti" },
-          { "id": "pemilik", "label": "Pemilik: tim Notifikasi", "sub": "memegang SLO dan runbook" }
+          { "id": "alert", "label": "Alert berbunyi", "sub": "pengiriman push berhenti" }
         ],
         [
           { "id": "tim", "label": "Penjaga tim Notifikasi", "sub": "primer dan sekunder dari 4 orang" },
           { "id": "rumpun", "label": "Penjaga rumpun", "sub": "Notifikasi dan Pelaporan, 8 orang" },
           { "id": "sre", "label": "Penjaga SRE", "sub": "primer dan sekunder dari 5 orang" }
+        ],
+        [
+          { "id": "pemilik", "label": "Pemilik: tim Notifikasi", "sub": "memegang SLO dan runbook" }
         ]
       ],
-      "judulBaris": ["", "Yang dibangunkan lebih dulu"]
+      "judulBaris": ["", "Yang dibangunkan lebih dulu", "Dipanggil bila runbook tidak menolong"]
     },
     {
       "id": "pembayaran",
       "nama": "Alert service pembayaran · tim 5 orang",
       "baris": [
         [
-          { "id": "alert", "label": "Alert berbunyi", "sub": "pembayaran negara ketiga gagal" },
-          { "id": "pemilik", "label": "Pemilik: tim Pembayaran", "sub": "memegang SLO dan runbook" }
+          { "id": "alert", "label": "Alert berbunyi", "sub": "pembayaran negara ketiga gagal" }
         ],
         [
           { "id": "tim", "label": "Penjaga tim Pembayaran", "sub": "primer dan sekunder dari 5 orang" },
           { "id": "rumpun", "label": "Penjaga rumpun Uang", "sub": "Pembayaran serta Ledger dan Tabungan, 10 orang" },
           { "id": "sre", "label": "Penjaga SRE", "sub": "primer dan sekunder dari 5 orang" }
+        ],
+        [
+          { "id": "pemilik", "label": "Pemilik: tim Pembayaran", "sub": "memegang SLO dan runbook" }
         ]
       ],
-      "judulBaris": ["", "Yang dibangunkan lebih dulu"]
+      "judulBaris": ["", "Yang dibangunkan lebih dulu", "Dipanggil bila runbook tidak menolong"]
     }
   ],
   "fitur": [
