@@ -181,7 +181,7 @@ Failover satu mesin dikerjakan alat ([[t5-rpo-rto]], aturan 3 ADR 48). Hasil akh
 
 **OpenBao dibuka lagi.** OpenBao menyimpan kunci enkripsi tiap negara, dan unseal key membukanya tiap kali server dimulai ulang. ADR 66 memecah unseal key menjadi empat dengan ambang tiga: dua pecahan dipegang Security dan dua dipegang SRE ([[t6-residensi]], Asumsi desain). Satu tim paling banyak memberi dua pecahan, jadi selalu dibutuhkan paling sedikit satu orang Security dan satu orang SRE (Penalaran).
 
-Rumpun Platform dan SRE punya satu orang SRE yang jaga tiap minggu, tetapi ia belum tentu memegang pecahan. Dari Security tidak ada yang jaga. Naskah tidak menulis siapa dari mereka yang bisa dihubungi di luar jam kerja, jadi pertanyaan itu tetap terbuka di ADR 68.
+Rumpun Platform dan SRE punya satu orang SRE yang jaga tiap minggu, tetapi ia belum tentu memegang pecahan. Dari Security tidak ada yang jaga. Naskah tidak menulis siapa dari mereka yang bisa dihubungi di luar jam kerja. Kedua hal itu tetap terbuka di ADR 68.
 
 Menurut halaman ADR 66, pembayaran tidak menunggu pecahan itu saat wilayah hilang. Syaratnya, secret untuk service di pasangan sudah terbaca di sana (Asumsi desain). Yang menunggu adalah arsip bulan lama dan backup terenkripsi (Penalaran, Tidak dijalankan).
 
@@ -321,10 +321,11 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 
 **Yang akan merevisinya.** Naskah tidak menulis ADR yang mengubah giliran jaga sesudah ini. [[t6-adr-69]] menulis hal lain yang sengaja belum dikerjakan di Tahap 6.
 
-**Yang tetap terbuka.** Dua pertanyaan belum dijawab naskah, dan ADR ini tidak memilih jawabannya:
+**Yang tetap terbuka.** Tiga pertanyaan belum dijawab naskah, dan ADR ini tidak memilih jawabannya:
 
 1. Siapa dari empat orang Security yang bisa dihubungi di luar jam kerja, terutama pemegang dua pecahan unseal key di ADR 66?
-2. Bolehkah alat failover mengubah daftar standby sesudah failover satu mesin di ADR 64, supaya RTO 15 menit tidak menunggu SRE yang jaga?
+2. Haruskah orang SRE yang jaga memegang satu pecahan itu?
+3. Bolehkah alat failover mengubah daftar standby sesudah failover satu mesin di ADR 64, supaya RTO 15 menit tidak menunggu SRE yang jaga?
 
 ### Sengaja belum dilakukan
 

@@ -390,7 +390,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "26": 8,
         "27": 1,
         "28,6": 3,
-        "3": 12,
+        "3": 13,
         "3,3": 1,
         "3,8": 3,
         "30": 4,
@@ -654,14 +654,74 @@ describe("ADR 68", () => {
     expect([k - sre, k - sec]).toEqual([1, 1]);
     sekali(`ADR 66 memecah unseal key menjadi ${m[1]} dengan ambang ${m[2]}: ${m[3]} pecahan dipegang Security dan ${m[4]} dipegang SRE ([[t6-residensi]], Asumsi desain).`);
     sekali("jadi selalu dibutuhkan paling sedikit satu orang Security dan satu orang SRE (Penalaran)");
-    // yang belum diputuskan: dua pertanyaan bernomor, tanpa rotasi Security karangan
+    // yang belum diputuskan: tiga pertanyaan bernomor, tanpa rotasi Security karangan
     const buka = putuskan.split("**Yang tetap terbuka.**")[1]!.split("### Sengaja")[0]!.split("\n").filter((l) => /^\d\. /.test(l));
-    expect(buka.length).toBe(2);
+    expect(buka.length).toBe(3);
     expect(buka[0]).toMatch(/^1\. Siapa dari empat orang Security yang bisa dihubungi di luar jam kerja.*ADR 66\?$/);
-    expect(buka[1]).toBe(`2. Bolehkah alat failover mengubah daftar standby sesudah failover satu mesin di ADR 64, supaya RTO ${rto} menit tidak menunggu SRE yang jaga?`);
+    expect(buka[1]).toBe("2. Haruskah orang SRE yang jaga memegang satu pecahan itu?");
+    expect(buka[2]).toBe(`3. Bolehkah alat failover mengubah daftar standby sesudah failover satu mesin di ADR 64, supaya RTO ${rto} menit tidak menunggu SRE yang jaga?`);
     expect(naskah).not.toMatch(/unseal|pecahan kunci/i);
     sekali("Siapa yang bisa dihubungi di luar jam kerja tetap terbuka.");
     expect(badan).not.toMatch(/Security (punya|memakai) rotasi|penjaga Security/i);
+  });
+  test("kalimat berpelaku, berarah, dan berbilangan kata di ADR 68, Paham, dan Cek diri cocok dengan nilai naskah dan sumber (tinjauan 1749)", () => {
+    const K = (n: number): string => ["nol", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan"][n]!;
+    const Kap = (n: number): string => K(n)[0]!.toUpperCase() + K(n).slice(1);
+    const cuti = m21.includes("Dua orang cuti") ? 2 : NaN, beruntun = m21.includes("tiga minggu beruntun") ? 3 : NaN;
+    const kecil = RUMPUN[3]!, ps = RUMPUN[4]!.nama, S = orang("SRE"), N = orang("Notifikasi"), aman = orang("Security");
+    expect(kecil.orang).toBe(Math.min(...RUMPUN.map((r) => r.orang)));
+    const metrik = barisRiset(158).match(/deployment rework rate/g)!.length > 0 ? 5 : NaN;
+    const kalimat = [
+      // siapa lebih dulu, siapa cadangan
+      `Tiap minggu ada primer, yang menerima panggilan lebih dulu, dan sekunder, yang mengambilnya bila primer tidak menjawab. Waktu jaga paling banyak ${batas}% per orang (Asumsi)`,
+      "jadi panggilan sampai ke primer rumpun Uang minggu itu.",
+      `primer memanggil rumpun ${ps}. ADR 64 menyerahkan kedua keputusan itu kepada SRE`,
+      "Yang bertambah adalah sekunder. Harganya, primer juga menerima panggilan untuk service tim sebelah (Penalaran).",
+      "| Panggilan pindah ke sekunder sesudah 5 menit | Tidak ada alat jaga yang dipasang | Latihan memanggil dengan primer yang sengaja diam |",
+      "- Saat primer menerima panggilan untuk service tim lain tanpa runbook.",
+      "- [ ] Panggilan yang tidak dijawab pindah ke sekunder, dan perpindahan itu pernah dilatih.",
+      // batas sumber: arah dan bilangan
+      `Paling sedikit ${operasi}% waktu dipakai untuk engineering, dan dari sisanya tidak lebih dari ${batas}% untuk jaga.`,
+      `tim di satu lokasi butuh paling sedikit ${K(minimum)} orang untuk jaga 24 jam. Untuk dua lokasi, buku itu menulis ${K(duaLokasi)} orang per tim sebagai "reasonable minimum"`,
+      "Karena itu ukuran timnya sebaiknya membuat tiap engineer jaga paling sedikit satu atau dua kali per kuartal.",
+      `${K(minimum)} orang adalah minimum untuk satu lokasi, jadi satu orang cadangan menjadikannya ${K(minimum + 1)}`,
+      `Rumpun ${kecil.nama} berisi ${K(kecil.orang)} orang. Ia tepat di minimum buku pertama dan ${K(minimum + 1 - kecil.orang)} orang di bawah saran buku kedua`,
+      `Workbook menyarankan shift paling lama ${shiftM[2]} jam bila rotasi menerima satu panggilan atau lebih per hari. Giliran satu minggu di aturan 2 lalu perlu dibagi.`,
+      // ADR 68
+      `Di minggu 21 ${K(N - cuti)} orang menjaga ${K(beruntun)} minggu beruntun (Ilustrasi).`,
+      `Ia juga meminta ${K(metrik)} metrik DORA per service tiap bulan`,
+      "Latihan failover dan tinjauan SLO oleh SRE di aturan yang sama tetap berlaku.",
+      `| Cara kerja | Tiap tim punya primer dan sekunder sendiri. Usul Raka menambah satu orang per tim | ${Kap(S)} orang SRE menerima alert dari semua service (usul Bayu) | Satu rotasi untuk seluruh organisasi | Dua lokasi berjauhan membagi 24 jam, jadi tiap lokasi jaga siang hari | Dua tim yang berdekatan berbagi satu primer dan satu sekunder |`,
+      "3. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Pemilik dipanggil sebagai eskalasi, dan pemilik juga yang mengerjakan perbaikan sesudah insiden.",
+      "4. Katalog menolak service tanpa pemilik atau tanpa runbook. Alert baru di service lama juga butuh runbook sebelum boleh membangunkan orang (Asumsi desain).",
+      `5. Insiden keamanan masuk lewat rumpun ${ps}, lalu Security dipanggil sebagai eskalasi. ${Kap(aman)} orang Security tidak punya rotasi sendiri (Asumsi).`,
+      `6. ${Kap(metrik)} metrik DORA dilaporkan per service tiap bulan ke tim pemiliknya.`,
+      `7. Tiap rumpun mencatat dua ukuran jaga tiap bulan: insiden per shift ${shiftM[2]} jam dan jam operasi per orang.`,
+      `- **A ditolak** karena tidak satu pun tim mencapai ${batas}%, dengan atau tanpa usul Raka.`,
+      `- **B ditolak** karena bebannya hanya pindah: tiap orang SRE jaga ${persen(2 / S)}. ${Kap(S)} orang juga di bawah minimum ${K(minimum)} di SRE Book.`,
+      "- **C ditolak** karena tiap orang jaga kurang dari satu kali per kuartal,",
+      `1. Rumpun ${kecil.nama} melewati ${batas}% begitu ada yang cuti.`,
+      "Pencegahannya aturan 2, yang di minggu biasa menaruh satu penjaga dari tiap tim.",
+      "karena orang lain yang bangun, jadi alert itu tidak diperbaiki. Pencegahannya aturan 3 dan 7.",
+      "Membuka OpenBao juga menunggu paling sedikit satu dari mereka.",
+      // orang tertentu
+      "Satu tim paling banyak memberi dua pecahan",
+      `Rumpun ${ps} punya satu orang SRE yang jaga tiap minggu, tetapi ia belum tentu memegang pecahan. Dari Security tidak ada yang jaga. Naskah tidak menulis siapa dari mereka yang bisa dihubungi di luar jam kerja. Kedua hal itu tetap terbuka di ADR 68.`,
+      "Tiga pertanyaan belum dijawab naskah, dan ADR ini tidak memilih jawabannya:",
+      "terutama pemegang dua pecahan unseal key di ADR 66?",
+      // Cek diri dan daftar review
+      `**1.** Tim Merchant berisi ${K(orang("Merchant"))} orang dan mendapat satu orang baru.`,
+      `**2.** ${Kap(cuti)} orang di tim Notifikasi cuti ${K(beruntun)} minggu sesudah ADR 68 berlaku. Berapa giliran untuk tiap orang yang tersisa di rumpun, dan berapa giliran untuk ${K(N - cuti)} orang itu sebelum ADR 68?`,
+      `${Kap(beruntun)} minggu berisi ${beruntun} × 2 = ${beruntun * 2} giliran.`,
+      `Sebelumnya ${K(N - cuti)} orang membagi ${K(beruntun * 2)} giliran itu, jadi ${K((beruntun * 2) / (N - cuti))} giliran tiap orang (Hitungan atas Ilustrasi).`,
+      `Rumpun tetap melewati ${batas}% saat ${K(cuti)} orang cuti.`,
+      `Rumpun ${ps} dipanggil bila sebabnya di luar rumpun Uang, misalnya wilayah negara itu hilang`,
+      `- [ ] Jadwal jaga menaruh primer dan sekunder dari dua tim di minggu biasa, dan selalu satu orang SRE di rumpun ${ps}.`,
+    ];
+    for (const k of kalimat) sekali(k);
+    expect((2 / (kecil.orang - cuti)) * 100).toBeGreaterThan(batas);
+    expect((beruntun * 2) / (kecil.orang - cuti)).toBe(1); // satu giliran tiap orang bila dibagi rata (aturan 2, minggu dengan cuti)
+    expect(sel(barisRiset(158))[3]).toBe("6.10: tabel lima metrik, per service, tiga dari tujuh jebakan, dan apa yang tidak diukur");
   });
   test("status mengganti aturan 8 ADR 58, dibaca ke halaman 5.27; aturan DORA mengikuti aturan 4 ADR 61", () => {
     expect(t527).toContain("8. Giliran jaga mingguan per tim. SRE melatih failover tiap bulan dan memegang tinjauan SLO");
