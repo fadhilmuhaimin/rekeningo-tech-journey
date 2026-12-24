@@ -589,6 +589,8 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
     expect(badan).toContain("Arti Ilustrasi, Asumsi, Rekaman lab, dan Tidak dijalankan ada di [Label sumber](/cara-pakai/#label-sumber).");
     expect(tabelDari(badan, "| | A. Semua saldo")[6]![1]).toBe("Hitungan atas Ilustrasi");
     expect(hitung(badan, "Rekaman lab")).toBe(4);
+    expect(badan).toContain("Rekaman lab Tahap 2 dan 5 untuk aturan jumlah nol dan referensi unik. Saga Tidak dijalankan |");
+    expect(hitung(badan, "Satu jurnal memuat rupiah dan uang negara kedua, dan jumlah semua postingnya 0.")).toBe(2);
   });
   test("kalimat penentu: arti yang terbalik bila satu kata diganti", () => {
     for (const k of [
