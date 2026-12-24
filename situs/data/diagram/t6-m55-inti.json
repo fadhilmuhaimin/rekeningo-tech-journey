@@ -1,0 +1,47 @@
+{
+  "id": "t6-m55-inti",
+  "judul": "Dari wilayah hilang ke ADR 64",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Asumsi ADR 64"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 12",
+      "simpul": [
+        {
+          "teks": "Wilayah hilang",
+          "sub": "Selasa 03.40, negara pertama",
+          "nada": "warn"
+        },
+        {
+          "teks": "Pasangan tertinggal",
+          "sub": "jeda 1,5 detik"
+        },
+        {
+          "teks": "±63 transaksi hilang",
+          "sub": "sudah dijawab sukses",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 64",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "Commit menunggu pasangan",
+          "sub": "sebelum app dijawab",
+          "nada": "good"
+        },
+        {
+          "teks": "SRE memutuskan pindah",
+          "sub": "primary lama ditahan dulu",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 64 (Asumsi): tidak satu pun dijalankan di lab."
+}
