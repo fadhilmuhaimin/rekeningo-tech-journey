@@ -634,7 +634,7 @@
   "d": "Lima ukuran kinerja pengiriman software dari penelitian DORA: change lead time, deployment frequency, failed deployment recovery time, change fail rate, dan deployment rework rate.",
   "b": "t6-tim-infra",
   "n": "6.10 Tim dan infra Tahap 6",
-  "u": null,
+  "u": "/tahap-6/tim-infra/",
   "s": "istilah-dora",
   "h": null
  },
@@ -1948,7 +1948,7 @@
   "d": "Kelompok beberapa tim yang berbagi satu rotasi on-call, jadi orang dalam rotasi lebih banyak daripada satu tim. Ini nama pilihan Rekeningo, bukan istilah baku.",
   "b": "t6-tim-infra",
   "n": "6.10 Tim dan infra Tahap 6",
-  "u": null,
+  "u": "/tahap-6/tim-infra/",
   "s": "istilah-rumpun-jaga",
   "h": "/istilah/rumpun-jaga/"
  },

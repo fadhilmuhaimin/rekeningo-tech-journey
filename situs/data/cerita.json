@@ -5323,9 +5323,9 @@
         "t6-m57",
         "t5-tim-infra"
       ],
-      "menit": 20,
-      "ada": false,
-      "nomor": "6.10"
+      "ada": true,
+      "nomor": "6.10",
+      "menit": 20
     },
     {
       "id": "t6-adr-69",

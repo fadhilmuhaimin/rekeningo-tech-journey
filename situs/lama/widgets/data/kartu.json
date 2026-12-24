@@ -4600,6 +4600,46 @@
   "jawab": "Sesudah rilis dihentikan, user yang sudah menerima versi baru tetap di versi itu (dokumentasi Google Play, Tidak dijalankan). Server tetap harus melayani app lama, dan sakelar mematikan fitur tanpa rilis app (Penalaran)."
  },
  {
+  "id": "t6-tim-infra-1",
+  "halaman": "t6-tim-infra",
+  "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+  "url": "tahap-6/tim-infra/",
+  "tanya": "Tim Merchant berisi lima orang dan mendapat satu orang baru. Berapa persen waktu jaga tiap orang bila tim itu menjaga sendiri dengan primer dan sekunder, dan berapa orang yang masih kurang?",
+  "jawab": "2 ÷ 6 = 33,3%, masih di atas 25%. Batas itu butuh delapan orang, jadi masih kurang dua (Hitungan atas Asumsi cerita)."
+ },
+ {
+  "id": "t6-tim-infra-2",
+  "halaman": "t6-tim-infra",
+  "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+  "url": "tahap-6/tim-infra/",
+  "tanya": "Dua orang di tim Notifikasi cuti tiga minggu sesudah ADR 68 berlaku. Berapa giliran untuk tiap orang yang tersisa di rumpun, dan berapa giliran untuk dua orang itu sebelum ADR 68?",
+  "jawab": "Tiga minggu berisi 3 × 2 = 6 giliran. Rumpun menyisakan 8 − 2 = 6 orang, jadi satu giliran tiap orang, atau 2 ÷ 6 = 33,3% waktu. Sebelumnya dua orang membagi enam giliran itu, jadi tiga giliran tiap orang (Hitungan atas Ilustrasi). Rumpun tetap melewati 25% saat dua orang cuti. Pre-mortem butir 1 menulis pencegahannya."
+ },
+ {
+  "id": "t6-tim-infra-3",
+  "halaman": "t6-tim-infra",
+  "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+  "url": "tahap-6/tim-infra/",
+  "tanya": "Semua pembayaran negara ketiga gagal pukul 03.10. Siapa yang dipanggil lebih dulu, dan kapan rumpun Platform dan SRE ikut dipanggil?",
+  "jawab": "Primer rumpun Uang, yang dibaca dari katalog lewat pemilik service, yaitu tim Pembayaran. Rumpun Platform dan SRE dipanggil bila sebabnya di luar rumpun Uang, misalnya wilayah negara itu hilang (rancangan, Tidak dijalankan)."
+ },
+ {
+  "id": "t6-tim-infra-4",
+  "halaman": "t6-tim-infra",
+  "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+  "url": "tahap-6/tim-infra/",
+  "tanya": "Rotasi 53 orang hanya memakai 3,8% waktu tiap orang. Kenapa ADR 68 menolaknya?",
+  "jawab": "Tiap orang mendapat 26 ÷ 53 = 0,5 giliran per kuartal (Hitungan atas Asumsi cerita). Buku SRE menyarankan paling sedikit satu atau dua kali, supaya orang tetap mengenal produksi."
+ },
+ {
+  "id": "t6-tim-infra-5",
+  "halaman": "t6-tim-infra",
+  "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+  "url": "tahap-6/tim-infra/",
+  "tanya": "Laporan bulanan menulis satu angka deployment frequency untuk seluruh Rekeningo. Apa yang hilang dari angka itu?",
+  "jawab": "Service mana yang lambat atau sering gagal. Panduan DORA menulis metriknya paling cocok untuk satu service pada satu waktu, dan menggabungkannya lintas tim bisa bermasalah karena konteksnya berbeda."
+ },
+ {
   "id": "D4c-1",
   "halaman": "D4c",
   "judul": "Studi desain: laporan lapangan offline",

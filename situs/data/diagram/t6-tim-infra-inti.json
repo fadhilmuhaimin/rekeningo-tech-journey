@@ -1,0 +1,52 @@
+{
+  "id": "t6-tim-infra-inti",
+  "judul": "Dari jaga per tim ke ADR 68",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Hitungan atas Asumsi cerita"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 21",
+      "simpul": [
+        {
+          "teks": "Tim 4 orang",
+          "sub": "Notifikasi, jaga sendiri"
+        },
+        {
+          "teks": "2 orang cuti",
+          "sub": "dua orang tersisa",
+          "nada": "warn"
+        },
+        {
+          "teks": "3 minggu beruntun",
+          "sub": "dua orang yang sama",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 68",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "5 rumpun jaga",
+          "sub": "dua tim tiap rumpun",
+          "nada": "good"
+        },
+        {
+          "teks": "Primer, sekunder",
+          "sub": "berganti tiap minggu",
+          "nada": "good"
+        },
+        {
+          "teks": "Paling banyak 25%",
+          "sub": "waktu jaga per orang",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 68: 25% dihitung dari jumlah orang di naskah (Hitungan atas Asumsi cerita), dan rotasinya Tidak dijalankan."
+}

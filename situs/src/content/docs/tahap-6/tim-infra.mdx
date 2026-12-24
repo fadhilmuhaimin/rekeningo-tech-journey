@@ -1,0 +1,372 @@
+---
+title: "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68"
+description: Minggu 21. Dua orang di tim Notifikasi menjaga tiga minggu beruntun, dan satu meminta keluar dari rotasi. ADR 68 membentuk lima rumpun jaga, mencatat pemilik tiap service, dan menulis kapan pilihan ini salah.
+---
+import Blok from "../../../components/Blok.astro";
+import Rantai from "../../../components/Rantai.astro";
+import WidgetLama from "../../../components/WidgetLama.astro";
+import SkripLama from "../../../components/SkripLama.astro";
+import intiDiagram from "../../../../data/diagram/t6-tim-infra-inti.json";
+import banding from "../../../../lama/widgets/data/t6-tim-infra-banding.json";
+
+<p class="meta">Baca 17 menit · coba 3 menit · Prasyarat: [[t6-m57]], [[t5-tim-infra]] · Jalur inti</p>
+
+<Blok nama="Mulai" buka>
+
+## Inti
+
+Dua tim kecil berbagi satu giliran jaga, supaya tiap panggilan punya cadangan.
+
+<Rantai data={intiDiagram} ringkas />
+
+Tim Notifikasi berempat menjaga bergantian tiap minggu. Dua orang cuti, dan dua orang yang tersisa menjaga tiga minggu beruntun (Ilustrasi, [Label sumber](/cara-pakai/#label-sumber)).
+
+ADR 68 membentuk lima rumpun jaga, yaitu kelompok dua tim yang berbagi satu giliran. Tiap minggu ada primer, yang menerima panggilan lebih dulu, dan sekunder, yang mengambilnya bila primer tidak menjawab. Waktu jaga paling banyak 25% per orang (Hitungan atas Asumsi cerita), dan rotasinya Tidak dijalankan.
+
+### Kejadian
+
+Minggu 21 Tahap 6. Tim Notifikasi berisi empat orang. Tiap minggu dua di antaranya jaga, satu sebagai primer dan satu sebagai sekunder.
+
+Dua orang cuti pada waktu yang sama. Dua orang yang tersisa menjaga tiga minggu beruntun, lalu satu dari mereka meminta keluar dari rotasi.
+
+Raka mengusulkan satu orang tambahan untuk tiap tim. Bayu mengusulkan tim SRE menjaga semuanya.
+
+Dewi masih menyimpan pertanyaannya dari minggu 1: siapa yang dibangunkan bila pembayaran negara ketiga gagal pukul 03.10 ([[t6-fitur-teknis]])? Halaman ini menjawabnya.
+
+*Angka cerita (Ilustrasi):* minggu 21, dua orang cuti, dan tiga minggu beruntun berasal dari naskah, bukan dari catatan jaga sungguhan. Jumlah orang tiap tim adalah Asumsi cerita ([[t6-prd]]).
+
+*Dua istilah di cerita:* rotasi adalah urutan orang yang bergantian jaga. Panggilan adalah alert yang membangunkan penjaga lewat HP-nya.
+
+<details class="question">
+<summary>Sudah tahu? Cek 3 pertanyaan</summary>
+
+1. Buku SRE Google membatasi waktu jaga seorang SRE. Berapa batasnya, dan berapa orang yang dibutuhkan satu rotasi dengan primer dan sekunder di satu lokasi?
+2. Satu service gagal pukul 03.10. Dari mana kamu tahu siapa yang dipanggil lebih dulu dan siapa sesudahnya?
+3. Satu wilayah hilang 47 menit. Kenapa waktu pulihnya tidak masuk failed deployment recovery time?
+
+Yakin dengan ketiganya? Lompat ke [[t6-adr-69]].
+
+</details>
+
+</Blok>
+
+<Blok nama="Coba" buka aman="Kalau berhenti di sini, kamu sudah bisa menghitung waktu jaga: jumlah penjaga tiap minggu dibagi jumlah orang di rotasi.">
+
+Waktu jaga per orang adalah jumlah penjaga tiap minggu dibagi jumlah orang di rotasi. Penjaganya dua, primer dan sekunder, dan keduanya dihitung penuh (Asumsi). Pembandingnya 25%, batas untuk waktu seorang SRE di buku SRE Google ([SRE Book, bab 11](https://sre.google/sre-book/being-on-call/), dibuka 2026-12-24).
+
+Halaman ini tidak punya Rekaman lab, karena Tahap 6 tidak punya lab. Dua label turunan dipakai, dan masing-masing berdampingan dengan salah satu dari lima label sumber:
+
+- **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.
+- **Penalaran:** kesimpulan dari sumber atau angka di halaman, bukan hasil ukuran. Penalaran tanpa label lain berarti Tidak dijalankan.
+
+<details class="question">
+<summary>Tebak dulu: usul Raka menambah satu orang di tiap tim, jadi sebelas orang baru. Berapa dari sebelas tim yang waktu jaganya turun ke paling banyak 25%?</summary>
+
+Tidak satu pun. Tim berisi 4, 5, dan 6 orang menjadi 5, 6, dan 7 orang. Waktu jaganya 2 ÷ 5 = 40%, 2 ÷ 6 = 33,3%, dan 2 ÷ 7 = 28,6% (Hitungan atas Asumsi cerita).
+
+Supaya 2 ÷ n paling banyak 25%, satu rotasi butuh n = 8 orang. Delapan orang di tiap tim berarti 11 × 8 = 88 orang, yaitu 88 − 53 = 35 orang tambahan, bukan 11.
+
+</details>
+
+Usul Bayu ada di widget. Pilih satu pengaturan jaga, lalu lihat siapa yang dibangunkan di dua tim yang ukurannya berbeda. Judul widget menyebut tiap pengaturan jaga itu fitur.
+
+<WidgetLama nama="banding" src="data/t6-tim-infra-banding.json" />
+
+**Ubah satu hal:** ganti pengaturan jaga di widget. Orang yang dibangunkan berpindah, dan persen waktu jaga di kedua sisi ikut berubah.
+
+<noscript>
+<p>Tanpa JavaScript widget perbandingan tidak tampil. Berikut isi tiap pengaturan jaga untuk kedua alert.</p>
+<ul>
+{banding.fitur.map((f) => (
+<li><strong>{f.label}.</strong> {banding.opsi.map((o) => `${o.nama}: ${f.catatan[o.id]}`).join(" ")}</li>
+))}
+</ul>
+</noscript>
+
+</Blok>
+
+<Blok nama="Paham">
+
+### Yang dikira
+
+Dua dugaan muncul di minggu itu (Ilustrasi). Raka mengira tim Notifikasi kekurangan satu orang, dan tim lain akan menyusul. Bayu mengira jaga adalah pekerjaan tim yang memegang SLO, yaitu SRE.
+
+Kedua usul memindahkan atau menambah orang. Ukuran satu rotasi tidak dihitung di keduanya (Penalaran).
+
+### Yang sebenarnya
+
+Cuti hanya memperlihatkan masalahnya. Sebelum ada yang cuti, tiap orang di tim Notifikasi sudah jaga 2 ÷ 4 = 50% waktunya. Dengan dua orang tersisa, hasilnya 2 ÷ 2 = 100% selama tiga minggu (Hitungan atas Asumsi cerita dan Ilustrasi).
+
+Tabel ini membagi 53 orang dan menghitung dua cara menjaga. Jumlah orang adalah Asumsi cerita ([[t6-prd]]), jadi tiap persennya Hitungan atas Asumsi cerita:
+
+| Tim | Orang | Dijaga tim sendiri | Rumpun jaga (ADR 68) | Dijaga per rumpun |
+|---|---|---|---|---|
+| Pembayaran | 5 | 2 ÷ 5 = 40% | Uang | 2 ÷ 10 = 20% |
+| Ledger dan Tabungan | 5 | 2 ÷ 5 = 40% | Uang | 2 ÷ 10 = 20% |
+| Merchant | 5 | 2 ÷ 5 = 40% | Merchant dan Akun | 2 ÷ 10 = 20% |
+| Akun | 5 | 2 ÷ 5 = 40% | Merchant dan Akun | 2 ÷ 10 = 20% |
+| Risiko | 5 | 2 ÷ 5 = 40% | Risiko dan Wilayah | 2 ÷ 10 = 20% |
+| Wilayah | 5 | 2 ÷ 5 = 40% | Risiko dan Wilayah | 2 ÷ 10 = 20% |
+| Notifikasi | 4 | 2 ÷ 4 = 50% | Notifikasi dan Pelaporan | 2 ÷ 8 = 25% |
+| Pelaporan | 4 | 2 ÷ 4 = 50% | Notifikasi dan Pelaporan | 2 ÷ 8 = 25% |
+| Platform | 6 | 2 ÷ 6 = 33,3% | Platform dan SRE | 2 ÷ 11 = 18,2% |
+| SRE | 5 | 2 ÷ 5 = 40% | Platform dan SRE | 2 ÷ 11 = 18,2% |
+| Security | 4 | 2 ÷ 4 = 50% | di luar rumpun | dipanggil sebagai eskalasi |
+
+Lima rumpun berisi 10 + 10 + 10 + 8 + 11 = 49 orang, dan 49 + 4 orang Security = 53. Tiap minggu 11 × 2 = 22 orang jaga bila tiap tim menjaga sendiri. Dengan lima rumpun, jumlahnya 5 × 2 = 10 orang (Hitungan atas Asumsi cerita).
+
+**Rumpun menambah cadangan, bukan mengurangi waktu jaga.** ADR 58 memakai satu penjaga per tim tiap minggu ([[t5-tim-infra]]). Di delapan tim produk sekarang itu 1 ÷ 5 = 20% atau 1 ÷ 4 = 25%, sama dengan hitungan rumpun (Hitungan atas Asumsi cerita).
+
+Yang bertambah adalah sekunder, tanpa menambah waktu jaga. Harganya, primer juga menerima panggilan untuk service tim sebelah (Penalaran).
+
+### Dari mana angka 25% dan delapan orang
+
+Buku SRE Google menulis aturan ini untuk tim SRE-nya. Paling sedikit 50% waktu dipakai untuk engineering, dan dari sisanya tidak lebih dari 25% untuk jaga. Dengan dua orang jaga bersamaan dan giliran satu minggu, tim di satu lokasi butuh paling sedikit delapan orang untuk jaga 24 jam. Untuk dua lokasi, buku itu menulis enam orang per tim sebagai "reasonable minimum", minimum yang wajar ([SRE Book, bab 11](https://sre.google/sre-book/being-on-call/), dibuka 2026-12-24, Tidak dijalankan).
+
+Buku lanjutannya menghitung cuti. Menurut pengalaman penulisnya, delapan orang adalah minimum untuk satu lokasi, jadi satu orang cadangan menjadikannya sembilan ([SRE Workbook, bab On-Call](https://sre.google/workbook/on-call/), dibuka 2026-12-24, Tidak dijalankan). Rumpun Notifikasi dan Pelaporan berisi delapan orang. Ia tepat di minimum buku pertama dan satu orang di bawah saran buku kedua (Hitungan atas Asumsi cerita).
+
+Kedua buku ditulis terutama dari pengalaman Google. Bab 11 sendiri menulis bahwa pendekatannya mungkin tidak langsung berlaku di semua konteks. Rekeningo memakai 25% untuk semua orang di rotasi, bukan hanya SRE (Asumsi, [[t6-prd]]).
+
+### Rotasi juga punya batas atas
+
+Rotasi yang terlalu besar membuat orang jarang menyentuh produksi. Buku yang sama menulis bahwa celah pengetahuan lalu baru terlihat saat insiden. Karena itu ukuran timnya sebaiknya membuat tiap engineer jaga paling sedikit satu atau dua kali per kuartal.
+
+Satu kuartal berisi 13 minggu, jadi ada 13 × 2 = 26 giliran untuk dibagi (Hitungan atas Asumsi cerita):
+
+| Rotasi | Orang | Waktu jaga | Giliran per orang per kuartal |
+|---|---|---|---|
+| SRE menjaga semuanya | 5 | 2 ÷ 5 = 40% | 26 ÷ 5 = 5,2 |
+| Rumpun terkecil | 8 | 2 ÷ 8 = 25% | 26 ÷ 8 = 3,3 |
+| Tiga rumpun | 10 | 2 ÷ 10 = 20% | 26 ÷ 10 = 2,6 |
+| Rumpun terbesar | 11 | 2 ÷ 11 = 18,2% | 26 ÷ 11 = 2,4 |
+| Batas atas ADR 68 | 13 | 2 ÷ 13 = 15,4% | 26 ÷ 13 = 2,0 |
+| Semua orang bergilir | 53 | 2 ÷ 53 = 3,8% | 26 ÷ 53 = 0,5 |
+
+Batas 13 orang berasal dari naskah (Asumsi). Di tabel, batas itu tepat memberi dua giliran per kuartal. Rotasi 53 orang memberi kurang dari satu, di bawah saran buku itu.
+
+### Siapa dibangunkan pukul 03.10
+
+Ini jawaban untuk Dewi. Andai semua pembayaran di negara ketiga gagal mulai pukul 03.10 (Ilustrasi), urutannya seperti ini. Semuanya rancangan, Tidak dijalankan:
+
+1. **Alert berbunyi.** SLO pembayaran 99,9% dihitung per negara dan dimiliki tim Pembayaran ([[t6-m54]]). Pada kegagalan total, alert ADR 58 berbunyi sesudah 0,864 menit, atau ±52 detik ([[t5-tim-infra]], Hitungan atas Asumsi).
+2. **Katalog menunjuk rumpun.** Service catalog mencatat pemiliknya tim Pembayaran dan rumpunnya Uang, jadi panggilan sampai ke primer rumpun Uang minggu itu.
+3. **Primer menjawab.** Buku SRE menulis 5 menit sebagai nilai umum untuk service yang dipakai user langsung. Bila primer tidak menjawab dalam 5 menit, panggilan pindah ke sekunder (Asumsi desain).
+4. **Runbook dibuka.** Runbook adalah langkah tertulis untuk satu alert, beserta syarat kapan orang lain dipanggil.
+5. **Pemilik dipanggil bila runbook tidak menolong.** Itu eskalasi: tim Pembayaran untuk gateway, atau tim Ledger dan Tabungan untuk ledger.
+6. **Rumpun lain dipanggil bila sebabnya di luar rumpun Uang.** Bila wilayah negara itu hilang, primer memanggil rumpun Platform dan SRE, karena ADR 64 menyerahkan keputusan failover wilayah kepada SRE ([[t6-m55]]).
+
+Primer yang menjawab tepat di batas 5 menit mulai bekerja 0,864 + 5 = 5,864 menit sesudah kegagalan mulai. Sampai saat itu sudah terpakai 5,864 ÷ 43,2 = 13,6% anggaran kegagalan 30 hari di negara itu (Hitungan atas Asumsi).
+
+**Kegagalan kecil tidak membangunkan siapa pun.** Di M54 2,0% pembayaran gagal selama 22 menit. SLO 99,9% menerima 0,1% kegagalan, jadi anggaran habis 2,0 ÷ 0,1 = 20 kali lebih cepat selama itu.
+
+Rata-ratanya di jendela 1 jam 20 × 22 ÷ 60 = 7,3, di bawah ambang 14,4 di ADR 58. Di jendela 6 jam hasilnya 20 × 22 ÷ 360 = 1,2, di bawah ambang 6. Keduanya dihitung tanpa kegagalan lain di jendela itu (Hitungan atas Ilustrasi).
+
+Kejadian seperti itu terbaca di laporan anggaran dan garis waktu perubahan, bukan lewat panggilan malam. Naskah tidak menulis siapa yang membacanya lebih dulu.
+
+### Rumpun menjaga, tim pemilik memperbaiki
+
+Rumpun hanya mengubah siapa yang bangun. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Tim itu juga yang memperbaiki sebabnya pada jam kerja.
+
+Buku SRE menulis bahwa umum bagi dua tim yang berkaitan untuk menjadi sekunder satu sama lain. Itu untuk tim yang tidak mutlak butuh sekunder khusus. Workbook menyarankan satu entri playbook, padanan runbook di halaman ini, untuk tiap alert. Isinya usang secepat produksi berubah (keduanya dibuka 2026-12-24, Tidak dijalankan).
+
+Service catalog dari ADR 61 ([[t6-m52]]) menyimpan hubungan itu. Contoh satu entri (Ilustrasi):
+
+| Isi entri | Service pembayaran | Dipakai untuk |
+|---|---|---|
+| Pemilik | tim Pembayaran, dipimpin Nadia | eskalasi dan perbaikan |
+| Rumpun jaga | Uang | memilih primer dan sekunder minggu ini |
+| SLO | 99,9% per 30 hari di tiap negara (Asumsi produk) | ambang alert |
+| Runbook | satu tautan untuk tiap alert | langkah pertama primer |
+| Produk data | event pembayaran berversi | tim lain yang membacanya ([[t6-m53]]) |
+| Metrik DORA | lima angka bulan lalu | tinjauan bulanan tim itu |
+
+Katalog menolak service tanpa pemilik atau tanpa runbook. Pemeriksaannya ditaruh di pipeline golden path, sebelum deploy pertama (Asumsi desain, Tidak dijalankan).
+
+Jumlah service ikut menentukan jumlah runbook. Skor risiko yang kini satu proses milik tim Risiko ([[t6-m57]]) butuh satu pemilik dan satu kumpulan runbook. Bentuk lamanya, tiga service, butuh tiga (Penalaran).
+
+### Lima metrik DORA, per service
+
+DORA adalah program riset pengiriman software. Panduannya menulis lima metrik, dibagi dua kelompok ([DORA: software delivery performance metrics](https://dora.dev/guides/dora-metrics/), Nathen Harvey, pembaruan terakhir 5 Januari 2026, dibuka 2026-12-24, Tidak dijalankan):
+
+| Metrik | Yang diukur | Kelompok | Sumber datanya di Rekeningo (rancangan) |
+|---|---|---|---|
+| Change lead time | Waktu dari commit ke version control sampai berjalan di produksi | Throughput | commit dan deploy di pipeline golden path |
+| Deployment frequency | Jumlah deployment dalam satu periode, atau jarak waktu antar deployment | Throughput | garis waktu perubahan |
+| Failed deployment recovery time | Waktu pulih dari deployment yang gagal dan butuh penanganan segera | Throughput | garis waktu, dari deploy sampai rollback selesai |
+| Change fail rate | Bagian deployment yang butuh penanganan segera sesudahnya | Instability | garis waktu dan daftar rollback |
+| Deployment rework rate | Bagian deployment tidak terencana yang terjadi karena insiden di produksi | Instability | garis waktu dan nomor insiden |
+
+Garis waktu perubahan sudah ada sebagai rancangan di ADR 63 ([[t6-m54]]), jadi empat dari lima metrik membaca daftar yang sama. Belum ada satu pun angka DORA Rekeningo, karena tidak ada pipeline yang dijalankan.
+
+**Per service, bukan per organisasi.** Panduan itu menulis bahwa metriknya paling cocok untuk satu aplikasi atau satu service pada satu waktu. Menggabungkannya lintas tim bisa bermasalah, karena konteksnya berbeda.
+
+Angka 11 × 4 = 44 rilis per hari di [[t6-m54]] adalah jumlah seluruh organisasi (Hitungan atas Asumsi cerita). Angka itu tidak menunjukkan service mana yang lambat atau sering gagal.
+
+**Bukan alat banding antar tim.** Panduan itu mencatat tiga kesalahan umum: menjadikan metrik sebagai target, membandingkan aplikasi yang sangat berbeda, dan berlomba antar tim. ADR 68 melaporkan metrik ke tim pemiliknya, dan tim itu membandingkannya dengan bulan sebelumnya.
+
+**Yang tidak diukur DORA.** Failed deployment recovery time hanya menghitung deployment yang gagal. Wilayah yang hilang 47 menit di [[t6-m55]] bukan deployment, jadi waktu pulihnya dibandingkan dengan RTO wilayah 30 menit (Penalaran).
+
+Kelima metrik juga tidak menghitung beban jaga. Karena itu ADR 68 menambah dua ukuran: insiden per shift 12 jam, dan jam operasi per orang.
+
+### Satu kasus industri: rotasi lintas tim di Intercom
+
+Tulisan engineering Intercom tahun 2018 mencatat keadaan yang mirip. Empat atau lima tim rutin dibangunkan di luar jam kerja. Mutu alert berbeda antar tim, dan runbook sebagian besar tidak ada ([Intercom: How we fixed our on call process to avoid engineer burnout](https://www.intercom.com/blog/rapid-response-how-we-developed-an-on-call-team-at-intercom/), Brian Scanlan, 27 April 2018, dibuka 2026-12-24, Tidak dijalankan).
+
+Mereka membentuk tim virtual berisi relawan dari tim engineering mana pun untuk jaga di luar jam kerja. Orang yang ikut jaga turun dari lebih dari 30 menjadi 6 atau 7. Tiap alert yang pindah harus lolos syarat mutu dan runbook. Pada jam kerja, tiap tim tetap menjaga service-nya sendiri.
+
+Batas kasus ini: satu perusahaan, ditulis orangnya sendiri, dan tanpa persen waktu jaga per orang. Panggilan di luar jam kerja turun ke bawah 10 per bulan, bersama perbaikan data store mereka, jadi penurunan itu bukan hasil rotasi saja. Penulisnya juga menulis bahwa bentuk ini mungkin tidak cocok lagi bila timnya berlipat dua.
+
+Yang diambil ADR 68 adalah syarat runbook sebelum alert pindah. Bentuk relawan tidak diambil, karena naskah tidak menulis siapa yang mau jaga (Penalaran).
+
+### Untuk app Flutter
+
+App dimiliki tim Akun, jadi alert crash app masuk rumpun Merchant dan Akun. Primernya bisa datang dari tim Merchant yang tidak pernah merilis app.
+
+Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]). Karena itu langkah pertama runbook app adalah mematikan fitur lewat sakelar di server, bukan merilis ulang (Penalaran). Langkah itu bisa dikerjakan primer yang tidak menulis Dart.
+
+### Yang tidak dijalankan
+
+| Pernyataan | Kenapa tidak direkam | Alat ukur yang bisa kamu pakai | Label |
+|---|---|---|---|
+| Waktu jaga 18,2% sampai 25% terjaga selama berbulan-bulan | Tidak ada rotasi sungguhan | Jam jaga di luar jam kerja per orang per bulan | Tidak dijalankan |
+| Insiden paling banyak 2 per shift 12 jam | Tidak ada insiden sungguhan | Jumlah insiden per shift, satu sebab dihitung satu kali | Tidak dijalankan |
+| Panggilan pindah ke sekunder sesudah 5 menit | Tidak ada alat jaga yang dipasang | Latihan memanggil dengan primer yang sengaja diam | Tidak dijalankan |
+| Katalog menolak service tanpa pemilik atau runbook | Tidak ada katalog dan pipeline | Buka pull request untuk service uji tanpa runbook | Tidak dijalankan |
+| Lima metrik DORA per service | Tidak ada pipeline dan deployment | Riwayat deploy dan rollback satu service | Tidak dijalankan |
+
+</Blok>
+
+<Blok nama="Putuskan">
+
+### ADR 68: Giliran jaga per rumpun, pemilik service di katalog, dan lima metrik DORA per service
+
+**Kebutuhan.** PRD v6 meminta giliran jaga yang adil dan membatasi waktu jaga satu orang pada 25%. Ia juga meminta lima metrik DORA per service tiap bulan ([[t6-prd]], Asumsi). Di minggu 21 dua orang menjaga tiga minggu beruntun (Ilustrasi). Bila tiap tim menjaga sendiri, waktu jaganya 33,3% sampai 50% (Hitungan atas Asumsi cerita).
+
+**Status:** diterima sesudah kejadian minggu 21. ADR ini mengganti giliran jaga per tim di aturan 8 ADR 58 ([[t5-tim-infra]]). Latihan failover dan tinjauan SLO oleh SRE di aturan yang sama tetap berlaku. Naskah tidak menulis tanggal ADR.
+
+| | A. Tiap tim menjaga sendiri | B. SRE menjaga semuanya | C. Semua 53 orang bergilir | D. Bergilir antar lokasi | E. Per rumpun dua tim |
+|---|---|---|---|---|---|
+| Cara kerja | Tiap tim punya primer dan sekunder sendiri. Usul Raka menambah satu orang per tim | Lima orang SRE menerima alert dari semua service (usul Bayu) | Satu rotasi untuk seluruh organisasi | Dua lokasi berjauhan membagi 24 jam, jadi tiap lokasi jaga siang hari | Dua tim yang berdekatan berbagi satu primer dan satu sekunder |
+| Kelebihan | Penjaga mengenal service-nya (Penalaran) | Satu cara kerja, dan tim produk tidak dibangunkan lebih dulu | Waktu jaga paling kecil: 3,8% | Tidak ada jaga malam (SRE Book) | 18,2% sampai 25%, dan tiap panggilan punya cadangan |
+| Kekurangan | 33,3% sampai 50%. Sesudah usul Raka masih 28,6% sampai 40% | 2 ÷ 5 = 40%, dan lima orang di bawah minimum delapan untuk satu lokasi (SRE Book) | 0,5 giliran per kuartal, dan pengetahuan tiap service tersebar tipis | Butuh enam orang per lokasi (SRE Book), dan koordinasi antar lokasi | Primer menerima panggilan untuk service yang tidak ia tulis |
+| Biaya operasional | 22 orang jaga tiap minggu | Tiga orang SRE tambahan untuk mencapai delapan (Hitungan atas Asumsi cerita) | Runbook semua service dibaca 53 orang (Penalaran) | Dua lokasi kerja, dan serah terima tiap hari (Penalaran) | 10 orang jaga tiap minggu, dan runbook yang dirawat tiap pemilik |
+| Bukti | Hitungan atas Asumsi cerita, dan kejadian minggu 21 (Ilustrasi) | Hitungan atas Asumsi cerita, SRE Book | Hitungan atas Asumsi cerita, SRE Book | Tidak dijalankan: naskah tidak menulis lokasi orang | Hitungan atas Asumsi cerita, SRE Book, dan kasus Intercom. Tidak dijalankan |
+
+**Keputusan: opsi E.** Tujuh aturan:
+
+1. Ada lima rumpun jaga: Uang (Pembayaran serta Ledger dan Tabungan), Merchant dan Akun, Risiko dan Wilayah, Notifikasi dan Pelaporan, serta Platform dan SRE.
+2. Tiap rumpun punya primer dan sekunder tiap minggu, paling banyak 25% waktu per orang. Keduanya berasal dari dua tim yang berbeda, kecuali saat cuti membuat itu tidak mungkin (Asumsi desain). Di rumpun Platform dan SRE, satu orang SRE jadi jaga tiap minggu, karena ADR 64 menyerahkan failover wilayah kepada SRE. Waktu jaganya 1 ÷ 5 = 20%, dan Platform 1 ÷ 6 = 16,7%.
+3. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Pemilik dipanggil sebagai eskalasi, dan pemilik juga yang mengerjakan perbaikan sesudah insiden.
+4. Katalog menolak service tanpa pemilik atau tanpa runbook. Alert baru di service lama juga butuh runbook sebelum boleh membangunkan orang (Asumsi desain).
+5. Insiden keamanan masuk lewat rumpun Platform dan SRE, lalu Security dipanggil sebagai eskalasi. Empat orang Security tidak punya rotasi sendiri (Asumsi).
+6. Lima metrik DORA dilaporkan per service tiap bulan ke tim pemiliknya. Angkanya tidak digabung lintas service dan tidak dibandingkan antar tim, seperti aturan 4 ADR 61 ([[t6-m52]]).
+7. Tiap rumpun mencatat dua ukuran jaga tiap bulan: insiden per shift 12 jam dan jam operasi per orang (Asumsi desain).
+
+**Kenapa E, bukan yang lain.**
+
+- **A ditolak** karena tidak satu pun tim mencapai 25%, dengan atau tanpa usul Raka. Delapan orang per tim butuh 35 orang tambahan (Hitungan atas Asumsi cerita).
+- **B ditolak** karena bebannya hanya pindah: tiap orang SRE jaga 40%. Lima orang juga di bawah minimum delapan di SRE Book.
+- **C ditolak** karena tiap orang jaga kurang dari satu kali per kuartal, dan rotasinya mencakup service yang tidak pernah ia sentuh (Penalaran).
+- **D ditunda** karena naskah tidak menulis lokasi orang. Opsi ini Tidak dijalankan.
+
+**Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
+
+1. Rumpun Notifikasi dan Pelaporan melewati 25% begitu ada yang cuti. Satu orang cuti memberi 2 ÷ 7 = 28,6%, dan dua orang 2 ÷ 6 = 33,3%. Pencegahannya orang tambahan berikutnya masuk rumpun ini lebih dulu: 2 ÷ 9 = 22,2%, dan tetap 25% saat satu orang cuti (Hitungan atas Asumsi cerita).
+2. Primer membuka runbook yang usang untuk service tim sebelah, lalu tetap membangunkan pemiliknya. Pencegahannya aturan 2, yang menaruh satu penjaga dari tiap tim. Penjaga yang baru memakai runbook juga memperbaruinya, seperti saran Workbook.
+3. Pemilik tidak lagi merasakan alert yang berisik, karena orang lain yang bangun, jadi alert itu tidak diperbaiki. Pencegahannya aturan 3 dan 7. Bila satu service terus melewati batas, alert-nya dikembalikan ke tim pemilik sampai diperbaiki. Buku SRE menulis cara itu, mengembalikan pager, untuk kasus ekstrem.
+
+**Kapan keputusan ini salah.**
+
+- Saat insiden lebih dari 2 per shift 12 jam. Buku SRE menghitung rata-rata 6 jam per insiden, jadi 2 × 6 = 12 jam sudah memenuhi satu shift. Workbook menyarankan shift paling lama 12 jam bila rotasi menerima satu panggilan atau lebih per hari. Giliran satu minggu di aturan 2 lalu perlu dibagi.
+- Saat waktu operasi murni lebih dari 50% per orang (SRE Book). Jaga 25% menyisakan 25% untuk operasi lain.
+- Saat satu rumpun melewati 13 orang (Asumsi), jadi penjaga tidak lagi mengenal service-nya. Rumpun terbesar sekarang 11 orang.
+- Saat primer menerima panggilan untuk service tim lain tanpa runbook. Batasnya nol, sesuai aturan 4.
+- Saat eskalasi keamanan di luar jam kerja menunggu satu dari empat orang Security. Bila mereka menjaga sendiri, hasilnya 2 ÷ 4 = 50% (Hitungan atas Asumsi cerita).
+- Saat waktu jaga satu orang melewati 25%. Pembandingnya sekarang 16,7% sampai 25%.
+
+**Yang akan merevisinya.** Naskah tidak menulis ADR yang mengubah giliran jaga sesudah ini. [[t6-adr-69]] menulis hal lain yang sengaja belum dikerjakan di Tahap 6.
+
+### Sengaja belum dilakukan
+
+| Yang ditunda | Kenapa ditunda | Muncul lagi di |
+|---|---|---|
+| Bergilir antar lokasi | Naskah tidak menulis lokasi orang | Belum dijadwalkan |
+| Rotasi sendiri untuk Security | Empat orang berarti 50% waktu jaga | Belum dijadwalkan |
+| Shift 12 jam | Jumlah panggilan per hari belum pernah dicatat | Belum dijadwalkan |
+| Alat penjadwal jaga | Workbook menyarankannya untuk tim yang tumbuh, dan Tahap 6 tidak memasang alat apa pun | Belum dijadwalkan |
+| Kompensasi jaga di luar jam kerja | Buku SRE menulis kompensasi perlu dipertimbangkan, dan naskah tidak menulisnya | Belum dijadwalkan |
+
+</Blok>
+
+<Blok nama="Kunci">
+
+### Cek diri
+
+**1.** Tim Merchant berisi lima orang dan mendapat satu orang baru. Berapa persen waktu jaga tiap orang bila tim itu menjaga sendiri dengan primer dan sekunder, dan berapa orang yang masih kurang?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+2 ÷ 6 = 33,3%, masih di atas 25%. Batas itu butuh delapan orang, jadi masih kurang dua (Hitungan atas Asumsi cerita).
+
+</details>
+
+**2.** Dua orang di tim Notifikasi cuti tiga minggu sesudah ADR 68 berlaku. Berapa giliran untuk tiap orang yang tersisa di rumpun, dan berapa giliran untuk dua orang itu sebelum ADR 68?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Tiga minggu berisi 3 × 2 = 6 giliran. Rumpun menyisakan 8 − 2 = 6 orang, jadi satu giliran tiap orang, atau 2 ÷ 6 = 33,3% waktu. Sebelumnya dua orang membagi enam giliran itu, jadi tiga giliran tiap orang (Hitungan atas Ilustrasi).
+
+Rumpun tetap melewati 25% saat dua orang cuti. Pre-mortem butir 1 menulis pencegahannya.
+
+</details>
+
+**3.** Semua pembayaran negara ketiga gagal pukul 03.10. Siapa yang dipanggil lebih dulu, dan kapan rumpun Platform dan SRE ikut dipanggil?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Primer rumpun Uang, yang dibaca dari katalog lewat pemilik service, yaitu tim Pembayaran. Rumpun Platform dan SRE dipanggil bila sebabnya di luar rumpun Uang, misalnya wilayah negara itu hilang (rancangan, Tidak dijalankan).
+
+</details>
+
+**4.** Rotasi 53 orang hanya memakai 3,8% waktu tiap orang. Kenapa ADR 68 menolaknya?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Tiap orang mendapat 26 ÷ 53 = 0,5 giliran per kuartal (Hitungan atas Asumsi cerita). Buku SRE menyarankan paling sedikit satu atau dua kali, supaya orang tetap mengenal produksi.
+
+</details>
+
+**5.** Laporan bulanan menulis satu angka deployment frequency untuk seluruh Rekeningo. Apa yang hilang dari angka itu?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Service mana yang lambat atau sering gagal. Panduan DORA menulis metriknya paling cocok untuk satu service pada satu waktu, dan menggabungkannya lintas tim bisa bermasalah karena konteksnya berbeda.
+
+</details>
+
+### Saat me-review kode AI, cek ini
+
+- [ ] Service baru punya pemilik, rumpun jaga, SLO, dan runbook di katalog sebelum deploy pertama.
+- [ ] Tiap alert yang membangunkan orang punya runbook dengan langkah pertama dan syarat eskalasi.
+- [ ] Jadwal jaga menaruh primer dan sekunder dari dua tim yang berbeda.
+- [ ] Panggilan yang tidak dijawab pindah ke sekunder, dan perpindahan itu pernah dilatih.
+- [ ] Laporan DORA menyebut nama service di tiap baris, tanpa rata-rata lintas tim.
+- [ ] Failed deployment recovery time hanya menghitung deployment yang gagal, bukan semua insiden.
+- [ ] Runbook app dimulai dari sakelar di server, bukan dari rilis app baru.
+
+### Bacaan lanjut
+
+- [Google SRE Book, bab 11: Being On-Call](https://sre.google/sre-book/being-on-call/)
+- [Google SRE Workbook: On-Call](https://sre.google/workbook/on-call/)
+- [DORA: software delivery performance metrics](https://dora.dev/guides/dora-metrics/)
+- [Intercom: How we fixed our on call process to avoid engineer burnout](https://www.intercom.com/blog/rapid-response-how-we-developed-an-on-call-team-at-intercom/)
+- [Halaman istilah rumpun jaga](/istilah/rumpun-jaga/) dan [on-call](/istilah/on-call/)
+
+</Blok>
+
+<SkripLama daftar={["cerita","banding"]} />

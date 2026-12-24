@@ -1,0 +1,65 @@
+{
+  "judul": "Alert pukul 03.10: siapa dibangunkan di dua tim yang ukurannya berbeda",
+  "opsi": [
+    {
+      "id": "notifikasi",
+      "nama": "Alert service Notifikasi · tim 4 orang",
+      "baris": [
+        [
+          { "id": "alert", "label": "Alert berbunyi", "sub": "pengiriman push berhenti" },
+          { "id": "pemilik", "label": "Pemilik: tim Notifikasi", "sub": "memegang SLO dan runbook" }
+        ],
+        [
+          { "id": "tim", "label": "Penjaga tim Notifikasi", "sub": "primer dan sekunder dari 4 orang" },
+          { "id": "rumpun", "label": "Penjaga rumpun", "sub": "Notifikasi dan Pelaporan, 8 orang" },
+          { "id": "sre", "label": "Penjaga SRE", "sub": "primer dan sekunder dari 5 orang" }
+        ]
+      ],
+      "judulBaris": ["", "Yang dibangunkan lebih dulu"]
+    },
+    {
+      "id": "pembayaran",
+      "nama": "Alert service pembayaran · tim 5 orang",
+      "baris": [
+        [
+          { "id": "alert", "label": "Alert berbunyi", "sub": "pembayaran negara ketiga gagal" },
+          { "id": "pemilik", "label": "Pemilik: tim Pembayaran", "sub": "memegang SLO dan runbook" }
+        ],
+        [
+          { "id": "tim", "label": "Penjaga tim Pembayaran", "sub": "primer dan sekunder dari 5 orang" },
+          { "id": "rumpun", "label": "Penjaga rumpun Uang", "sub": "Pembayaran serta Ledger dan Tabungan, 10 orang" },
+          { "id": "sre", "label": "Penjaga SRE", "sub": "primer dan sekunder dari 5 orang" }
+        ]
+      ],
+      "judulBaris": ["", "Yang dibangunkan lebih dulu"]
+    }
+  ],
+  "fitur": [
+    {
+      "label": "Tiap tim sendiri",
+      "sorot": { "notifikasi": ["tim"], "pembayaran": ["tim"] },
+      "catatan": {
+        "notifikasi": "2 ÷ 4 = 50% waktu tiap orang terpakai jaga, di atas batas 25%. Saat dua orang cuti, dua yang tersisa jaga tiap minggu: 2 ÷ 2 = 100% (Hitungan atas Asumsi cerita dan Ilustrasi).",
+        "pembayaran": "2 ÷ 5 = 40% waktu tiap orang terpakai jaga, di atas batas 25%. Penjaganya mengenal service itu, karena timnya yang menulisnya (Hitungan atas Asumsi cerita, Penalaran)."
+      },
+      "nada": { "notifikasi": "warn", "pembayaran": "warn" }
+    },
+    {
+      "label": "Per rumpun",
+      "sorot": { "notifikasi": ["rumpun", "pemilik"], "pembayaran": ["rumpun", "pemilik"] },
+      "catatan": {
+        "notifikasi": "2 ÷ 8 = 25%, tepat di batas. Primer bisa datang dari tim Pelaporan, jadi ia memakai runbook, lalu memanggil tim Notifikasi bila runbook tidak menolong (Hitungan atas Asumsi cerita, Tidak dijalankan).",
+        "pembayaran": "2 ÷ 10 = 20%, di bawah batas. Primer bisa datang dari tim Ledger dan Tabungan, dan tim Pembayaran dipanggil sebagai eskalasi (Hitungan atas Asumsi cerita, Tidak dijalankan)."
+      }
+    },
+    {
+      "label": "SRE menjaga semuanya",
+      "sorot": { "notifikasi": ["sre", "pemilik"], "pembayaran": ["sre", "pemilik"] },
+      "catatan": {
+        "notifikasi": "Tim Notifikasi 0%, dan tiap orang SRE 2 ÷ 5 = 40%, di atas batas 25%. Bebannya pindah ke lima orang lain (Hitungan atas Asumsi cerita).",
+        "pembayaran": "Tim Pembayaran 0%, dan orang SRE yang sama tetap 40%. Dua penjaga itu menerima alert dari service semua tim, jadi mereka butuh runbook untuk service yang tidak mereka tulis (Hitungan atas Asumsi cerita, Penalaran)."
+      },
+      "nada": { "notifikasi": "warn", "pembayaran": "warn" }
+    }
+  ]
+}
