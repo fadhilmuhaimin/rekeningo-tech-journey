@@ -855,6 +855,67 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
     expect((x.match(/\b(?:tidak|bukan|belum|tanpa|tak)\b/gi) ?? []).length, "negasi").toBe(harap[nama]!.negasi);
     expect(LABEL.map((l) => hitungKata(x, l)), LABEL.join(", ")).toEqual(harap[nama]!.label);
   });
+  // Kata yang menentukan arti (siapa, kapan, putus atau menunggu, satuan, nama sumber): hitungannya per blok menangkap satu kata yang
+  // ditukar dengan lawannya. Logikanya sendiri dijaga tes bentuk daftar, tes aturan 3, dan tes urutan di bawah (keputusan 1733).
+  const KATA = ["lokal","pasangan","wilayah utama","primary lama","primary baru","standby sinkron","asinkron","sebelum","sesudah","selagi","putus","terputus","menunggu","menahan","berhenti","manusia","alat","bisa","boleh","harus","paling sedikit","paling jauh","melewati","terjamin","dan","atau","tiap kuartal","tiap bulan","satu","dua","tiga","lima","pertama","kedua","ms","km","menit","detik","per detik","SRE","Nadia","Raka","Dewi","Ratih","Sinta","Pak Hadi","Budi","PostgreSQL","AWS","Spanner"];
+  const harapKata: Record<string, number[]> = {
+    Mulai: [0,6,2,1,1,1,0,1,2,0,0,0,2,0,0,0,0,2,0,1,0,0,0,1,14,0,0,0,6,0,0,0,3,1,0,0,5,4,2,1,1,1,1,1,1,1,1,0,0,0],
+    Coba: [0,5,0,0,0,0,0,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,0,6,2,0,0,9,1,1,1,0,0,2,5,0,4,4,0,0,0,0,0,0,0,0,0,0,0],
+    Paham: [14,24,3,8,1,6,2,1,4,1,4,3,7,1,2,2,0,12,0,7,3,0,1,4,30,2,0,0,31,15,1,2,2,4,4,3,3,10,7,2,1,1,0,0,1,1,0,16,7,0],
+    Putuskan: [6,21,5,10,2,5,3,2,8,3,9,3,5,3,5,3,4,2,3,1,3,1,3,0,60,9,3,1,36,12,3,1,0,0,5,9,12,6,4,7,0,0,0,0,0,0,0,2,11,4],
+    Kunci: [3,6,1,1,0,1,1,2,0,0,0,0,0,0,0,2,1,1,0,0,0,0,1,0,15,3,0,0,8,1,0,1,1,1,2,3,5,2,2,0,0,0,0,0,0,0,0,4,3,1],
+    skenario: [6,16,4,0,0,1,0,1,1,0,0,0,7,1,0,0,0,0,0,0,0,0,1,0,9,1,0,0,13,3,1,0,2,1,9,10,1,21,18,5,0,0,1,0,0,0,2,2,0,0],
+  };
+  const hitKata = (x: string, k: string): number => (x.match(new RegExp(`(?<![\\p{L}\\p{N}_-])${k}(?![\\p{L}\\p{N}_-])`, "giu")) ?? []).length;
+  test.each(Object.keys(harapKata))("%s: kata kunci muncul sebanyak yang dihitung", (nama) => {
+    const x = teksDari(nama);
+    expect(KATA.map((k) => `${k}: ${hitKata(x, k)}`)).toEqual(KATA.map((k, i) => `${k}: ${harapKata[nama]![i]}`));
+  });
+  test("baris riset: kata kunci dan rujukan bagian muncul sebanyak yang dihitung", () => {
+    const KR = ["PostgreSQL 17","primary lama","ANY 2","FIRST 1","lima","bagian A","bagian B","bagian C","§26.2.8.3","at least","minimum","tidak membahas","Tidak dijalankan","[perlu verifikasi]","most complex","near-zero","suitable","OSDI 2012"];
+    const harapR: Record<number, number[]> = { 135: [1,0,1,0,2,0,0,0,0,1,0,1,1,0,0,0,0,0], 136: [2,0,0,0,0,0,0,0,2,0,2,2,0,1,0,0,0,0], 137: [1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1,1,0], 138: [0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1], 139: [0,3,1,1,1,1,1,1,0,0,0,0,0,0,0,0,0,0] };
+    for (const [n, v] of Object.entries(harapR)) expect(KR.map((k) => `${k}: ${hitungKata(barisAwal(riset6, `| R6-${n} |`), k)}`), `R6-${n}`).toEqual(KR.map((k, i) => `${k}: ${v[i]}`));
+  });
+  test("urutan butir: Sudah tahu, label turunan, pre-mortem, dan daftar periksa", () => {
+    const awal = (x: string, pola: RegExp): string[] => x.split("\n").filter((b) => pola.test(b)).map((b) => b.split(" ").slice(0, 6).join(" "));
+    expect(awal(blokMdx("Mulai"), /^\d\. /)).toEqual(["1. Daftar standby sinkron berisi satu", "2. Apa yang ikut membesar bila", "3. Primary lama berada di wilayah"]);
+    expect(blokMdx("Coba").match(/^- \*\*[^*]+\*\*/gm)).toEqual(["- **Hitungan:**", "- **Penalaran:**"]);
+    expect(awal(blokMdx("Kunci"), /^- \[ \] /)).toEqual(["- [ ] Daftar standby sinkron", "- [ ] Jarak ke pasangan,", "- [ ] Tidak ada kode", "- [ ] Langkah failover wilayah", "- [ ] Setiap angka RTO"]);
+  });
+  test("pre-mortem: tiap penyebab menunjuk aturan yang mencegahnya, dan arah kejadiannya cocok dengan aturan 3 dan 5", () => {
+    const putus = blokMdx("Putuskan");
+    const pre = bagian(putus, "Tiga penyebab yang paling mungkin:", "**Kapan keputusan ini salah.**").split("\n").filter((x) => /^\d\. /.test(x));
+    expect(pre[0]).toBe("1. Jaringan ke pasangan putus padahal wilayah utama sehat. COMMIT menunggu, dan pembayaran negara itu berhenti sampai SRE menurunkan daftar. Pencegahannya aturan 3: alert dan runbook. Harganya, commit yang dijawab selama daftar turun bisa hilang bila wilayah utama lalu ikut hilang.");
+    expect(pre[1]).toBe("2. SRE mengerjakan aturan 3 di primary lama sementara orang lain mempromosikan pasangan. Primary lama menjawab sukses lagi, dan hasilnya dua primary dengan riwayat berbeda, seperti `promosi.txt` bagian A. Pencegahannya larangan di aturan 5, satu orang yang memutuskan, dan latihan tiap kuartal.");
+    expect(pre[2]).toBe("3. Efek samping primary lama lolos, selagi wilayahnya terputus atau sesudah ia pulih: notifikasi atau baris outbox untuk pembayaran yang tidak ada di primary baru. Pencegahannya hanya sebagian, yaitu aturan 5 dan 6 menjaga primary lama dari lalu lintas. Aturan untuk baris yang hanya ada di sana masih terbuka (aturan 8).");
+    const aturan = bagian(putus, "**Keputusan: opsi G.** Delapan aturan:", "**Kenapa G, bukan A sampai F.**").split("\n").filter((b) => /^\d\. /.test(b));
+    expect(aturan[2]).toContain("Alert menyala bila jumlah standby sinkron yang terhubung kurang dari dua");
+    expect(aturan[4]).toContain("Failover wilayah diputuskan manusia, yaitu SRE, dan langkahnya diotomatiskan seperti satu tombol.");
+    expect(aturan[5]).toContain("Sesudah promosi, pasangan menjadi primary tanpa standby");
+    expect(aturan[5]).toContain("RPO nol tidak berlaku sampai standby baru terpasang dan daftar diisi lagi");
+    expect(blokMdx("Kunci")).toContain("- [ ] Langkah failover wilayah punya fencing sebelum promosi, dan relay outbox lama tidak menyala.");
+  });
+  test("urutan paragraf per blok: tiga kata pertama tiap paragraf prosa", () => {
+    const harapUrut: Record<string, string[]> = {
+      Mulai: ["Commit yang dijawab", "*Wilayah* adalah satu", "ADR 64 membuat", "Selasa minggu 12,", "App Budi menampilkan", "Paginya Ratih mencocokkan", "Sinta membaca garis", "*Angka cerita (Ilustrasi):*", "Angka 63 dihitung", "Yakin dengan ketiganya?"],
+      Coba: ["Tebak dulu angka", "Halaman ini tidak", "Hitungan memakai 3", "**Ubah satu hal:**"],
+      Paham: ["Nadia mengusulkan aktif-aktif:", "Keduanya menjawab pertanyaan", "**47 menit melewati", "**Replica asinkron kehilangan", "Pada jeda 1", "**Aktif-aktif tidak menghapus", "Pilihan lainnya konsistensi", "*RTT* (round-trip time)", "Isi tabel Hitungan", "Tiap pembayaran ke", "Dokumentasi PostgreSQL 17", "Bila transaksi berikutnya", "Aktif-aktif menambah kerja", "**Failover otomatis bisa", "Dokumentasi PostgreSQL 17", "Bagian A merekam", "*Kuorum* adalah jumlah", "Dengan satu standby", "Tabel berikut membaca", "Syarat di dua", "Kolom terakhir hanya", "Dokumentasi menulis bahwa", "Lab Tahap 5", "Daftar di lab", "`ANY 2 (lokal,", "Yang tertahan hanya", "Penantiannya dibatalkan, dan", "Dua hal sudah", "App mengirim kembali", "Hal kedua adalah", "*Relay outbox* adalah", "Pak Hadi meminta"],
+      Putuskan: ["**Kebutuhan.** Di M55", "**Status:** diterima sesudah", "**Keputusan: opsi G.**", "**Kenapa G, bukan", "**Kasus industri: Spanner.**", "Alasannya menurut makalah:", "**Pre-mortem.** Bayangkan keputusan", "**Kapan keputusan ini", "**Yang akan merevisinya.**"],
+      Kunci: ["Belum tentu. `ANY", "RTT 10 ms", "Memindahkan satu wilayah", "Pertama, replica itu", "47 ÷ 43,2", "Halaman berikutnya, [[t6-m56|M56]],"],
+    };
+    for (const [nama, v] of Object.entries(harapUrut)) {
+      const isi = blokMdx(nama).split("\n\n").map((q) => q.trim()).filter((q) => q && !/^(<|\||#|- |\d\. |\*\*\d\.\*\*)/.test(q));
+      expect(isi.map((q) => q.split("\n")[0]!.split(" ").slice(0, 3).join(" ")), nama).toEqual(v);
+    }
+  });
+  test("arah: replica asinkron yang kehilangan data, dua jarak berurutan naik, dan bagian A untuk dua primary", () => {
+    expect(blokMdx("Paham")).toContain("**Replica asinkron kehilangan data sebanding dengan jedanya.**");
+    expect(blokMdx("Paham")).toContain("Syarat di dua baris terakhir muncul karena commit cukup dijawab satu dari dua standby di pasangan. Standby yang satu lagi bisa tertinggal.");
+    expect(blokMdx("Coba")).toContain("memindahkan wilayah pasangan dari 1.000 km ke 3.000 km.");
+    expect(skenario.judul).toBe("Pasangan 1.000 km atau 3.000 km: harga RPO nol di satu akun yang ramai");
+    // tabel opsi dan pre-mortem: dua primary direkam di bagian A saja (bagian B memakai standby sinkron)
+    for (const b of blokMdx("Putuskan").split("\n").filter((q) => q.includes("`promosi.txt` bagian"))) expect(b.match(/`promosi\.txt` bagian ([A-Z])/g), b.slice(0, 40)).toEqual(["`promosi.txt` bagian A"]);
+  });
   // Kalimat = potongan yang dipisah titik, tanda tanya, titik dua, atau baris; tabel, tag, dan impor tidak dihitung.
   const kalimatDari = (x: string): string[] => x.split("\n").filter((b) => b.trim() && !/^(\||<|import |#|---)/.test(b)).flatMap((b) => b.replace(/^(- \[ \] |- |\d\. )/, "").split(/(?<=[.?:])\s+/)).map((k) => k.trim()).filter(Boolean);
   test("kalimat: jumlah per blok tetap, dan tak satu kalimat pun muncul dua kali di halaman atau deskripsi", () => {
@@ -964,7 +1025,7 @@ describe("inventaris per blok: angka, negasi, label, dan tautan", () => {
       for (const m of baris(n).replace(ulang, "").matchAll(/\d{4}-\d\d-\d\d/g)) expect(m[0], `R6-${n}`).toBe(buka[0]);
     }
     for (const x of ["fail over to the best candidate of those other remaining standby servers"]) expect(baris(135)).toContain(x);
-    for (const x of ["suitable approach for mitigating against data loss or corruption", "from the low cost and low complexity of making backups", "incurring some loss of availability and data"]) expect(baris(137)).toContain(x);
+    for (const x of ["is a suitable approach for mitigating against data loss or corruption", "from the low cost and low complexity of making backups", "incurring some loss of availability and data"]) expect(baris(137)).toContain(x);
     for (const x of ["sebagian ketersediaan dan data tetap hilang", "tetap menghilangkan sebagian ketersediaan dan data, menurut dokumentasi AWS"]) expect(badan).toContain(x);
     expect(badan).toContain("Akun seramai itu disebut *akun panas*, istilah yang sama dengan di [[t6-fitur-teknis]].");
     for (const x of ["baris 1536 sampai 1544", "(baris 1546)", "continue to hold locks"]) {
