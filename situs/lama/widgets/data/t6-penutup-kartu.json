@@ -45,7 +45,7 @@
     "judul": "6.5 M54: Sembilan perubahan dalam 30 menit + ADR 63",
     "url": "tahap-6/m54-sembilan-perubahan/",
     "tanya": "Masih M54: pada hari ke-19 dari 30 hari, 46 menit sudah terpakai dari anggaran kegagalan 43,2 menit. Belum ada aturan tentang apa yang harus berhenti. Kalimat apa yang lahir?",
-    "jawab": "Kebijakan error budget ditulis sebelum anggarannya habis, dan bukan hukuman (ADR 63 aturan 5). Batas: jendela 30 hari adalah Asumsi desain, sedangkan contoh di SRE Workbook memakai empat minggu."
+    "jawab": "Kebijakan error budget ditulis sebelum anggarannya habis, dan bukan hukuman (ADR 63 aturan 5). Batas: jendela 30 hari adalah Asumsi, sedangkan contoh di SRE Workbook memakai empat minggu."
   },
   {
     "id": "t6-penutup-k7",
