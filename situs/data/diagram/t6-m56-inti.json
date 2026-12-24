@@ -1,13 +1,13 @@
 {
   "id": "t6-m56-inti",
-  "judul": "Dari satu jurnal ke dua jurnal terhubung",
+  "judul": "Jumlah posting: satu jurnal lawan dua jurnal",
   "sumber": {
     "jenis": "ilustrasi",
     "teks": "Ilustrasi dan Asumsi desain ADR 65"
   },
   "baris": [
     {
-      "label": "Versi pertama",
+      "label": "Semula",
       "sub": "cerita, minggu 15",
       "simpul": [
         {
@@ -15,28 +15,23 @@
           "sub": "empat posting, dua mata uang"
         },
         {
-          "teks": "Rupiah −19",
-          "sub": "jumlah posting rupiah",
-          "nada": "warn"
-        },
-        {
-          "teks": "Tanpa akun",
-          "sub": "selisih tidak tertelusur",
+          "teks": "Rupiah: −19",
+          "sub": "selisih tanpa akun",
           "nada": "warn"
         }
       ]
     },
     {
       "label": "ADR 65",
-      "sub": "keputusan",
+      "sub": "dua jurnal terhubung",
       "simpul": [
         {
-          "teks": "Jurnal rupiah: 0",
+          "teks": "Rupiah: 0",
           "sub": "Budi, likuiditas, selisih",
           "nada": "good"
         },
         {
-          "teks": "Jurnal kedua: 0",
+          "teks": "Negara kedua: 0",
           "sub": "likuiditas, Citra",
           "nada": "good"
         }

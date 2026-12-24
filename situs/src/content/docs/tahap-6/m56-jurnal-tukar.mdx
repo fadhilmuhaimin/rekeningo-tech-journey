@@ -9,7 +9,7 @@ import WidgetLama from "../../../components/WidgetLama.astro";
 import SkripLama from "../../../components/SkripLama.astro";
 import intiDiagram from "../../../../data/diagram/t6-m56-inti.json";
 
-<p class="meta">Baca 17 menit · coba 3 menit · Prasyarat: [[t6-m55]], [[t2-ledger]] · Jalur inti</p>
+<p class="meta">Baca 18 menit · coba 3 menit · Prasyarat: [[t6-m55]], [[t2-ledger]] · Jalur inti</p>
 
 <Blok nama="Mulai" buka>
 
@@ -128,7 +128,7 @@ PostgreSQL punya `PREPARE TRANSACTION` untuk transaction lintas database, tetapi
 
 ADR 65 memakai saga, yaitu rangkaian transaction lokal yang dibatalkan dengan kompensasi bila satu langkah gagal. Sumbernya juga menulis dua kekurangan: tidak ada rollback otomatis, dan saga yang berjalan bersamaan tidak terisolasi ([microservices.io: Saga](https://microservices.io/patterns/data/saga.html), dibuka 2026-12-24).
 
-**Saldo tidak dinormalkan ke satu mata uang.** Saldo Citra 966 unit bernilai Rp99.981 pada kurs 10.350 dan Rp100.464 pada kurs 10.400 (Ilustrasi). Bila saldonya disimpan dalam rupiah, ia naik Rp483 tanpa satu pun jurnal. Dokumentasi TigerBeetle menulis normalisasi di aplikasi sebaiknya dihindari karena kurs berubah. Syarat Pak Hadi juga melarangnya.
+**Saldo tidak dinormalkan ke satu mata uang.** Saldo Citra 966 unit bernilai Rp99.981 pada kurs 10.350 dan Rp100.464 pada kurs 10.400 (Ilustrasi). Bila saldonya disimpan dalam rupiah, ia naik Rp483 tanpa satu pun jurnal. Dokumentasi TigerBeetle menulis normalisasi di aplikasi sebaiknya dihindari karena kurs berubah, dan syarat Pak Hadi melarangnya.
 
 **Selisih kecil tetap butuh akun.** Seminggu itu selisihnya sekitar 8.213 × 19 = Rp156.047, karena Rp19 sudah rata-rata yang dibulatkan (Hitungan atas Ilustrasi). Pak Hadi tidak mempersoalkan besarnya, tetapi ia tidak punya akun untuk ditunjuk.
 
@@ -197,7 +197,7 @@ Di bentuk itu Rp100.000 dikirim sebagai 10.000.000. Mengirim 100.000 berarti Rp1
 |---|---|---|---|---|---|
 | Cara kerja | Semua saldo disimpan dalam rupiah, dan app mengubahnya ke uang tiap user | Satu tabel posting dengan kolom mata uang, dan aturan jumlah nol per mata uang di tiap jurnal | Jumlah dan kurs dihitung dan disimpan sebagai decimal, dan jurnalnya tetap satu | Database khusus ledger: satu ledger per mata uang, dan dua transfer ditautkan | Satu ledger per mata uang di database negaranya. Tukar adalah dua jurnal yang dihubungkan saga |
 | Kelebihan | Satu ledger, dan aturan jumlah nol tidak berubah | Satu transaction membungkus seluruh tukar, jadi tidak ada separuh jalan | Hitungan kurs tidak ditulis tangan | Kedua transfer berhasil atau gagal bersama | Tiap ledger tetap memakai aturan Tahap 2, dan data negara kedua tidak pindah |
-| Kekurangan | Saldo Citra naik Rp483 saat kurs bergerak ke 10.400, tanpa jurnal | Saldo semua negara ada di satu database, padahal PRD v6 memisahkannya. Negara yang jauh menunggu RTT di tiap commit | Pembagian tetap membulatkan, dan sisanya tetap tanpa akun | Satu cluster untuk dua negara mengulang masalah opsi B, dan dua cluster tetap butuh saga | Ada keadaan separuh jalan yang harus dipantau, dan kompensasinya menunggu admin |
+| Kekurangan | Saldo Citra naik Rp483 saat kurs bergerak ke 10.400, tanpa jurnal | Saldo semua negara ada di satu database, padahal PRD v6 memisahkannya. Negara yang jauh menunggu RTT, yaitu waktu satu pesan pergi dan pulang, di tiap commit | Pembagian tetap membulatkan, dan sisanya tetap tanpa akun | Satu cluster untuk dua negara mengulang masalah opsi B, dan dua cluster tetap butuh saga | Ada keadaan separuh jalan yang harus dipantau, dan kompensasinya menunggu admin |
 | Biaya operasional | Tim Keuangan menjelaskan saldo yang bergerak tiap kurs berubah | Satu database menanggung 694,4 transaksi uang per detik di puncak, atau 463,0 bila tiap user aktif bertransaksi 2 kali ([[t6-fitur-teknis]]) | Satu dependency, dan aturan presisi yang sama di semua service | Satu database baru yang dijalankan, dipantau, dan dicadangkan | Worker, alert untuk tukar yang tertahan, dan saldo likuiditas di tiap ledger |
 | Bukti | Hitungan atas Ilustrasi | Hitungan atas Asumsi: RTT 10 ms pada 1.000 km. Kapasitasnya belum terukur | Dibaca ke `decimal.go` v1.6.0, Tidak dijalankan | Tidak dijalankan: butir 9 ADR 60 belum terukur ([[t5-adr-60]]) | Rekaman lab Tahap 2 dan 5 untuk aturan jumlah nol dan referensi unik. Saga Tidak dijalankan |
 
@@ -220,7 +220,7 @@ Di bentuk itu Rp100.000 dikirim sebagai 10.000.000. Mengirim 100.000 berarti Rp1
 - **C ditolak** karena menjawab pertanyaan lain. Pustaka itu mengatur presisi hitungan, dan M56 butuh akun untuk sisa dan aturan jumlah nol per mata uang.
 - **D belum** karena pemicunya di [[t5-adr-60]] belum terpenuhi. Dokumentasinya dipakai sebagai pola dan databasenya tidak dipasang.
 
-**Kasus industri: Square.** Łukasz Strzałkowski menulis pada 16 Oktober 2019 tentang Books, database akuntansi double-entry di Square. Tiap transaksi di sana "must balance to 0", dan kesalahan dikoreksi dengan entri baru, bukan UPDATE. Database lama mereka dipecah ke beberapa shard, dan transaction antar shard akhirnya harus ditangani. Books memakai Google Cloud Spanner, satu database SQL terdistribusi ([Square: Books](https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/), dibuka 2026-12-24).
+**Kasus industri: Square.** Łukasz Strzałkowski menulis pada 16 Oktober 2019 tentang Books, database akuntansi double-entry di Square. Tiap transaksi di sana "must balance to 0", dan kesalahan dikoreksi dengan entri baru, bukan UPDATE. Database lama mereka dipecah menjadi beberapa shard, dan transaction antar shard akhirnya harus ditangani. Books memakai Google Cloud Spanner, satu database SQL terdistribusi ([Square: Books](https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/), dibuka 2026-12-24).
 
 Batasnya: tulisan itu dibuat karyawan tentang sistemnya sendiri, dan kata "currency" tidak muncul di teksnya. Jadi kasus ini mendukung aturan jumlah nol dan koreksi dengan entri baru. Pilihan databasenya justru lebih dekat ke opsi B.
 
