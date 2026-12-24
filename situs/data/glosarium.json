@@ -166,7 +166,7 @@
   "d": "Akun milik penyedia likuiditas di satu ledger mata uang, yang menjadi lawan transaksi sebuah tukar. Satu tukar memakai dua akun likuiditas, satu per ledger.",
   "b": "t6-m56",
   "n": "6.7 M56",
-  "u": null,
+  "u": "/tahap-6/m56-jurnal-tukar/",
   "s": "istilah-akun-likuiditas",
   "h": null
  },
@@ -184,7 +184,7 @@
   "d": "Akun yang menampung sisa pembulatan satu transaksi tukar. Ini nama pilihan Rekeningo, bukan istilah baku.",
   "b": "t6-m56",
   "n": "6.7 M56",
-  "u": null,
+  "u": "/tahap-6/m56-jurnal-tukar/",
   "s": "istilah-akun-selisih-pembulatan",
   "h": null
  },
@@ -1327,7 +1327,7 @@
   "d": "Satuan terkecil sebuah mata uang. Jumlah disimpan sebagai bilangan bulat dalam satuan itu, mis. 1.000 untuk 10,00 pada mata uang dua desimal.",
   "b": "t6-m56",
   "n": "6.7 M56",
-  "u": null,
+  "u": "/tahap-6/m56-jurnal-tukar/",
   "s": "istilah-minor-unit",
   "h": null
  },
