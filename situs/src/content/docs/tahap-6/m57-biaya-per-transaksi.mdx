@@ -162,7 +162,7 @@ Kalau kamu pernah membuat layar app membaca database lokal yang disinkronkan di 
 ### Cara kerjanya
 
 1. Domain akun, perangkat, dan riwayat mengirim event berversi saat datanya berubah.
-2. Proses skor milik tim Risiko menulis isi event itu ke salinan fitur di wilayah yang sama.
+2. Proses skor milik tim Risiko menulis isi event itu ke salinan fitur di wilayah yang sama. Event yang datang dua kali hanya dihitung sekali ([[t3-at-least-once]]).
 3. Pembayaran meminta skor. Proses skor membaca salinannya dan menjawab, tanpa bertanya ke tiga domain.
 4. Ledger tetap memeriksa saldo sebelum uang bergerak.
 
@@ -212,7 +212,7 @@ Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tida
 **Keputusan: opsi F, dan biaya per transaksi menjadi kendala tiap ADR.** Delapan aturan:
 
 1. Tiap ADR yang menambah service, wilayah, atau panggilan antar wilayah menulis dua angka: panggilan per transaksi dan biaya per transaksi. Biayanya berlabel Asumsi sampai ada tagihan.
-2. Platform memasang label biaya per tim lewat golden path ([[t6-m52]]). Biaya bersama dibagi dengan aturan tertulis, dan bagian tanpa label dilaporkan sebagai barisnya sendiri (Asumsi desain).
+2. Platform memasang label biaya per tim lewat golden path ([[t6-m52]]). Pipeline menolak resource baru tanpa label. Biaya bersama dibagi dengan aturan tertulis, dan biaya tanpa label dilaporkan sebagai barisnya sendiri (Asumsi desain).
 3. Skor risiko dihitung dalam satu proses milik tim Risiko, di wilayah negara itu, tanpa panggilan ke service lain saat skor dihitung. Satu proses berarti satu service, bukan satu pod: jumlah pod-nya tetap boleh bertambah.
 4. Proses itu membaca salinan fitur baca-saja di wilayah yang sama, yang diisi event berversi dari domain akun, perangkat, dan riwayat ([[t6-m53]]). Isinya hanya fitur, tanpa nama dan nomor identitas, dan hanya proses skor yang boleh membacanya (Asumsi desain).
 5. Tiap domain mengirim event penanda tiap detik. Umur salinan dihitung dari penanda terakhir, dan alert menyala saat umurnya lewat 5 detik (Asumsi).
@@ -229,8 +229,8 @@ Satu kirim dan satu ambil berarti 2 × 694,4 = 1.388,8 panggilan per detik, di l
 - **A ditolak** karena 6 panggilan memberi batas bawah 60 ms pada jeda 10 ms, di atas anggaran 50 ms (Rekaman lab Tahap 5, jeda buatan). Jeda antar host yang sebenarnya belum diukur. Bila jauh di bawah 8,33 ms, alasan latensi gugur, dan yang tersisa biaya panggilan serta ketergantungan pada tiga service.
 - **B ditolak**, tetapi bukan karena latensi: 30 ms masih di bawah 50 ms. Tiap skor menunggu tiga domain sekaligus, dan 2.083,2 panggilan per detik jatuh ke service yang juga melayani user (Penalaran). B menjadi pilihan bila umur 5 detik tidak bisa diterima.
 - **C ditolak** karena PRD v6 meminta real-time. Bila puncak bertahan 5 menit, 694,4 × 300 = 208.320 transaksi lewat sebelum skor berikutnya (Hitungan atas Asumsi).
-- **D ditolak** karena data satu negara tinggal di wilayahnya dan pasangan yang diizinkan (Asumsi produk, [[t6-prd]]).
-- **E ditolak** karena alasan ADR 50 masih berlaku: tim menunggu rilis tim lain. Yang digabung hanya skor, yang dirilis satu tim.
+- **D ditolak** karena data satu negara tinggal di wilayahnya dan pasangan yang diizinkan (Asumsi produk, [[t6-prd]]). Pihak ketiga yang berjalan di dalam wilayah itu tidak dinilai di halaman ini.
+- **E ditolak** karena masalah yang dijawab ADR 50 kembali: tim menunggu rilis tim lain. Yang digabung hanya skor, yang dirilis satu tim.
 
 **Kasus industri: Prime Video.** Marcin Kolny menulis pada 22 Maret 2023 tentang alat pemantau kualitas audio dan video milik satu tim. Alat itu semula beberapa komponen terdistribusi. Dua biaya terbesarnya adalah orkestrasi, yang ditagih per perpindahan status, dan data yang berpindah antar komponen, dengan banyaknya panggilan ke penyimpanan frame sebagai penyebab.
 
@@ -324,6 +324,7 @@ Itu satu service pemantau video milik satu tim, dengan frame yang berpindah lewa
 - [ ] ADR yang menambah service atau wilayah menulis panggilan per transaksi dan biaya per transaksi, dengan labelnya.
 - [ ] Resource baru di IaC membawa label tim, dan yang tanpa label ditolak pipeline.
 - [ ] Jalur skor tidak memanggil service lain saat transaksi berjalan.
+- [ ] Event yang datang dua kali tidak menambah hitungan riwayat dua kali.
 - [ ] Umur salinan fitur diperiksa sebelum dipakai, dan salinan yang lewat umur memakai batas nominal rendah.
 - [ ] Tidak ada keputusan saldo yang membaca salinan fitur.
 - [ ] Event yang mengisi salinan tidak membawa nama atau nomor identitas.

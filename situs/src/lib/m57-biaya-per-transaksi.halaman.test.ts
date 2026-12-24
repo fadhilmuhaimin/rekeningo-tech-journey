@@ -410,6 +410,10 @@ describe("ADR 67: keputusan, opsi, dan ambang sesuai baris ADR 67 naskah", () =>
     expect(aturan[0]).toBe("1. Tiap ADR yang menambah service, wilayah, atau panggilan antar wilayah menulis dua angka: panggilan per transaksi dan biaya per transaksi. Biayanya berlabel Asumsi sampai ada tagihan.");
     expect(adrKeputusan).toContain("Platform memasang label biaya per tim lewat golden path");
     expect(aturan[1]).toContain("Platform memasang label biaya per tim lewat golden path ([[t6-m52]]).");
+    expect(aturan[1]).toContain("Pipeline menolak resource baru tanpa label.");
+    expect(badan).toContain("- [ ] Resource baru di IaC membawa label tim, dan yang tanpa label ditolak pipeline.");
+    expect(badan).toContain("Event yang datang dua kali hanya dihitung sekali ([[t3-at-least-once]]).");
+    expect(badan).toContain("- [ ] Event yang datang dua kali tidak menambah hitungan riwayat dua kali.");
     expect(adrKeputusan).toContain("Skor risiko dalam satu proses milik tim Risiko, membaca fitur dari salinan baca-saja di wilayah yang sama, diisi event produk data (ADR 62) dari domain akun, perangkat, dan riwayat");
     expect(aturan[2]).toContain("Skor risiko dihitung dalam satu proses milik tim Risiko, di wilayah negara itu, tanpa panggilan ke service lain saat skor dihitung.");
     expect(aturan[2]).toContain("Satu proses berarti satu service, bukan satu pod");
