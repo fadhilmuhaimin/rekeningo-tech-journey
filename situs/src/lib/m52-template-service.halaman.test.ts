@@ -1,4 +1,4 @@
-// Penjaga halaman 6.3 (keputusan 1718 sampai 1720): angka, hitungan, nomor ADR, tautan, label sumber, klaim "tidak", tebakan dan skenario alur
+// Penjaga halaman 6.3 (keputusan 1718 sampai 1721): angka, hitungan, nomor ADR, tautan, label sumber, klaim "tidak", tebakan dan skenario alur
 // t6-m52.json, kartu Cek diri, dan baris riset di m52-template-service.mdx. Tahap 6 tanpa lab, jadi tak satu pun angka berlabel Rekaman lab.
 // Nilai diturunkan dari naskah Tahap 6 (baris M52, ADR 61, tabel tim, peta halaman, metrik PRD v6), halaman ADR 58 (5.27), ADR 53 (5.19), dan ADR 60 (5.30),
 // registry, dan baris riset R6-120 sampai R6-124, bukan dari daftar yang ditulis sendiri. Dua lapis: (1) nilai turunan dan kalimat berangka diperiksa terhadap
@@ -14,6 +14,7 @@ import path from "node:path";
 import { describe, expect, test } from "vitest";
 import registry from "../../data/cerita.json";
 import { daftarBlok, cekTemplat } from "./blok";
+import { DataRantai } from "./rantai";
 import { KALIMAT_TERKUNCI, KUNCI_JSON, SIDIK } from "./m52-template-service.halaman.nilai";
 
 const akar = path.resolve(__dirname, "../../..");
@@ -35,11 +36,13 @@ const halaman = baca(HALAMAN);
 const badan = halaman.slice(halaman.indexOf("<Blok"));
 const frontmatter = halaman.split(/^---\n/m)[1]!;
 const skenario = JSON.parse(baca("situs/lama/widgets/data/skenario/t6-m52.json")) as Skenario;
+const inti = JSON.parse(baca("situs/data/diagram/t6-m52-inti.json")) as unknown;
 const naskah = baca("plan/CERITA-TAHAP-6.md");
 const riset6 = baca("plan/RISET-TAHAP-6.md");
 const adr58 = baca("situs/src/content/docs/tahap-5/tim-infra.mdx");
 const adr53 = baca("situs/src/content/docs/tahap-5/mtls-antar-service.mdx");
 const adr60 = baca("situs/src/content/docs/tahap-5/sengaja-belum.mdx");
+const adr59 = baca("situs/src/content/docs/tahap-5/on-prem-lawan-cloud.mdx");
 const glosMdx = baca("situs/src/content/docs/alat/glosarium.mdx");
 const istilahGolden = JSON.parse(baca("situs/data/halaman-istilah/golden-path.json")) as { istilah: string; cerita: { rujukan: string; teks: string }[]; sumber: { riset: string; url: string }[] };
 const kartuSemua = JSON.parse(baca("situs/lama/widgets/data/kartu.json")) as { id: string; halaman: string; judul: string; url: string; tanya: string; jawab: string }[];
@@ -303,7 +306,9 @@ describe("sumber luar: tautan, tanggal buka, kutipan, dan baris riset R6-120 sam
     const r = barisRiset("R6-121");
     for (const k of ["tag-app-delivery.cncf.io/whitepapers/platforms/", "CC BY 4.0", "Platform as a product", "autonomously and automatically", "a bundle often described as a golden path", "Latency from request to fulfillment of a service or capability", "Latency to build and deploy a brand new service into production", "are almost certain to find resistance and resentment", "optional and composable", "tanpa definisi adopsi golden path"]) expect(r, k).toContain(k);
     expect(badan).toContain("White paper CNCF Platforms menulis bahwa platform ada untuk melayani kebutuhan user-nya dan dirancang dari kebutuhan itu, seperti produk software lain.");
-    expect(badan).toContain("Tim platform meneliti kebutuhan user, merencanakan roadmap fitur, dan memimpin pertemuan roadmap.");
+    expect(r).toContain("For example, a platform team could publish a form for users to submit feature requests, lead roadmap meetings");
+    expect(badan).toContain("Tim platform bertugas meneliti kebutuhan user dan merencanakan roadmap fitur, dan salah satu contohnya bisa memimpin pertemuan roadmap.");
+    expect(badan).not.toContain("dan memimpin pertemuan roadmap");
     expect(badan).toContain("User juga harus bisa meminta dan menerima kemampuan platform secara mandiri dan otomatis (self-service) (");
     expect(badan).toContain("Yang pertama mengukur lama dari permintaan sampai terpenuhi, dan yang kedua mengukur lama membangun dan merilis satu service baru ke produksi.");
     expect(badan).toContain("Tim platform yang merilis tanpa masukan user, atau memaksa adopsi dari atas, hampir pasti menemui penolakan.");
@@ -328,13 +333,13 @@ describe("sumber luar: tautan, tanggal buka, kutipan, dan baris riset R6-120 sam
     for (const k of ["an open source framework for building developer portals", "a centralized system that keeps track of ownership and metadata", "metadata YAML files stored together with the code", "backstage/backstage#34765", "performStitching", "DO want this behavior", "author_association MEMBER", "github-actions[bot]", "not_planned", "2026-09-30", "Isu tidak dipakai sebagai bukti kerusakan Backstage"]) expect(r, k).toContain(k);
     expect(badan).toContain("Backstage adalah kerangka untuk portal developer dengan katalog, template, dan dokumentasi (");
     expect(badan).toContain("Dokumentasi Backstage menulis katalog itu sebagai sistem terpusat yang dibangun dari file metadata YAML di samping kode (");
-    expect(badan).toContain("Isu Backstage 34765 tidak dipakai sebagai alasan. Pelapornya menyimulasikan galat dengan melempar error. Seorang anggota organisasi Backstage menjawab bahwa percobaan ulang tanpa henti memang diinginkan untuk galat sementara, dan bot repositori menutupnya otomatis pada 2026-09-30 (GitHub API, dibuka 2026-11-06, [perlu verifikasi]).");
+    expect(badan).toContain("Isu Backstage 34765 tidak dipakai sebagai alasan. Pelapornya menyimulasikan galat dengan melempar error. Seorang anggota organisasi Backstage menjawab bahwa percobaan ulang tanpa henti memang diinginkan untuk galat sementara. Bot repositori menutupnya otomatis pada 2026-09-30 (GitHub API, dibuka 2026-11-06, [perlu verifikasi]).");
     expect(badan).not.toContain("pengelola menjawab");
   });
   test("R6-124: isu Istio 58514 pada versi 1.28.1, masih terbuka, tidak membuktikan 1.31.3; Linkerd tanpa stable release dari proyek sejak Februari 2024", () => {
     const r = barisRiset("R6-124");
     for (const k of ["istio/istio#58514", "1.28.1", "48 komentar", "2026-10-19", "CONTRIBUTOR, bukan pengelola", "Version 1.31.3", "As of February 2024, the Linkerd open source project itself no longer provides stable release artifacts", "Isu 58514 tidak membuktikan perilaku 1.31.3"]) expect(r, k).toContain(k);
-    expect(badan).toContain("Isu istio 58514 melaporkan 503 selama rolling restart di mode ambient pada Istio 1.28.1, dan masih terbuka pada 2026-11-06 dengan beberapa mitigasi di komentarnya.");
+    expect(badan).toContain("Isu Istio 58514 melaporkan 503 selama rolling restart di mode ambient pada Istio 1.28.1, dan masih terbuka pada 2026-11-06 dengan beberapa mitigasi di komentarnya.");
     expect(badan).toContain("Isu itu tidak membuktikan perilaku Istio 1.31.3, versi di kaki halaman Istio (GitHub API, [perlu verifikasi]).");
     expect(badan).toContain("sejak Februari 2024 proyek open source-nya tidak menyediakan stable release, dan vendor yang membuatnya");
     expect(badan).toContain("halaman menulis Istio 1.31.3 di kakinya, dibuka 2026-11-06, Tidak dijalankan");
@@ -379,11 +384,11 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
     for (const id of new Set(semua)) expect(hal.some((x) => x.id === id) || id === "A0", `id tidak ada di registry: ${id}`).toBe(true);
     const hitung: Record<string, number> = {};
     for (const id of semua) hitung[id] = (hitung[id] ?? 0) + 1;
-    expect(hitung).toEqual({ "t6-fitur-teknis": 2, "t5-tim-infra": 4, "t6-prd": 2, "t5-mtls": 5, "t5-adr-60": 2, "t6-adr-69": 3, "t6-m53": 1, "t6-m54": 1, "t6-tim-infra": 1 });
+    expect(hitung).toEqual({ "t6-fitur-teknis": 2, "t5-tim-infra": 4, "t6-prd": 3, "t5-mtls": 6, "t5-adr-60": 3, "t5-onprem": 1, "t6-adr-69": 3, "t6-m53": 2, "t6-m54": 1, "t6-tim-infra": 1 });
     expect(dari("t6-prd").nomor).toBe("6.1");
     expect(dari("t6-fitur-teknis").prasyarat).toContain("t6-prd");
   });
-  test("template konsep: lima blok dalam urutan, dua pertama terbuka; Cek diri empat soal; tanpa details.question; noscript; SkripLama di akhir", () => {
+  test("template konsep: lima blok dalam urutan, dua pertama terbuka; Cek diri empat soal; satu pretest di Mulai; noscript; SkripLama di akhir", () => {
     const b = daftarBlok(badan);
     expect(b.map((x) => x.nama)).toEqual(["Mulai", "Coba", "Paham", "Putuskan", "Kunci"]);
     expect(cekTemplat("konsep", b)).toEqual([]);
@@ -397,11 +402,12 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
     expect([...badan.matchAll(/^\*\*(\d)\.\*\* /gm)].map((m) => m[1]).join("")).toBe("1234");
     expect((badan.match(/<details class="success">/g) ?? []).length).toBe(4);
     expect((badan.match(/<summary>Jawaban<\/summary>/g) ?? []).length).toBe(4);
-    expect((badan.match(/<details class="question">/g) ?? []).length).toBe(0);
+    expect((badan.match(/<details class="question">/g) ?? []).length).toBe(1);
+    expect(badan.indexOf('<details class="question">')).toBeLessThan(badan.indexOf('<Blok nama="Coba"'));
     expect((badan.match(/<noscript>/g) ?? []).length).toBe(1);
     expect(badan.trimEnd().endsWith('<SkripLama daftar={["hp","alur-core","alur"]} />')).toBe(true);
     expect(badan).toContain('<WidgetLama nama="alur" src="data/skenario/t6-m52.json" />');
-    expect(badan).not.toContain("<Rantai");
+    expect((badan.match(/<Rantai data=\{intiDiagram\} ringkas \/>/g) ?? []).length).toBe(1);
     expect(badan).not.toContain("<Snippet");
   });
   test("semua tabel GFM: jumlah kolom header, pemisah, dan tiap baris sama; tepat dua tabel (ADR dan Sengaja belum)", () => {
@@ -420,7 +426,7 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
       expect(t[1]).toMatch(/^\|(---\|)+$/);
     }
     expect(tabel[0]).toHaveLength(7);
-    expect(tabel[1]).toHaveLength(6);
+    expect(tabel[1]).toHaveLength(7);
     expect(pecahBaris(tabel[1]![0]!)).toEqual(["Yang ditunda", "Kenapa ditunda", "Muncul lagi di"]);
   });
   test("skenario alur: valid menurut alur-core, tanpa perangkat, lima komponen, lima langkah, empat langkah varian mulai 1, jenis Ilustrasi", () => {
@@ -458,7 +464,7 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
     expect(p.q).toContain(`dari enam menjadi sembilan`);
   });
   test("jawaban tebakan tidak tertulis di teks yang terlihat sebelum widget: frontmatter, Mulai, pengantar Coba, dan atribut aman", () => {
-    const sebelumWidget = halaman.slice(0, halaman.indexOf('<WidgetLama nama="alur"'));
+    const sebelumWidget = halaman.slice(0, halaman.indexOf('<WidgetLama nama="alur"')) + JSON.stringify(inti);
     for (const k of ["memendek", "11,3", "menunggu giliran", "tetap menunggu", "berbanding terbalik", "9 orang", "sembilan"]) expect(sebelumWidget, `bocor: ${k}`).not.toContain(k);
     expect(frontmatter).not.toMatch(/memendek|11,3|berbanding terbalik/);
     const aman = cari(/<Blok nama="Coba" buka aman="([^"]+)">/, badan, "aman")[1]!;
@@ -506,11 +512,12 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
     expect((badan.match(/Rekaman lab/g) ?? []).length).toBe(1);
     expect(badan).toContain("Kelima label sumber dijelaskan di [Label sumber](/cara-pakai/#label-sumber).");
     // pemakaian pertama Ilustrasi dan Asumsi cerita ada di catatan Mulai, bukan di dalam adegan
-    const adegan = sebelum(mulai, "*Angka cerita:*");
-    expect(adegan).not.toMatch(/Ilustrasi|Asumsi/);
+    const adegan = sebelum(mulai.slice(mulai.indexOf("### Gejala")), "*Angka cerita:*");
+    expect(adegan).toContain("Selasa tim Notifikasi");
+    expect(adegan).not.toMatch(/Ilustrasi|Asumsi|ADR|golden path|menjalankan pemeriksaan/i);
   });
   test("ID riset, nomor keputusan, dan nomor PR tidak tampil di halaman, skenario, kartu, dan halaman istilah", () => {
-    const tampil = halaman + JSON.stringify(skenario) + JSON.stringify(kartuSemua.filter((x) => x.halaman === "t6-m52"));
+    const tampil = halaman + JSON.stringify(skenario) + JSON.stringify(inti) + JSON.stringify(kartuSemua.filter((x) => x.halaman === "t6-m52"));
     expect(tampil).not.toMatch(/\bR\d-\d{2,3}\b/);
     expect(tampil).not.toMatch(/keputusan\s+\d{3,4}/i);
     expect(tampil).not.toMatch(/\bPR\s*#?\d{3}\b|#\d{3}\b/);
@@ -571,12 +578,126 @@ const sidikSekarang = {
   angkaSkenario: nilaiString(skenario).flatMap((b) => angkaDari(b)).join(" "),
   tabel: badan.split("\n").filter((b) => b.startsWith("|")).map(h16),
   riset: ["R6-120", "R6-121", "R6-122", "R6-123", "R6-124"].map((id) => h16(barisRiset(id))),
-  berkas: { skenario: h16(JSON.stringify(skenario)), kartu: h16(JSON.stringify(kartuT6m52)), istilah: h16(JSON.stringify(istilahGolden)), frontmatter: h16(halaman.split("\n---\n")[0]!) },
+  berkas: { skenario: h16(JSON.stringify(skenario)), inti: h16(JSON.stringify(inti)), kartu: h16(JSON.stringify(kartuT6m52)), istilah: h16(JSON.stringify(istilahGolden)), frontmatter: h16(halaman.split("\n---\n")[0]!) },
 };
 const sekarang = {
   halaman: halaman.split("\n").filter((b) => b.trim() !== ""),
-  json: { skenario: tekstual(skenario), kartu: tekstual(kartuT6m52) },
+  json: { skenario: tekstual(skenario), kartu: tekstual(kartuT6m52), inti: tekstual(inti) },
 };
+
+// Celah yang ditemukan mutasi peninjau tanpa kunci baris dan sidik (keputusan 1721): tiap harapan diturunkan dari registry, naskah, baris riset,
+// atau halaman ADR yang disebut di komentarnya.
+describe("celah turunan dari tinjauan: Inti, nomor ADR per tautan, penulis per kutipan, dan syarat ADR 53, 59, dan 60", () => {
+  const pemimpin = (nama: string): string => cari(new RegExp(`^\\| ${nama} \\| \\d+ \\| ([^|]+) \\|`, "m"), tabelTim, `pemimpin ${nama}`)[1]!.trim();
+  const mulai = sebelum(badan, '<Blok nama="Coba"');
+  test("Mulai: Inti lebih dulu (PROPOSAL dan templat/konsep.mdx), lalu Rantai, dua paragraf, Gejala, dan pretest; Rantai sama dengan naskah", () => {
+    expect(baca("situs/templat/konsep.mdx")).toContain('<Blok nama="Mulai" buka>\n\n## Inti');
+    const urut = ["## Inti", "<Rantai data={intiDiagram} ringkas />", "### Gejala", "*Angka cerita:*", '<details class="question">'].map((x) => mulai.indexOf(x));
+    expect(urut.every((x) => x > 0)).toBe(true);
+    expect([...urut].sort((a, b) => a - b)).toEqual(urut);
+    const kalimat = cari(/## Inti\n\n([^\n]+)\n\n<Rantai/, mulai, "kalimat Inti")[1]!;
+    expect(kalimat).toBe(`Template service yang ditunggu ${HARI} hari membuat dua tim menyalin pipeline.`);
+    expect(selM52[2]).toContain("Dalam 17 hari itu tim Wilayah dan Risiko menyalin pipeline tim lain.");
+    expect(mulai).toContain(`sebelas tim kini memakai ${BENTUK_PIPELINE} bentuk pipeline (Ilustrasi).`);
+    const d = DataRantai.parse(inti);
+    expect(d.sumber).toEqual({ jenis: "ilustrasi", teks: `Ilustrasi dan Asumsi desain ADR ${selAdr61[0]}` });
+    expect(d.judul).toBe(`Dari menunggu template ke ADR ${selAdr61[0]}`);
+    expect(d.baris.map((b) => b.label)).toEqual(["Kejadian", `ADR ${selAdr61[0]}`]);
+    expect(d.baris[0]!.sub).toBe(`cerita, minggu ${selM52[1]}`);
+    expect(d.baris[0]!.simpul.map((x) => x.teks)).toEqual(["Service baru", `${HARI} hari`, "Pipeline disalin"]);
+    expect(d.baris[0]!.simpul.map((x) => x.sub)).toEqual(["diminta tim Notifikasi", "template dari Platform", "tim Wilayah dan tim Risiko"]);
+    expect(d.baris[1]!.simpul.map((x) => x.teks)).toEqual(["Golden path", "Service catalog", "Ukuran"]);
+    expect(d.baris[1]!.simpul.map((x) => x.sub)).toEqual(["template dan pipeline", "pemilik, giliran jaga, SLO", "lead time, adopsi, DORA"]);
+    expect(d.baris.flatMap((b) => b.simpul.map((x) => x.nada))).toEqual([d.baris[0]!.simpul[0]!.nada, "warn", "warn", "good", "good", "good"]);
+    expect(d.catatan).toContain("tidak satu pun dijalankan di lab");
+  });
+  test("pretest: tiga pertanyaan, jawabannya ada di blok sesudahnya, dan lompatannya ke halaman berikut di registry", () => {
+    const pre = badan.slice(badan.indexOf('<details class="question">'), badan.indexOf("</details>"));
+    expect([...pre.matchAll(/^(\d)\. .*\?$/gm)].map((m) => m[1]).join("")).toBe("123");
+    const berikut = hal.find((x) => x.nomor === "6.4")!;
+    expect(berikut.prasyarat).toContain("t6-m52");
+    expect(pre).toContain(`Yakin dengan ketiganya? Lompat ke [[${berikut.id}]].`);
+    expect(pre).toContain("Halaman ADR 58 menulis kapan permintaan template sudah terlalu lama.");
+    expect(pre).toContain("Lead time di ADR 61 dan change lead time DORA mengukur dua hal.");
+    expect(pre).toContain("Pemicu service mesh di ADR 60 sudah terpenuhi untuk identitas. Kenapa ADR 61 tetap tidak memasang mesh?");
+  });
+  test("nomor ADR dan tautan dalam satu kalimat cocok dengan field adr registry", () => {
+    let pasangan = 0;
+    for (const b of prosa) {
+      for (const k of b.split(SPLIT)) {
+        const adr = [...k.matchAll(/ADR (\d+)/g)].map((m) => Number(m[1]));
+        const id = [...k.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1]!).filter((x) => (dari(x).adr ?? []).length === 1);
+        if (!adr.length || adr.length !== id.length) continue;
+        id.forEach((x, i) => { pasangan++; expect(dari(x).adr, k).toEqual([adr[i]]); });
+      }
+    }
+    expect(pasangan).toBeGreaterThanOrEqual(11);
+    expect(badan).toContain(`### ADR ${dari("t6-m52").adr![0]}: Platform dijalankan sebagai produk`);
+    expect(badan).toContain("**17 hari melewati syarat salah ADR 58.** ADR 58 menulis keputusannya salah saat permintaan template menunggu lebih dari satu minggu");
+  });
+  test("penulis di tiap kutipan ada di baris riset yang memuat tautannya, dan nama pemilik situs sama", () => {
+    const kutipan = [...badan.matchAll(/\[([^\]:]+): [^\]]+\]\((https:[^)]+)\), ([A-Z][a-z]+ [A-Z][a-z]+), /g)];
+    expect(kutipan.map((m) => m[3])).toEqual(["Gary Niemen", "Nathen Harvey"]);
+    const semua = ["R6-120", "R6-121", "R6-122", "R6-123", "R6-124"].map(barisRiset);
+    for (const m of [...badan.matchAll(/\(\[([^\]:]+): [^\]]+\]\((https:[^)]+)\),(?: ([A-Z][a-z]+ [A-Z][a-z]+),)?/g)]) {
+      const r = semua.find((x) => x.includes(m[2]!.replace(/^https:\/\//, "").replace(/\/$/, "")))!;
+      expect(r, m[0]).toContain(m[1]);
+      if (m[3]) expect(r, m[0]).toContain(m[3]);
+    }
+  });
+  test("ADR 59: syarat 6 orang dibaca dari 5.28, Platform 6 dan SRE 5 dari tabel tim, 6 + 5 = 11; 6.1 menulis bahwa lanjutannya di 6.3", () => {
+    expect(adr59).toContain("| Tim platform dan SRE melewati 6 orang | Jumlah orang operasi | 4 + 2 = 6 (Asumsi naskah) |");
+    const sre = orangTim("SRE");
+    expect(badan).toContain(`Platform ${PLATFORM} orang dan SRE ${sre} orang berjumlah ${PLATFORM} + ${sre} = ${PLATFORM + sre} orang (Hitungan atas Asumsi cerita).`);
+    expect(badan).toContain("ADR 59 menulis keputusannya salah saat tim platform dan SRE melewati 6 orang ([[t5-onprem]]).");
+    expect(baca("situs/src/content/docs/tahap-6/prd-v6.mdx")).toMatch(/^\| 59 \(\[\[t5-onprem\]\]\) .*\[\[t6-m52\]\]/m);
+  });
+  test("ADR 53 dan ADR 60: rotasi tetap terbuka dan 'terpenuhi' tidak berarti terbukti perlu, dibaca dari 5.19 dan 5.30", () => {
+    expect(adr53).toContain("mesh atau SPIFFE lebih ringan daripada rotasi dengan tangan");
+    expect(adr53).toContain("| Rotasi sertifikat otomatis |");
+    expect(selAdr61[1]).not.toMatch(/rotasi/i);
+    expect(badan).toContain("ADR 53 menulis bahwa pada tujuan kritis kedua, mesh atau SPIFFE (standar identitas untuk service) lebih ringan daripada rotasi sertifikat dengan tangan ([[t5-mtls]]). ADR 61 menyeragamkan cara memuat sertifikat dan tidak menulis cara merotasinya.");
+    expect(badan).toContain("| Rotasi sertifikat otomatis | ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya | Belum dijadwalkan |");
+    expect(adr60).toContain('"Terpenuhi" berarti keadaan sama dengan pemicunya, dan tidak berarti komponennya terbukti perlu.');
+    expect(badan).toContain("ADR 60 menulis bahwa pemicu yang terpenuhi tidak berarti komponennya terbukti perlu ([[t5-adr-60]]).");
+  });
+  test("angka di tabel, Cek diri, frontmatter, skenario, dan kartu diturunkan, bukan hanya dikunci", () => {
+    expect(badan).toContain(`Satu minggu adalah ${SYARAT_MINGGU} hari.`);
+    expect(badan).toContain(`| Platform ${PLATFORM} orang menjadi queue |`);
+    expect(badan).toContain("Bayangkan keputusan ini gagal 6 bulan lagi.");
+    expect(badan).toContain(`${HARI} × ${PLATFORM} ÷ ${SEMBILAN} = ${koma(TERBALIK)} hari. Hasilnya masih di atas syarat satu minggu di ADR 58`);
+    expect(frontmatter).toContain(`description: Minggu ${selM52[1]}. Template service baru jadi sesudah ${HARI} hari,`);
+    expect(skenario.langkah[1]!.kirim).toContain(`template: ${HARI} hari (Ilustrasi)`);
+    expect(skenario.komponen[4]!.label).toBe(`SRE (${pemimpin("SRE")})`);
+    expect(skenario.varian.langkah[1]!.kirim).toContain(`paling lama ${SATU_HARI} hari (target, Asumsi)`);
+    const jawaban = [...badan.matchAll(/<summary>Jawaban<\/summary>\n\n([\s\S]*?)\n\n<\/details>/g)].map((m) => m[1]!);
+    expect(kartuSemua.filter((x) => x.halaman === "t6-m52").map((x) => x.jawab)).toEqual(jawaban);
+    expect(naskah).toContain("Rusak: tim menyalin pipeline tanpa pemilik jalur (M52)");
+    expect(dari("t6-m52").masalah).toBe("Service baru menunggu template dari Platform, dan tim lain menyalin pipeline yang tidak punya pemilik jalur");
+  });
+  test("judul bagian: satu h2 (Inti) dan selebihnya h3, dalam urutan", () => {
+    expect([...badan.matchAll(/^(#+) (.+)$/gm)].map((m) => `${m[1]!.length} ${m[2]}`)).toEqual([
+      "2 Inti", "3 Gejala", "3 Yang dikira", "3 Yang sebenarnya", "3 Platform sebagai produk", "3 Golden path dan service catalog", "3 Ukuran: lead time, adopsi, dan DORA",
+      "3 Template tanpa service mesh", "3 Yang tidak dijalankan", "3 ADR 61: Platform dijalankan sebagai produk dengan golden path dan service catalog", "3 Sengaja belum dilakukan", "3 Cek diri",
+      "3 Saat me-review kode AI, cek ini", "3 Bacaan lanjut",
+    ]);
+  });
+  test("kalimat yang artinya terbalik bila satu kata berubah: queue tiket, lingkup dugaan, yang tidak dijalankan, tinjauan Platform, dan ukuran adopsi", () => {
+    expect(selM52[4]).toContain("Platform bekerja sebagai queue tiket");
+    expect(badan).toContain("Platform bekerja sebagai queue tiket: tiap tiket dikerjakan orang di Platform, satu per satu. Tiga hal tidak ada:");
+    expect(badan).toContain("Dugaan pertama menyentuh sebagian masalahnya, karena tiket memang menunggu lama.");
+    expect(badan).toContain("Backstage dibuka sebagai contoh dan tidak dipasang.");
+    expect(badan).toContain("Isu GitHub yang dibaca di ADR 61 tidak dijalankan.");
+    expect(badan).toContain("Sebelas tim dan enam orang di Platform adalah Asumsi cerita.");
+    expect(adr58).toContain("template bisa diubah tim produk lewat pull request yang ditinjau Platform");
+    expect(badan).toContain("Tim produk juga boleh mengubah template lewat pull request yang ditinjau Platform, seperti di ADR 58 (Penalaran).");
+    // adopsi adalah bagian dari semua service baru, jadi tidak bisa dilaporkan per service (daftar periksa versi awal salah)
+    expect(badan).toContain("- [ ] Adopsi golden path dihitung dari semua service baru dalam 90 hari terakhir, bukan per service.");
+    expect(badan).not.toMatch(/adopsi dan lima metrik DORA dilaporkan per service/i);
+    // Platform sudah menjawab "17 hari" di adegan, jadi tim tahu kapan template-nya jadi
+    expect(badan).not.toContain("tidak tahu kapan tiketnya selesai");
+  });
+});
 
 if (process.env.PERBARUI_KUNCI === "1") {
   const isi = `// Dihasilkan dari file saat ini oleh PERBARUI_KUNCI=1 (lihat m52-template-service.halaman.test.ts). Ubah hanya sesudah membaca perbedaannya.\n` +
