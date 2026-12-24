@@ -19,7 +19,7 @@
       "sub": "sepuluh butir lain",
       "simpul": [
         { "teks": "6 belum terukur", "sub": "alat ukurnya belum menghasilkan angka", "nada": "warn" },
-        { "teks": "4 menunggu", "sub": "tiga belum diminta siapa pun, satu baru memenuhi satu dari dua syarat" }
+        { "teks": "4 menunggu", "sub": "tiga tidak diminta PRD v6, satu baru memenuhi satu dari dua syarat" }
       ]
     }
   ],

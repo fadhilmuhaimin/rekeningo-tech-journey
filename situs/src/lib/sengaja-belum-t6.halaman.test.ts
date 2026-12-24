@@ -289,7 +289,7 @@ describe("dua belas butir: naskah, 5.30, 6.2, dan dua tabel halaman", () => {
     expect(d.baris.map((b) => [b.label, b.sub])).toEqual([["Dibuka", "dua butir, masing-masing sebagian"], ["Ditunda", "sepuluh butir lain"]]);
     expect(d.baris.map((b) => b.simpul.map((s) => [s.teks, s.sub, s.nada]))).toEqual([
       [["Identitas service", "butir 1, di template dan tanpa mesh penuh", "good"], ["Aktif-pasif", "butir 2, tanpa aktif-aktif", "good"]],
-      [[`${uk} belum terukur`, "alat ukurnya belum menghasilkan angka", "warn"], [`${minta + penuh} menunggu`, "tiga belum diminta siapa pun, satu baru memenuhi satu dari dua syarat", "biasa"]],
+      [[`${uk} belum terukur`, "alat ukurnya belum menghasilkan angka", "warn"], [`${minta + penuh} menunggu`, "tiga tidak diminta PRD v6, satu baru memenuhi satu dari dua syarat", "biasa"]],
     ]);
     expect([d.id, d.judul, d.sumber.jenis, d.sumber.teks, d.catatan]).toEqual(["t6-adr69-inti", "Dua belas butir ADR 60 dengan angka Tahap 6", "asumsi", "Hitungan atas Asumsi naskah Tahap 6", `Dua dikerjakan sebagian, enam belum terukur, tiga tidak diminta, dan satu belum terpenuhi: ${seb} + ${uk} + ${minta} + ${penuh} = 12.`]);
     expect(badan).toContain("<Rantai data={intiDiagram} ringkas />");
