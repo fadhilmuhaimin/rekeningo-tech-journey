@@ -143,6 +143,18 @@ describe("istilah Tahap 6: mutasi (penjaga harus gagal karena sebab yang diuji)"
     gagal(c, /R6-171: baris riset punya 0 tanggal akses/);
   });
 
+  test("batas 120 baris riset: baris halaman R6-110 sampai R6-169 tidak dihitung, baris lain dihitung", () => {
+    const a = salin();
+    a.risetT6 += Array.from({ length: 60 }, (_, i) => `\n| R6-${110 + i} | baris halaman |`).join("");
+    expect(periksaIstilahT6(a)).toEqual([]);
+    const b = salin();
+    b.risetT6 += "\n- catatan".repeat(60);
+    gagal(b, /lebih dari 120 baris di luar baris halaman/);
+    const c = salin();
+    c.risetT6 += "\n| R6-20 | bukan baris halaman |".repeat(60);
+    gagal(c, /lebih dari 120 baris di luar baris halaman/);
+  });
+
   test("ID riset tampil di teks halaman istilah, kata Anda, label turunan tanpa label", () => {
     const a = salin();
     (a.halaman["data-mesh"] as { sehari_hari: string }).sehari_hari += " Lihat R6-06.";
