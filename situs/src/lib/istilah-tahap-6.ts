@@ -55,7 +55,7 @@ export const PEMAKAI_TOOLTIP: Record<string, string[]> = {
   "rumpun jaga": [],
   "service mesh": ["alat/glosarium", "alat/indeks-topik", "cerita/tahap-4", "cerita/tahap-5", "tahap-4/sengaja-belum", "tahap-5/m49-canary-sepertiga", "tahap-5/m51-prd-v6", "tahap-5/mtls-antar-service", "tahap-5/sengaja-belum"],
   "minor unit": ["alat/glosarium"],
-  dora: ["alat/glosarium", "alat/indeks-topik"],
+  dora: ["alat/glosarium"],
   "produk data": ["alat/glosarium"],
   "slo berantai": ["alat/glosarium"],
   "akun likuiditas": ["alat/glosarium"],

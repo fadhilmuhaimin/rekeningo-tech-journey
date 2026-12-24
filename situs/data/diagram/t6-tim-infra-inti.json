@@ -15,13 +15,13 @@
           "sub": "Notifikasi, jaga sendiri"
         },
         {
-          "teks": "2 orang cuti",
+          "teks": "2 cuti",
           "sub": "dua orang tersisa",
           "nada": "warn"
         },
         {
-          "teks": "3 minggu beruntun",
-          "sub": "dua orang yang sama",
+          "teks": "Dua orang jaga 3 minggu",
+          "sub": "beruntun, tanpa pengganti",
           "nada": "warn"
         }
       ]
@@ -31,18 +31,18 @@
       "sub": "keputusan",
       "simpul": [
         {
-          "teks": "5 rumpun jaga",
+          "teks": "5 rumpun",
           "sub": "dua tim tiap rumpun",
           "nada": "good"
         },
         {
-          "teks": "Primer, sekunder",
-          "sub": "berganti tiap minggu",
+          "teks": "2 penjaga",
+          "sub": "primer dan sekunder tiap minggu",
           "nada": "good"
         },
         {
-          "teks": "Paling banyak 25%",
-          "sub": "waktu jaga per orang",
+          "teks": "Jaga paling banyak 25%",
+          "sub": "waktu tiap orang",
           "nada": "good"
         }
       ]

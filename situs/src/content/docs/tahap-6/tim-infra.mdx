@@ -9,7 +9,7 @@ import SkripLama from "../../../components/SkripLama.astro";
 import intiDiagram from "../../../../data/diagram/t6-tim-infra-inti.json";
 import banding from "../../../../lama/widgets/data/t6-tim-infra-banding.json";
 
-<p class="meta">Baca 17 menit · coba 3 menit · Prasyarat: [[t6-m57]], [[t5-tim-infra]] · Jalur inti</p>
+<p class="meta">Baca 20 menit · coba 3 menit · Prasyarat: [[t6-m57]], [[t5-tim-infra]] · Jalur inti</p>
 
 <Blok nama="Mulai" buka>
 
@@ -115,7 +115,7 @@ Tabel ini membagi 53 orang dan menghitung dua cara menjaga. Jumlah orang adalah 
 
 Lima rumpun berisi 10 + 10 + 10 + 8 + 11 = 49 orang, dan 49 + 4 orang Security = 53. Tiap minggu 11 × 2 = 22 orang jaga bila tiap tim menjaga sendiri. Dengan lima rumpun, jumlahnya 5 × 2 = 10 orang (Hitungan atas Asumsi cerita).
 
-**Rumpun menambah cadangan, bukan mengurangi waktu jaga.** ADR 58 memakai satu penjaga per tim tiap minggu ([[t5-tim-infra]]). Di delapan tim produk sekarang itu 1 ÷ 5 = 20% atau 1 ÷ 4 = 25%, sama dengan hitungan rumpun (Hitungan atas Asumsi cerita).
+**Rumpun menambah cadangan, bukan mengurangi waktu jaga.** Halaman ADR 58 menghitung satu penjaga per tim tiap minggu ([[t5-tim-infra]], Asumsi). Di delapan tim produk sekarang itu 1 ÷ 5 = 20% atau 1 ÷ 4 = 25%, sama dengan hitungan rumpun (Hitungan atas Asumsi cerita).
 
 Yang bertambah adalah sekunder, tanpa menambah waktu jaga. Harganya, primer juga menerima panggilan untuk service tim sebelah (Penalaran).
 
@@ -157,15 +157,23 @@ Ini jawaban untuk Dewi. Andai semua pembayaran di negara ketiga gagal mulai puku
 
 Primer yang menjawab tepat di batas 5 menit mulai bekerja 0,864 + 5 = 5,864 menit sesudah kegagalan mulai. Sampai saat itu sudah terpakai 5,864 ÷ 43,2 = 13,6% anggaran kegagalan 30 hari di negara itu (Hitungan atas Asumsi).
 
-**Kegagalan kecil tidak membangunkan siapa pun.** Di M54 2,0% pembayaran gagal selama 22 menit. SLO 99,9% menerima 0,1% kegagalan, jadi anggaran habis 2,0 ÷ 0,1 = 20 kali lebih cepat selama itu.
+**Kegagalan kecil tidak membangunkan siapa pun.** Di M54 2,0% pembayaran gagal selama 22 menit. SLO 99,9% menerima 0,1% kegagalan, jadi burn rate selama itu 2,0 ÷ 0,1 = 20. Burn rate adalah laju habisnya anggaran, dan laju 1 menghabiskannya tepat di akhir periode.
 
 Rata-ratanya di jendela 1 jam 20 × 22 ÷ 60 = 7,3, di bawah ambang 14,4 di ADR 58. Di jendela 6 jam hasilnya 20 × 22 ÷ 360 = 1,2, di bawah ambang 6. Keduanya dihitung tanpa kegagalan lain di jendela itu (Hitungan atas Ilustrasi).
 
-Kejadian seperti itu terbaca di laporan anggaran dan garis waktu perubahan, bukan lewat panggilan malam. Naskah tidak menulis siapa yang membacanya lebih dulu.
+Kejadian seperti itu terbaca dari anggaran yang terpakai, bukan dari panggilan malam (Penalaran). Naskah tidak menulis siapa yang membacanya lebih dulu.
 
 ### Rumpun menjaga, tim pemilik memperbaiki
 
 Rumpun hanya mengubah siapa yang bangun. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Tim itu juga yang memperbaiki sebabnya pada jam kerja.
+
+Naskah menulis kelima pasangan tanpa alasannya. Bacaan penulis (Penalaran), dari apa yang dipegang tiap tim:
+
+- **Uang:** top-up, kartu, dan ledger ada di jalur uang yang sama.
+- **Merchant dan Akun:** keduanya memegang layar yang dilihat orang, yaitu dasbor, QR, dan app.
+- **Risiko dan Wilayah:** skor risiko dan aturan per negara sama-sama menentukan transaksi mana yang boleh jalan.
+- **Notifikasi dan Pelaporan:** keduanya memakai data tim lain dan tidak menggerakkan uang.
+- **Platform dan SRE:** Platform memegang cluster dan pipeline, dan SRE melatih failover di atasnya.
 
 Buku SRE menulis bahwa umum bagi dua tim yang berkaitan untuk menjadi sekunder satu sama lain. Itu untuk tim yang tidak mutlak butuh sekunder khusus. Workbook menyarankan satu entri playbook, padanan runbook di halaman ini, untuk tiap alert. Isinya usang secepat produksi berubah (keduanya dibuka 2026-12-24, Tidak dijalankan).
 
@@ -220,7 +228,7 @@ Yang diambil ADR 68 adalah syarat runbook sebelum alert pindah. Bentuk relawan t
 
 ### Untuk app Flutter
 
-App dimiliki tim Akun, jadi alert crash app masuk rumpun Merchant dan Akun. Primernya bisa datang dari tim Merchant yang tidak pernah merilis app.
+App dimiliki tim Akun ([[t6-prd]]), jadi alert crash app masuk rumpun Merchant dan Akun. Primernya bisa datang dari tim Merchant yang tidak pernah merilis app.
 
 Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]). Karena itu langkah pertama runbook app adalah mematikan fitur lewat sakelar di server, bukan merilis ulang (Penalaran). Langkah itu bisa dikerjakan primer yang tidak menulis Dart.
 
@@ -247,7 +255,7 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 | | A. Tiap tim menjaga sendiri | B. SRE menjaga semuanya | C. Semua 53 orang bergilir | D. Bergilir antar lokasi | E. Per rumpun dua tim |
 |---|---|---|---|---|---|
 | Cara kerja | Tiap tim punya primer dan sekunder sendiri. Usul Raka menambah satu orang per tim | Lima orang SRE menerima alert dari semua service (usul Bayu) | Satu rotasi untuk seluruh organisasi | Dua lokasi berjauhan membagi 24 jam, jadi tiap lokasi jaga siang hari | Dua tim yang berdekatan berbagi satu primer dan satu sekunder |
-| Kelebihan | Penjaga mengenal service-nya (Penalaran) | Satu cara kerja, dan tim produk tidak dibangunkan lebih dulu | Waktu jaga paling kecil: 3,8% | Tidak ada jaga malam (SRE Book) | 18,2% sampai 25%, dan tiap panggilan punya cadangan |
+| Kelebihan | Penjaga mengenal service-nya (Penalaran) | Satu cara kerja, dan tim produk tidak dibangunkan lebih dulu (Penalaran) | Waktu jaga paling kecil: 3,8% | Tidak ada jaga malam (SRE Book) | 18,2% sampai 25%, dan tiap panggilan punya cadangan |
 | Kekurangan | 33,3% sampai 50%. Sesudah usul Raka masih 28,6% sampai 40% | 2 ÷ 5 = 40%, dan lima orang di bawah minimum delapan untuk satu lokasi (SRE Book) | 0,5 giliran per kuartal, dan pengetahuan tiap service tersebar tipis | Butuh enam orang per lokasi (SRE Book), dan koordinasi antar lokasi | Primer menerima panggilan untuk service yang tidak ia tulis |
 | Biaya operasional | 22 orang jaga tiap minggu | Tiga orang SRE tambahan untuk mencapai delapan (Hitungan atas Asumsi cerita) | Runbook semua service dibaca 53 orang (Penalaran) | Dua lokasi kerja, dan serah terima tiap hari (Penalaran) | 10 orang jaga tiap minggu, dan runbook yang dirawat tiap pemilik |
 | Bukti | Hitungan atas Asumsi cerita, dan kejadian minggu 21 (Ilustrasi) | Hitungan atas Asumsi cerita, SRE Book | Hitungan atas Asumsi cerita, SRE Book | Tidak dijalankan: naskah tidak menulis lokasi orang | Hitungan atas Asumsi cerita, SRE Book, dan kasus Intercom. Tidak dijalankan |
@@ -255,7 +263,7 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 **Keputusan: opsi E.** Tujuh aturan:
 
 1. Ada lima rumpun jaga: Uang (Pembayaran serta Ledger dan Tabungan), Merchant dan Akun, Risiko dan Wilayah, Notifikasi dan Pelaporan, serta Platform dan SRE.
-2. Tiap rumpun punya primer dan sekunder tiap minggu, paling banyak 25% waktu per orang. Keduanya berasal dari dua tim yang berbeda, kecuali saat cuti membuat itu tidak mungkin (Asumsi desain). Di rumpun Platform dan SRE, satu orang SRE jadi jaga tiap minggu, karena ADR 64 menyerahkan failover wilayah kepada SRE. Waktu jaganya 1 ÷ 5 = 20%, dan Platform 1 ÷ 6 = 16,7%.
+2. Tiap rumpun punya primer dan sekunder tiap minggu, paling banyak 25% waktu per orang. Keduanya berasal dari dua tim yang berbeda, kecuali saat cuti membuat itu tidak mungkin (Asumsi desain). Di rumpun Platform dan SRE, aturan itu menaruh satu orang SRE tiap minggu, dan ADR 64 membutuhkannya untuk failover wilayah. Waktu jaga SRE 1 ÷ 5 = 20%, dan Platform 1 ÷ 6 = 16,7%.
 3. Service tetap dimiliki satu tim, dengan SLO dan runbook sendiri. Pemilik dipanggil sebagai eskalasi, dan pemilik juga yang mengerjakan perbaikan sesudah insiden.
 4. Katalog menolak service tanpa pemilik atau tanpa runbook. Alert baru di service lama juga butuh runbook sebelum boleh membangunkan orang (Asumsi desain).
 5. Insiden keamanan masuk lewat rumpun Platform dan SRE, lalu Security dipanggil sebagai eskalasi. Empat orang Security tidak punya rotasi sendiri (Asumsi).
@@ -282,7 +290,7 @@ Versi yang sudah terpasang di HP user tidak bisa ditarik dari server ([[t6-m54]]
 - Saat satu rumpun melewati 13 orang (Asumsi), jadi penjaga tidak lagi mengenal service-nya. Rumpun terbesar sekarang 11 orang.
 - Saat primer menerima panggilan untuk service tim lain tanpa runbook. Batasnya nol, sesuai aturan 4.
 - Saat eskalasi keamanan di luar jam kerja menunggu satu dari empat orang Security. Bila mereka menjaga sendiri, hasilnya 2 ÷ 4 = 50% (Hitungan atas Asumsi cerita).
-- Saat waktu jaga satu orang melewati 25%. Pembandingnya sekarang 16,7% sampai 25%.
+- Saat waktu jaga satu orang melewati 25%. Pembandingnya sekarang 18,2% sampai 25%, dihitung per rumpun.
 
 **Yang akan merevisinya.** Naskah tidak menulis ADR yang mengubah giliran jaga sesudah ini. [[t6-adr-69]] menulis hal lain yang sengaja belum dikerjakan di Tahap 6.
 
