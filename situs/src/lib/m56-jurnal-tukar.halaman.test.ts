@@ -766,6 +766,16 @@ describe("penutup celah tinjauan tanpa kunci: tabel per sel, langkah saga, kalim
       "Pustaka itu mengatur presisi hitungan, dan M56 butuh akun untuk sisa dan aturan jumlah nol per mata uang.",
       "Books memakai Google Cloud Spanner, satu database SQL terdistribusi",
       "- [ ] Jumlah uang bertipe bilangan bulat dalam unit terkecil, dan selalu dibawa bersama mata uangnya.",
+      "Tukar mengubah satu mata uang menjadi mata uang lain dengan kurs, yaitu harga satu mata uang dalam mata uang lain.",
+      "Database lama mereka dipecah menjadi beberapa shard, dan transaction antar shard akhirnya harus ditangani.",
+      "PostgreSQL punya `PREPARE TRANSACTION` untuk transaction lintas database",
+      "Batasnya: tulisan itu dibuat karyawan tentang sistemnya sendiri.",
+      "PRD v6 menulis transfer antar negara dengan kurs yang disimpan sebagai fitur P0.",
+      "3. Satu integrasi mengirim rupiah dengan eksponen yang salah, dan jumlahnya meleset 100 kali.",
+      "Pembagian database per negara dibahas di [[t6-residensi]].",
+      "**Kapan keputusan ini salah.** Tiap baris menulis kejadian yang membuka ADR ini lagi.",
+      "Tebak dulu satu angka.",
+      "Mereka mengusulkan menambah desimal, atau memakai pustaka decimal 31 digit (Ilustrasi).",
     ]) expect(hitung(badan, k), k).toBe(1);
   });
   test("soal Mulai sama dengan soal Cek diri, dan jawaban kartu sama dengan jawaban di halaman", () => {
