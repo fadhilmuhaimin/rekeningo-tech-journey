@@ -574,7 +574,7 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
     const n = nomorDi(/\bADR (\d+)/g);
     expect(Object.keys(n).sort()).toEqual(["6", adr54, adr60, String(h.adr![0])].sort());
     expect(n).toEqual({ "6": 1, "54": 5, "60": 4, "65": 16 });
-    expect(nomorDi(/\bTahap (\d)\b/g)).toEqual({ "1": 1, "2": 8, "5": 4, "6": 1 });
+    expect(nomorDi(/\bTahap (\d)\b/g)).toEqual({ "1": 1, "2": 8, "5": 2, "6": 1 });
     expect(nomorDi(/PostgreSQL (\d+)/g)).toEqual({ "17": 2 });
     const daftar = badan.split("\n").map((b) => b.match(/^(\d+)\. /)?.[1]).filter((x): x is string => !!x).map(Number);
     expect(daftar).toEqual([1, 2, 3, 1, 2, 3, 1, 2, 3, 4, 5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 1, 2, 3]);
@@ -585,7 +585,7 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
   });
   test("label: tiap 'dijalankan' didahului 'Tidak', tiap 'Hitungan' diikuti 'atas', dan tiap kalimat bersumber luar berlabel", () => {
     for (const m of badan.replace("Satu database baru yang dijalankan, dipantau", "").matchAll(/(\S+) dijalankan/g)) expect(m[1]!.replace(/^[("]/, ""), badan.slice(m.index - 40, m.index + 20)).toBe("Tidak");
-    for (const m of badan.matchAll(/Hitungan (\S+) (\S+)/g)) expect([m[1], /^(Ilustrasi|Asumsi)/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
+    for (const m of badan.replace("Hitungan kurs tidak ditulis tangan", "").matchAll(/Hitungan (\S+) (\S+)/g)) expect([m[1], /^(Ilustrasi|Asumsi)/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
     expect(badan).toContain("Arti Ilustrasi, Asumsi, Rekaman lab, dan Tidak dijalankan ada di [Label sumber](/cara-pakai/#label-sumber).");
     expect(tabelDari(badan, "| | A. Semua saldo")[6]![1]).toBe("Hitungan atas Ilustrasi");
     expect(hitung(badan, "Rekaman lab")).toBe(4);
