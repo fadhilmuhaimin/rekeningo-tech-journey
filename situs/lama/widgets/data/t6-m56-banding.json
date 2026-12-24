@@ -1,0 +1,80 @@
+{
+  "judul": "Satu tukar Rp100.000: satu jurnal atau dua jurnal terhubung",
+  "opsi": [
+    {
+      "id": "satu",
+      "nama": "A · Versi pertama: satu jurnal",
+      "baris": [
+        [
+          { "id": "kirim", "label": "Budi mengirim Rp100.000", "sub": "ke Citra di negara kedua" },
+          { "id": "jurnal", "label": "Satu jurnal tukar", "sub": "empat posting, dua mata uang" }
+        ],
+        [
+          { "id": "aturan", "label": "Aturan jumlah nol", "sub": "dimatikan untuk tukar" }
+        ],
+        [
+          { "id": "kurs", "label": "Kurs", "sub": "tidak ikut tersimpan" },
+          { "id": "sisa", "label": "Sisa pembulatan", "sub": "tanpa akun" }
+        ]
+      ],
+      "judulBaris": ["", "Yang dijaga database", "Yang dicatat"]
+    },
+    {
+      "id": "dua",
+      "nama": "B · ADR 65: dua jurnal terhubung",
+      "baris": [
+        [
+          { "id": "asal", "label": "Jurnal asal", "sub": "ledger rupiah, negara pertama" },
+          { "id": "tujuan", "label": "Jurnal tujuan", "sub": "ledger negara kedua" }
+        ],
+        [
+          { "id": "aturan", "label": "Aturan jumlah nol", "sub": "berlaku di tiap ledger" },
+          { "id": "referensi", "label": "Referensi tukar", "sub": "unik, tidak kedaluwarsa" }
+        ],
+        [
+          { "id": "kurs", "label": "Versi kurs", "sub": "pembilang dan penyebut" },
+          { "id": "sisa", "label": "Akun selisih pembulatan", "sub": "di ledger rupiah" }
+        ]
+      ],
+      "judulBaris": ["", "Yang dijaga database", "Yang dicatat"]
+    }
+  ],
+  "fitur": [
+    {
+      "label": "Kurs berubah",
+      "sorot": {
+        "satu": ["jurnal", "kurs"],
+        "dua": ["asal", "tujuan", "kurs"]
+      },
+      "catatan": {
+        "satu": "Besok kurs menjadi 10.400. Jurnal tidak menyimpan kurs lama, jadi pemeriksaan ulang menilai 966 unit sebagai Rp100.464, bukan Rp99.981. Beda Rp483 muncul tanpa kejadian (Hitungan atas Ilustrasi).",
+        "dua": "Kedua jurnal menyebut versi kurs 10.350. Pemeriksaan ulang tetap menilai 966 unit sebagai Rp99.981, dan saldo Citra tetap 966 unit (Hitungan atas Ilustrasi; rancangan, Tidak dijalankan)."
+      },
+      "nada": { "satu": "warn" }
+    },
+    {
+      "label": "Pembulatan",
+      "sorot": {
+        "satu": ["jurnal", "aturan", "sisa"],
+        "dua": ["asal", "aturan", "sisa"]
+      },
+      "catatan": {
+        "satu": "Sisi rupiah berisi −100.000 dan +99.981, jadi jumlahnya −19. Database menerimanya karena aturannya dimatikan, dan tidak ada akun yang memegang Rp19 (Hitungan atas Ilustrasi).",
+        "dua": "Rp19 menjadi posting ke akun selisih pembulatan: −100.000 + 99.981 + 19 = 0. Aturan jumlah nol berlaku lagi tanpa pengecualian (Hitungan atas Ilustrasi; rancangan, Tidak dijalankan)."
+      },
+      "nada": { "satu": "warn" }
+    },
+    {
+      "label": "Tukar separuh jalan",
+      "sorot": {
+        "satu": ["jurnal"],
+        "dua": ["asal", "tujuan", "referensi"]
+      },
+      "catatan": {
+        "satu": "Satu jurnal di satu database tersimpan utuh atau batal utuh, jadi keadaan ini tidak ada. Syaratnya, saldo Citra harus tinggal di database negara pertama (Penalaran, Tidak dijalankan).",
+        "dua": "Jurnal asal sudah tersimpan dan jurnal tujuan belum. Kedua ledger berjumlah nol, tetapi Citra belum menerima uangnya. Perintahnya diulang dengan referensi yang sama (rancangan, Tidak dijalankan)."
+      },
+      "nada": { "dua": "warn" }
+    }
+  ]
+}
