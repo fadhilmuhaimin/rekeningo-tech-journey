@@ -68,7 +68,7 @@
       "sorot": { "rantai": ["data"], "proses": ["salinan", "event"] },
       "catatan": {
         "rantai": "Tiap service membaca datanya sendiri, jadi datanya yang terbaru (Penalaran, Tidak dijalankan).",
-        "proses": "Salinan boleh tertinggal sampai 5 detik (Asumsi). Di puncak itu 694,4 × 5 = 3.472 transaksi uang terakhir yang belum terlihat skor (Hitungan atas Asumsi)."
+        "proses": "Salinan boleh tertinggal sampai 5 detik (Asumsi). Di puncak itu 694,4 × 5 = 3.472 transaksi uang terakhir di tiga negara yang belum terlihat skor (Hitungan atas Asumsi)."
       },
       "nada": { "proses": "warn" }
     },

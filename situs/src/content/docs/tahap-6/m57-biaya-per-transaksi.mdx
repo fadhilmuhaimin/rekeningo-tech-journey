@@ -54,7 +54,9 @@ Yakin dengan ketiganya? Lompat ke [[t6-tim-infra]].
 
 Tebak dulu, lalu pilih satu tombol di widget dan baca catatan di kedua sisi. Judul widget menyebut tombol itu fitur. Di luar widget, fitur selalu berarti ringkasan data yang dipakai skor.
 
-Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue. Dua label turunan dipakai, dan masing-masing berdampingan dengan salah satu dari lima label sumber:
+Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu. Satu domain adalah satu bidang data dengan satu tim pemilik, misalnya riwayat.
+
+Dua label turunan dipakai, dan masing-masing berdampingan dengan salah satu dari lima label sumber:
 
 - **Hitungan:** angka yang dihitung dari angka lain di halaman ini. Labelnya ikut masukan yang paling lemah.
 - **Penalaran:** kesimpulan dari sumber atau angka di halaman, bukan hasil ukuran.
@@ -109,7 +111,7 @@ ADR 62 mengatur siapa pemilik data dan lewat apa tim lain membacanya ([[t6-m53]]
 
 Puncak Tahap 6 adalah 694,4 transaksi uang per detik ([[t6-fitur-teknis]]). Bila tiap transaksi mendapat satu skor, 6 × 694,4 = 4.166,4 panggilan per detik (Hitungan atas Asumsi; nilai tepat 4.166,7). Dengan 2 transaksi per user aktif per hari, bukan 3, hasilnya 6 × 463,0 = 2.778,0.
 
-**Rantainya melewati anggaran sebelum ada kerja apa pun.** Anggaran total satu skor 50 ms, dan 50 ÷ 6 = 8,33 ms per panggilan. Lab menambah jeda buatan pada tiap panggilan untuk melihat di mana anggaran itu habis:
+**Di atas 8,33 ms per panggilan, anggarannya habis sebelum ada kerja apa pun.** Anggaran total satu skor 50 ms, dan 50 ÷ 6 = 8,33. Lab menambah jeda buatan pada tiap panggilan untuk melihat di mana anggaran itu habis:
 
 <Snippet file="labs/t5-gabung/output/latensi.txt" lines="19:23" title="Rekaman lab Tahap 5: labs/t5-gabung/output/latensi.txt, bagian B (anggaran 50 ms, jeda buatan per panggilan)" />
 
@@ -197,7 +199,7 @@ Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tida
 
 **Kebutuhan.** M57: biaya per transaksi naik 1,85 kali, dan p95 skor 140 ms lawan anggaran 50 ms (Ilustrasi). PRD v6 menulis skor risiko real-time dan label biaya per tim sebagai P0 ([[t6-prd]]). Puncaknya 694,4 skor per detik, atau 463,0 bila tiap user aktif melakukan 2 transaksi per hari (Hitungan atas Asumsi, [[t6-fitur-teknis]]).
 
-**Status:** diterima sesudah M57, minggu 19 Tahap 6. Tahap ini tanpa lab, jadi bukti tiap opsi berlabel Tidak dijalankan atau Hitungan atas Asumsi, kecuali yang memakai rekaman Tahap 5.
+**Status:** diterima sesudah M57, minggu 19 Tahap 6. Tahap ini tanpa lab, jadi bukti tiap opsi berlabel Tidak dijalankan atau Hitungan atas Asumsi, kecuali yang memakai rekaman Tahap 5. Sel tabel yang tidak menyebut keduanya adalah Penalaran, Tidak dijalankan.
 
 | | A. Tiga service lewat queue | B. Satu service memanggil tiap domain | C. Skor batch tiap 5 menit | D. Layanan skor pihak ketiga | E. Semua service jadi satu monolith | F. Satu proses dengan salinan fitur |
 |---|---|---|---|---|---|---|
@@ -211,8 +213,8 @@ Skor memutuskan apakah satu transaksi disetujui, ditinjau, atau ditolak. Ia tida
 
 1. Tiap ADR yang menambah service, wilayah, atau panggilan antar wilayah menulis dua angka: panggilan per transaksi dan biaya per transaksi. Biayanya berlabel Asumsi sampai ada tagihan.
 2. Platform memasang label biaya per tim lewat golden path ([[t6-m52]]). Biaya bersama dibagi dengan aturan tertulis, dan bagian tanpa label dilaporkan sebagai barisnya sendiri (Asumsi desain).
-3. Skor risiko dihitung dalam satu proses milik tim Risiko, di wilayah negara itu. Tidak ada panggilan antar service saat satu skor dihitung.
-4. Proses itu membaca salinan fitur baca-saja di wilayah yang sama, yang diisi event berversi dari domain akun, perangkat, dan riwayat ([[t6-m53]]). Isinya hanya fitur, tanpa nama dan nomor identitas (Asumsi desain).
+3. Skor risiko dihitung dalam satu proses milik tim Risiko, di wilayah negara itu, tanpa panggilan ke service lain saat skor dihitung. Satu proses berarti satu service, bukan satu pod: jumlah pod-nya tetap boleh bertambah.
+4. Proses itu membaca salinan fitur baca-saja di wilayah yang sama, yang diisi event berversi dari domain akun, perangkat, dan riwayat ([[t6-m53]]). Isinya hanya fitur, tanpa nama dan nomor identitas, dan hanya proses skor yang boleh membacanya (Asumsi desain).
 5. Tiap domain mengirim event penanda tiap detik. Umur salinan dihitung dari penanda terakhir, dan alert menyala saat umurnya lewat 5 detik (Asumsi).
 6. Bila salinan tidak tersedia atau lewat umur itu, transaksi memakai batas nominal rendah per negara, bukan setuju semua atau tolak semua. Transaksi yang lewat tanpa skor dicatat dan dinilai sesudah salinan kembali (Asumsi desain).
 7. Fitur lintas wilayah hanya sinyal pseudonim dari ADR 66 ([[t6-residensi]]).
@@ -224,7 +226,7 @@ Satu kirim dan satu ambil berarti 2 × 694,4 = 1.388,8 panggilan per detik, di l
 
 **Kenapa F, bukan A, B, C, D, atau E.**
 
-- **A ditolak** karena 6 panggilan memberi batas bawah 60 ms pada jeda 10 ms, di atas anggaran 50 ms (Rekaman lab Tahap 5, jeda buatan).
+- **A ditolak** karena 6 panggilan memberi batas bawah 60 ms pada jeda 10 ms, di atas anggaran 50 ms (Rekaman lab Tahap 5, jeda buatan). Jeda antar host yang sebenarnya belum diukur. Bila jauh di bawah 8,33 ms, alasan latensi gugur, dan yang tersisa biaya panggilan serta ketergantungan pada tiga service.
 - **B ditolak**, tetapi bukan karena latensi: 30 ms masih di bawah 50 ms. Tiap skor menunggu tiga domain sekaligus, dan 2.083,2 panggilan per detik jatuh ke service yang juga melayani user (Penalaran). B menjadi pilihan bila umur 5 detik tidak bisa diterima.
 - **C ditolak** karena PRD v6 meminta real-time. Bila puncak bertahan 5 menit, 694,4 × 300 = 208.320 transaksi lewat sebelum skor berikutnya (Hitungan atas Asumsi).
 - **D ditolak** karena data satu negara tinggal di wilayahnya dan pasangan yang diizinkan (Asumsi produk, [[t6-prd]]).
@@ -239,7 +241,7 @@ Batasnya: satu service pemantau milik satu tim, bukan seluruh Prime Video. Penul
 **Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
 
 1. Salinan berhenti diperbarui tanpa terlihat. Domain yang mati dan domain yang sepi sama-sama tidak mengirim event. Pencegahannya event penanda tiap detik di aturan 5.
-2. Tim lain membaca salinan fitur sebagai data resmi, dan tim Risiko menjadi pemilik data domain lain tanpa memutuskannya. Pencegahannya hak baca salinan hanya untuk proses skor, dan diperiksa seperti hak lintas schema di ADR 62 ([[t6-m53]]).
+2. Tim lain membaca salinan fitur sebagai data resmi, dan tim Risiko menjadi pemilik data domain lain tanpa memutuskannya. Pencegahannya aturan 4, dan hak bacanya diperiksa seperti hak lintas schema di ADR 62 ([[t6-m53]]).
 3. Biaya per transaksi ditulis sekali sebagai Asumsi dan tidak pernah diganti tagihan. Pencegahannya laporan bulanan per tim dibaca di sebelah angka di ADR-nya, dan ADR yang meleset lebih dari 2 kali dibuka lagi (Asumsi).
 
 **Kapan keputusan ini salah.** Tiap baris menulis kejadian yang membuka ADR ini lagi.
@@ -247,14 +249,14 @@ Batasnya: satu service pemantau milik satu tim, bukan seluruh Prime Video. Penul
 | Salah saat | Yang diperiksa | Angka sekarang | Dibaca dari |
 |---|---|---|---|
 | P95 satu skor melewati 50 ms walau dihitung dalam satu proses | p95 skor, dengan 50 ms sebagai anggaran total satu skor | Pembanding: 140 ms di M57 (Ilustrasi). Di lab p95 satu proses di bawah 50 ms, dengan data di memori (Rekaman lab Tahap 5) | Trace proses skor |
-| Salinan fitur tertinggal lebih dari 5 detik (Asumsi) | Umur salinan dari event penanda terakhir | Pada 5 detik, 694,4 × 5 = 3.472 transaksi uang terakhir belum terlihat skor (2 transaksi per user: 2.315). Umur sebenarnya belum terukur (Hitungan atas Asumsi) | Metrik proses skor |
-| Tim Risiko menjadi pemilik data domain lain | Tim lain yang membaca salinan fitur | 0 menurut pre-mortem 2 (Asumsi desain) | Service catalog |
+| Salinan fitur tertinggal lebih dari 5 detik (Asumsi) | Umur salinan dari event penanda terakhir | Pada 5 detik, 694,4 × 5 = 3.472 transaksi uang terakhir di tiga negara belum terlihat skor (2 transaksi per user aktif: 2.315). Umur sebenarnya belum terukur (Hitungan atas Asumsi) | Metrik proses skor |
+| Tim Risiko menjadi pemilik data domain lain | Tim lain yang membaca salinan fitur | 0 menurut aturan 4 (Asumsi desain) | Service catalog |
 | Biaya salinan melebihi biaya panggilan yang dihapus | Panggilan pengisi salinan lawan panggilan rantai lama, lalu tagihannya | 1.388,8 lawan 4.166,4 per detik (Hitungan atas Asumsi). Rupiahnya belum ada | Tagihan per label biaya |
 | Proses skor dirilis lebih dari satu tim | Tim yang merilis proses skor | 1 tim, 5 orang (Asumsi cerita, [[t6-prd]]). Kasus Prime Video juga satu service milik satu tim, jadi ia tidak mendukung penggabungan lintas tim | Service catalog |
 
 Angka 50 ms di tabel ini bukan anggaran 50 ms di ADR 37, yaitu tambahan p95 satu lompatan HTTP ke ledger ([[t4-modul]]). Angkanya sama, artinya berbeda.
 
-**Yang akan merevisinya.** [[t6-tim-infra]] menulis siapa yang dijaga malam hari dan siapa pemilik tiap service. [[t6-adr-69]] menulis pengukuran yang belum ada, termasuk jaringan antar host yang menentukan jeda per panggilan.
+**Yang akan merevisinya.** [[t6-tim-infra]] menulis siapa yang berjaga dan siapa pemilik tiap service. [[t6-adr-69]] menulis pengukuran yang belum ada, termasuk jaringan antar host yang menentukan jeda per panggilan.
 
 ### Sengaja belum dilakukan
 
@@ -263,6 +265,7 @@ Angka 50 ms di tabel ini bukan anggaran 50 ms di ADR 37, yaitu tambahan p95 satu
 | Biaya rupiah per transaksi | Tidak ada tagihan atau harga penyedia di cerita ini | Belum dijadwalkan |
 | p95 skor antar host | Lab Tahap 5 berjalan di satu mesin dengan jeda buatan | [[t6-adr-69]] |
 | Produk khusus untuk menyimpan fitur | Salinannya dibaca satu proses, jadi satu tabel cukup (Penalaran) | Belum dijadwalkan |
+| Menahan transfer kecil saat salinan mati | Batas nominal rendah tidak menangkap pola transfer kecil seperti di [[t6-residensi]]. Transaksi itu baru dinilai sesudah salinan kembali (Penalaran) | Belum dijadwalkan |
 | Menggabungkan pasangan service lain | Aturan 8 ADR 50 menilai per pasangan, dan hanya skor yang punya angka | Belum dijadwalkan |
 
 </Blok>

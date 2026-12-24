@@ -171,7 +171,9 @@ export function periksaIstilahT6(m: Masukan): string[] {
   }
   const urutan = ID_RISET_BARU.map((id) => m.risetT6.indexOf(`| ${id} |`));
   if (urutan.some((v, i) => i > 0 && v <= urutan[i - 1]!)) p.push("baris R6-170 sampai R6-174 tidak urut naik");
-  if (m.risetT6.split("\n").length > 120) p.push("RISET-TAHAP-6 lebih dari 120 baris");
+  // Batas 120 baris berlaku untuk hasil langkah RISET. Baris yang ditambah tiap PR halaman (R6-110 sampai R6-169) tidak dihitung,
+  // karena skill riset-tahap menyuruh halaman menambah barisnya sendiri (Tahap 2 sampai 5 berakhir di 219 sampai 314 baris).
+  if (m.risetT6.split("\n").filter((l) => !/^\| R6-1[1-6]\d \|/.test(l)).length > 120) p.push("RISET-TAHAP-6 lebih dari 120 baris di luar baris halaman");
 
   // 2. Dua belas halaman istilah dan baris glosarium.
   for (const { nama, slug, halaman } of ISTILAH_UTAMA) {
