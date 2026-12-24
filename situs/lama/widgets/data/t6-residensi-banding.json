@@ -1,0 +1,67 @@
+{
+  "judul": "Satu tempat pusat lawan ADR 66: di mana data, catatan, dan kuncinya",
+  "opsi": [
+    {
+      "id": "pusat",
+      "nama": "A · Semua di wilayah pusat (yang dikira)",
+      "baris": [
+        [
+          { "id": "staf", "label": "Staf dari negara mana pun", "sub": "satu back office untuk tiga negara" },
+          { "id": "graf", "label": "Satu graf akun-perangkat", "sub": "data identitas tiga negara di wilayah pusat" },
+          { "id": "catat", "label": "Satu audit_log", "sub": "di database pusat" }
+        ],
+        [
+          { "id": "kek", "label": "Satu KEK", "sub": "di KMS wilayah pusat" },
+          { "id": "arsip", "label": "36 file arsip per tahun", "sub": "tiga negara × 12 bulan" }
+        ]
+      ],
+      "judulBaris": ["", "Kunci dan arsip"]
+    },
+    {
+      "id": "adr66",
+      "nama": "ADR 66 (yang dipilih)",
+      "baris": [
+        [
+          { "id": "staf", "label": "Staf negara lain", "sub": "meminta ke back office negara pemilik" },
+          { "id": "aturan", "label": "Kebijakan negara pemilik", "sub": "paket berversi, bawaannya menolak" },
+          { "id": "catat", "label": "audit_log negara pemilik", "sub": "baris ditulis sebelum data dibuka" }
+        ],
+        [
+          { "id": "kek", "label": "KEK per wilayah", "sub": "di KMS wilayah negara itu" },
+          { "id": "cadangan", "label": "Cadangan KEK terenkripsi", "sub": "di wilayah pasangan yang diizinkan" },
+          { "id": "arsip", "label": "12 file arsip per tahun", "sub": "satu negara × 12 bulan" }
+        ]
+      ],
+      "judulBaris": ["", "Kunci dan arsip satu negara"]
+    }
+  ],
+  "fitur": [
+    {
+      "label": "Staf membuka data",
+      "sorot": { "pusat": ["graf", "catat"], "adr66": ["aturan", "catat"] },
+      "catatan": {
+        "pusat": "Staf negara pertama membaca data negara kedua dari graf yang sama. Aksinya tercatat, tetapi negara kedua tidak punya aturan dan catatan sendiri (Penalaran, Ilustrasi).",
+        "adr66": "Permintaan staf negara lain dinilai aturan negara pemilik data. Baris audit ditulis di negara pemilik sebelum data dibuka, dan penolakan juga dicatat (Asumsi desain, Tidak dijalankan)."
+      },
+      "nada": { "pusat": "warn" }
+    },
+    {
+      "label": "Pemulihan wilayah",
+      "sorot": { "pusat": ["graf", "kek", "arsip"], "adr66": ["cadangan", "arsip"] },
+      "catatan": {
+        "pusat": "Wilayah pusat hilang: graf dan KMS untuk tiga negara terkena sekaligus. Arsip tiga negara, 36 file per tahun, menunggu pemulihan satu KMS yang sama, juga bila pusat punya pasangan (Penalaran atas Asumsi, Tidak dijalankan).",
+        "adr66": "Wilayah satu negara hilang: ledgernya dilanjutkan standby di pasangan. Arsipnya, 12 file per tahun, menunggu cadangan KEK dibuka. Dua negara lain tidak tersentuh (Penalaran atas Asumsi, Tidak dijalankan)."
+      },
+      "nada": { "pusat": "warn" }
+    },
+    {
+      "label": "Kunci dicabut",
+      "sorot": { "pusat": ["kek", "arsip"], "adr66": ["kek", "arsip"] },
+      "catatan": {
+        "pusat": "KEK yang diduga bocor dicabut, dan data key yang dibungkusnya ikut diganti: 36 file per tahun dari tiga negara dienkripsi ulang (Hitungan atas Asumsi, Tidak dijalankan).",
+        "adr66": "KEK satu negara dicabut: 12 file per tahun dienkripsi ulang, dan KEK dua negara lain tidak berubah (Hitungan atas Asumsi, Tidak dijalankan)."
+      },
+      "nada": { "pusat": "warn" }
+    }
+  ]
+}
