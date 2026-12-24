@@ -1,0 +1,52 @@
+{
+  "id": "t6-m52-inti",
+  "judul": "Dari menunggu template ke ADR 61",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Asumsi desain ADR 61"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 3",
+      "simpul": [
+        {
+          "teks": "Service baru",
+          "sub": "diminta tim Notifikasi"
+        },
+        {
+          "teks": "17 hari",
+          "sub": "template dari Platform",
+          "nada": "warn"
+        },
+        {
+          "teks": "Pipeline disalin",
+          "sub": "tim Wilayah dan tim Risiko",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 61",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "Golden path",
+          "sub": "template dan pipeline",
+          "nada": "good"
+        },
+        {
+          "teks": "Service catalog",
+          "sub": "pemilik, giliran jaga, SLO",
+          "nada": "good"
+        },
+        {
+          "teks": "Ukuran",
+          "sub": "lead time, adopsi, DORA",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 61 (Asumsi desain): tidak satu pun dijalankan di lab."
+}
