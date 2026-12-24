@@ -691,6 +691,101 @@ describe("penutup celah putaran pertama tanpa kunci: angka, nomor ADR, label, ka
   });
 });
 
+describe("penutup celah tinjauan tanpa kunci: tabel per sel, langkah saga, kalimat uang, soal, dan kartu (keputusan 1737)", () => {
+  // Isi di bawah ditulis tangan dari halaman yang sudah dihitung ulang dan dibaca ke sumbernya; PERBARUI_KUNCI tidak menimpanya.
+  test("tabel ADR 65 per sel: opsi, kapan salah, dan sengaja belum", () => {
+    expect(tabelDari(badan, "| | A. Semua saldo").slice(2)).toEqual([
+      ["Cara kerja", "Semua saldo disimpan dalam rupiah, dan app mengubahnya ke uang tiap user", "Satu tabel posting dengan kolom mata uang, dan aturan jumlah nol per mata uang di tiap jurnal", "Jumlah dan kurs dihitung dan disimpan sebagai decimal, dan jurnalnya tetap satu", "Database khusus ledger: satu ledger per mata uang, dan dua transfer ditautkan", "Satu ledger per mata uang di database negaranya. Tukar adalah dua jurnal yang dihubungkan saga"],
+      ["Kelebihan", "Satu ledger, dan aturan jumlah nol tidak berubah", "Satu transaction membungkus seluruh tukar, jadi tidak ada separuh jalan", "Hitungan kurs tidak ditulis tangan", "Kedua transfer berhasil atau gagal bersama", "Tiap ledger tetap memakai aturan Tahap 2, dan data negara kedua tidak pindah"],
+      ["Kekurangan", "Saldo Citra turun dari 966 menjadi 961 unit saat kurs bergerak ke 10.400, tanpa jurnal", "Saldo semua negara ada di satu database, padahal PRD v6 memisahkannya. Negara yang jauh menunggu RTT, yaitu waktu satu pesan pergi dan pulang, di tiap commit", "Pembagian tetap membulatkan, dan sisanya tetap tanpa akun", "Satu cluster untuk dua negara mengulang masalah opsi B, dan dua cluster tetap butuh saga", "Ada keadaan separuh jalan yang harus dipantau, dan kompensasinya menunggu admin"],
+      ["Biaya operasional", "Tim Keuangan menjelaskan saldo yang bergerak tiap kurs berubah", "Satu database menanggung 694,4 transaksi uang per detik di puncak, atau 463,0 bila tiap user aktif bertransaksi 2 kali ([[t6-fitur-teknis]])", "Satu dependency, dan aturan presisi yang sama di semua service", "Satu database baru yang dijalankan, dipantau, dan dicadangkan", "Worker, alert untuk tukar yang tertahan, dan saldo likuiditas di tiap ledger"],
+      ["Bukti", "Hitungan atas Ilustrasi", "Hitungan atas Asumsi: RTT 10 ms pada 1.000 km. Kapasitasnya belum terukur", "Dibaca ke `decimal.go` v1.6.0, Tidak dijalankan", "Tidak dijalankan: butir 9 ADR 60 belum terukur ([[t5-adr-60]])", "Rekaman lab Tahap 2 dan 5 untuk aturan jumlah nol dan referensi unik. Saga Tidak dijalankan"],
+    ]);
+    expect(tabelDari(badan, "| Salah saat |").slice(2)).toEqual([
+      ["Jenis alur panjang lebih dari tiga", "Jumlah jenis alur yang melewati beberapa transaction", "Dua: satu alur panjang (cicilan dan tabungan) dan satu saga pendek (tukar). ADR 54 menulis tiga atau lebih, dan ADR 60 lebih dari tiga. ADR ini memakai angka ADR 60", "Daftar alur milik tim Ledger dan Tabungan"],
+      ["Tukar yang selesai harus dibatalkan, dan penerima sudah memakai uangnya", "Tukar selesai yang diminta batal", "Belum ada angkanya. Jurnal pembalik akan ditolak aturan saldo tidak negatif ([[t2-ledger]], Penalaran)", "Permintaan pembatalan di back office"],
+      ["Selisih pembulatan lebih dari Rp1.000.000 per hari (Asumsi, ambang Pak Hadi belum ditetapkan)", "Mutasi harian akun selisih pembulatan", "156.047 ÷ 7 = Rp22.292 per hari, atau 2,2% dari ambang. Pada rata-rata Rp19, ambang itu berarti 52.632 tukar per hari (Hitungan atas Ilustrasi)", "Laporan harian per mata uang"],
+      ["Eksponen salah dikonversi di batas pihak luar", "Selisih rekonsiliasi dengan pihak luar", "Belum terukur. Rupiah 0 lawan 2 desimal berarti 100 kali", "Rekonsiliasi harian ([[t4-rekonsiliasi]])"],
+    ]);
+    expect(tabelDari(badan, "| Yang ditunda |").slice(2)).toEqual([
+      ["Memasang TigerBeetle atau Temporal", "Pemicu butir 9 ADR 60 belum terpenuhi", "[[t6-adr-69]]"],
+      ["Tukar langsung antara negara kedua dan ketiga", "Cerita hanya menulis tukar dari negara pertama ke negara kedua", "Belum dijadwalkan"],
+      ["Laporan gabungan dalam rupiah", "Pak Hadi menandatangani laporan per mata uang", "Belum dijadwalkan"],
+      ["Membatalkan tukar yang sudah selesai", "Butuh persetujuan penerima, dan aturannya belum ditulis", "Belum dijadwalkan"],
+      ["Kompensasi tanpa admin", "ADR 6 dan ADR 54 hanya mengizinkan admin membuat jurnal pembalik ([[t2-adr-ledger]])", "Belum dijadwalkan"],
+    ]);
+  });
+  test("baris riset: kata penentu yang lolos putaran tinjauan", () => {
+    const r = ["R6-140", "R6-141", "R6-143", "R6-144"].map(barisRiset);
+    for (const k of ['"it implicitly records the exchange rate and spread', "(kata remainder dan rounding tidak muncul)"]) expect(r[0], k).toContain(k);
+    expect(r[1]).toContain("`decimal.go` di tag v1.6.0 sama per byte dengan master");
+    expect(r[2]).toContain("tetapi kata currency tidak muncul dan cara mencatat tukar tidak dijelaskan (dicari 2026-12-24), jadi bukan bukti untuk tukar mata uang");
+    for (const k of ["Dua database tanpa satu transaction", '"not intended for use in applications or interactive sessions"']) expect(r[3], k).toContain(k);
+  });
+  test("lima langkah saga, kata demi kata", () => {
+    const s = badan.slice(badan.indexOf("**Saga-nya lima langkah"), badan.indexOf("Penahan di langkah 4")).split("\n").filter((b) => /^\d+\. /.test(b));
+    expect(s).toEqual([
+      "1. Permintaan Budi datang dengan Idempotency-Key ([[t2-idempotency]]). Server menyimpan nomor tukar, versi kurs, kedua jumlah, dan statusnya.",
+      "2. Jurnal asal tercatat di ledger rupiah dengan referensi `tukar:<nomor>`. Saldo Budi diperiksa di transaction yang sama, dan perintah untuk negara kedua masuk outbox ([[t3-outbox]]).",
+      "3. Worker mengirim perintah itu ke negara kedua dengan referensi yang sama.",
+      "4. Ledger negara kedua mencatat jurnal tujuan. Perintah yang datang dua kali ditahan referensi unik, dan jawabannya tetap sukses.",
+      "5. Status menjadi selesai. Bila negara kedua menolak dengan pasti, misalnya akun Citra dibekukan, penolakan itu disimpan di sana dengan referensi yang sama. Sesudahnya admin membalik jurnal asal dengan alasan tertulis, seperti di ADR 54.",
+    ]);
+  });
+  test("kalimat uang dan batasnya, masing-masing satu kali", () => {
+    for (const k of [
+      "ADR 65 menulis satu jurnal di ledger rupiah dan satu di ledger negara kedua. Keduanya terhubung lewat referensi yang sama dan akun likuiditas, yaitu akun milik pihak yang menyediakan kedua mata uang.",
+      "Versi pertama menaruh keduanya di satu jurnal, dan aturan jumlah nol dimatikan untuk jurnal itu (Ilustrasi).",
+      "Lalu pilih kejadian di widget dan lihat simpul mana yang memegangnya di versi pertama dan di ADR 65.",
+      "Unit terkecil, atau minor unit, adalah satuan paling kecil yang bisa disimpan.",
+      "ADR 65 memakai kurs yang tersimpan di kedua jurnal.</p>",
+      "Dugaan pertama tim adalah pembulatan kurs.",
+      "**Pustaka decimal juga membulatkan.**",
+      "**Desimal tambahan di ledger memindahkan sisanya.**",
+      "Sisa itu tetap butuh akun, kali ini dalam uang negara kedua.",
+      "**Aturan jumlah nol berlaku per mata uang.**",
+      "**Database menolak jurnal itu dengan benar.**",
+      "Dengan pengecualian, database tidak lagi memeriksa jurnal tukar. Kesalahan yang lebih besar dari Rp19 juga akan lolos (Penalaran, Tidak dijalankan).",
+      "Satu jurnal dengan dua mata uang bisa berjumlah nol dan tetap salah di keduanya.",
+      "**Tukar adalah dua jurnal.**",
+      "**Di sini kedua ledger ada di dua database.**",
+      "ADR 65 menaruh tiap ledger di database negara pemiliknya.",
+      "ADR 65 memakai saga, yaitu rangkaian transaction lokal yang dibatalkan dengan kompensasi bila satu langkah gagal.",
+      "**Selisih kecil tetap butuh akun.**",
+      "Di skema ledger, akun likuiditas dan akun selisih pembulatan adalah baris di tabel `buku`.",
+      "Tukar Rp100.000 yang sama ditulis ulang menurut ADR 65 (Hitungan atas Ilustrasi, Tidak dijalankan):",
+      "**Pembulatannya tiga langkah, semuanya bilangan bulat.**",
+      "Sisa yang lebih besar berarti ada yang salah hitung.",
+      "App menyimpan jumlah sebagai `int` dalam unit terkecil, bersama kode mata uang dan eksponennya.",
+      "Server yang menghitung tukar, dan app menampilkan kurs, jumlah yang diterima, dan status diproses sampai tukar selesai.",
+      "Semua angka tukar di halaman ini adalah Ilustrasi atau Hitungan atas Ilustrasi.",
+      "- Rekaman jurnal yang ditolak dan referensi unik berasal dari satu database dengan satu mata uang.",
+      "M56 menunjukkan 8.213 jurnal tukar yang lolos karena aturan jumlah nol dimatikan, dengan selisih tanpa akun.",
+      "Tahap ini tanpa lab, jadi bukti tiap opsi berlabel Tidak dijalankan atau Hitungan.",
+      "Bila semua saldo boleh tinggal di satu database, B lebih sederhana daripada E (Penalaran).",
+      "Pustaka itu mengatur presisi hitungan, dan M56 butuh akun untuk sisa dan aturan jumlah nol per mata uang.",
+      "Books memakai Google Cloud Spanner, satu database SQL terdistribusi",
+      "- [ ] Jumlah uang bertipe bilangan bulat dalam unit terkecil, dan selalu dibawa bersama mata uangnya.",
+    ]) expect(hitung(badan, k), k).toBe(1);
+  });
+  test("soal Mulai sama dengan soal Cek diri, dan jawaban kartu sama dengan jawaban di halaman", () => {
+    const mulai = [...bagianBlok("Mulai").matchAll(/^\d+\. (.+)$/gm)].map((m) => m[1]!);
+    const soal = [...badan.matchAll(/^\*\*(\d)\.\*\* (.+)$/gm)].map((m) => m[2]!);
+    expect(mulai).toHaveLength(3);
+    mulai.forEach((x, i) => expect(soal[i]!.startsWith(x.replace(/\?$/, "")), `soal ${i + 1}`).toBe(true));
+    const jawab = [...bagianBlok("Kunci").matchAll(/<summary>Jawaban<\/summary>\n\n([\s\S]*?)\n\n<\/details>/g)].map((m) => m[1]!);
+    const kartu = kartuSemua.filter((x) => x.halaman === "t6-m56").map((x) => x.jawab);
+    expect(jawab).toHaveLength(4);
+    expect(kartu).toEqual(jawab);
+  });
+  test("sumber luar yang dijalankan tidak ada: enam rujukan produk berlabel Tidak dijalankan, saga dan Square hanya bertanggal", () => {
+    const r = [...badan.matchAll(/\((?:\[[^\]]+\]\([^)]+\)), dibuka 2026-12-24(, Tidak dijalankan)?\)/g)].map((m) => [m[0].match(/https:\/\/([^/]+)/)![1], !!m[1]]);
+    expect(r).toHaveLength(8);
+    expect(r.filter((x) => !x[1]).map((x) => x[0])).toEqual(["microservices.io", "developer.squareup.com"]);
+    expect(badan).toContain("(Hitungan atas Ilustrasi dan Asumsi desain, Tidak dijalankan).</p>");
+  });
+});
+
 // --- lapis 2: kunci per baris, sidik kata penentu, struktur, angka, dan label
 const KATA = ["tidak", "bukan", "belum", "hanya", "tanpa", "sesudah", "sebelum", "juga", "setiap", "semua", "lebih dari", "paling banyak", "selalu", "sama", "sampai", "tetap", "tiap", "satu", "dua", "tiga", "empat", "lima", "enam", "atau", "dan", "kecuali", "saja", "baru", "masih", "kurang", "cukup", "ya", "karena", "jadi", "bila", "saat", "bisa", "boleh", "harus", "mungkin", "terpenuhi", "terbukti", "dibaca", "diukur", "direkam", "dijalankan", "ditolak", "berhasil", "naik", "turun", "di atas", "di bawah", "tepat", "ambang", "syarat", "pemicu", "sebelas", "delapan", "tujuh", "sembilan", "ke bawah", "ke atas", "asal", "tujuan", "terpisah", "dibalik", "dihapus", "dimatikan", "sebaiknya", "menguntungkan", "bukan"];
 const sidikKata = (teks: string, daftar: string[]): Record<string, number> =>
