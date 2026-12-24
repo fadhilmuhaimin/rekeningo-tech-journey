@@ -1,7 +1,7 @@
 // Penjaga halaman 6.10 (keputusan 1747): tabel sebelas tim, rumpun jaga, giliran per kuartal, urutan panggilan 03.10, tabel dan aturan
 // ADR 68, lima metrik DORA, widget banding, Rantai, tebakan, label sumber, tautan, dan baris riset R6-155 sampai R6-159.
 // Tiga lapis: (1) nilai turunan dari naskah Tahap 6 (tabel tim, baris ADR 68, paragraf minggu 21), registry, dan halaman 5.27, 6.1, 6.2, 6.3,
-// dan 6.5; (2) tiap paragraf prosa dengan frasa sumbernya (.kunci.ts, dimatikan TANPA_KUNCI=1); (3) sidik teks (.nilai.ts, dimatikan
+// 6.5, 6.6, dan 6.8; (2) tiap paragraf prosa dengan frasa sumbernya (.kunci.ts, dimatikan TANPA_KUNCI=1); (3) sidik teks (.nilai.ts, dimatikan
 // TANPA_SIDIK=1). Tahap 6 tanpa lab: tidak ada rekaman di halaman ini. Penjaga tidak menangkap SALAHNYA kalimat yang terkunci.
 import fs from "node:fs";
 import { createRequire } from "node:module";
@@ -100,7 +100,7 @@ const giliran = MINGGU_KUARTAL * 2;
 const m54 = cocok(barisAwal(naskah, "| M54 |"), /gagal (\d,\d)% selama (\d+) menit/);
 const wilayahMati = Number(cocok(barisAwal(naskah, "| M55 |"), /tidak terjangkau (\d+) menit/)[1]);
 
-const t527 = teksHalaman("t5-tim-infra"), t61 = teksHalaman("t6-prd"), t62 = teksHalaman("t6-fitur-teknis"), t63 = teksHalaman("t6-m52"), t65 = teksHalaman("t6-m54");
+const t527 = teksHalaman("t5-tim-infra"), t61 = teksHalaman("t6-prd"), t62 = teksHalaman("t6-fitur-teknis"), t63 = teksHalaman("t6-m52"), t65 = teksHalaman("t6-m54"), t66 = teksHalaman("t6-m55"), t68 = teksHalaman("t6-residensi");
 const barisRiset = (n: number) => barisAwal(riset, `| R6-${n} |`);
 
 describe("susunan, registry, dan meta", () => {
@@ -140,9 +140,9 @@ describe("susunan, registry, dan meta", () => {
     for (const i of ids) dari(i);
     const n: Record<string, number> = {};
     for (const i of ids) n[i] = (n[i] ?? 0) + 1;
-    expect(n).toEqual({ "t6-m57": 2, "t5-tim-infra": 4, "t6-fitur-teknis": 1, "t6-prd": 5, "t6-adr-69": 2, "t6-m54": 4, "t6-m55": 2, "t6-m52": 2, "t6-m53": 1 });
+    expect(n).toEqual({ "t6-m57": 2, "t5-tim-infra": 4, "t6-fitur-teknis": 1, "t6-prd": 5, "t6-adr-69": 2, "t6-m54": 4, "t6-m55": 3, "t6-residensi": 1, "t6-m52": 2, "t6-m53": 1 });
     const adr = [...new Set([...badan.matchAll(/ADR (\d+)/g)].map((m) => Number(m[1])))].sort((a, b) => a - b);
-    const rumah: Record<number, string> = { 58: "t5-tim-infra", 61: "t6-m52", 63: "t6-m54", 64: "t6-m55", 68: "t6-tim-infra" };
+    const rumah: Record<number, string> = { 58: "t5-tim-infra", 61: "t6-m52", 63: "t6-m54", 64: "t6-m55", 66: "t6-residensi", 68: "t6-tim-infra" };
     expect(adr).toEqual(Object.keys(rumah).map(Number));
     for (const k of adr) expect(dari(rumah[k]!).adr).toContain(k);
     expect(teksBanding + teksInti).not.toMatch(/\[\[|R6-|keputusan 17/);
@@ -150,7 +150,7 @@ describe("susunan, registry, dan meta", () => {
   test("heading, widget, skrip, dan entri glosarium DORA serta Rumpun jaga menunjuk halaman ini", () => {
     expect([...badan.matchAll(/^(#{2,6}) (.+)$/gm)].map((m) => `${m[1]!.length} ${m[2]}`)).toEqual([
       "2 Inti", "3 Kejadian", "3 Yang dikira", "3 Yang sebenarnya", "3 Dari mana angka 25% dan delapan orang", "3 Rotasi juga punya batas atas",
-      "3 Siapa dibangunkan pukul 03.10", "3 Rumpun menjaga, tim pemilik memperbaiki", "3 Lima metrik DORA, per service",
+      "3 Siapa dibangunkan pukul 03.10", "3 Dua panggilan yang butuh orang tertentu", "3 Rumpun menjaga, tim pemilik memperbaiki", "3 Lima metrik DORA, per service",
       "3 Satu kasus industri: rotasi lintas tim di Intercom", "3 Untuk app Flutter", "3 Yang tidak dijalankan",
       "3 ADR 68: Giliran jaga per rumpun, pemilik service di katalog, dan lima metrik DORA per service", "3 Sengaja belum dilakukan",
       "3 Cek diri", "3 Saat me-review kode AI, cek ini", "3 Bacaan lanjut",
@@ -331,7 +331,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
   test("tiap angka di prosa, widget, dan Rantai ada di himpunan nilai yang diturunkan dari sumber", () => {
     const boleh = new Set<string>();
     for (const p of persamaan) for (const x of `${p.kiri} ${p.kanan}`.split(" ")) boleh.add(x.replace("%", ""));
-    for (const x of [6, 21, 3, 4, 5, 8, 10, 11, 53, 2, 7, 9, batas, operasi, duaLokasi, rumpunMaks, wilayahMati, 24, 30, 16, 18, 20, 5]) boleh.add(String(x));
+    for (const x of [6, 21, 3, 4, 5, 8, 10, 11, 53, 2, 7, 9, batas, 15, operasi, duaLokasi, rumpunMaks, wilayahMati, 24, 30, 16, 18, 20, 5]) boleh.add(String(x));
     for (const x of ["0", "03.10", "0,864", "52", "14,4", "99,9", "0,1", "43,2", "3,8", "18,2", "33,3", "28,6", "16,7", "100", "2018", "27", "2026", "2026-12-24", "1", "0,5", "15,4", "12"]) boleh.add(x);
     const prosa = `${badan}\n${teksBanding}\n${teksInti}`.replace(/https?:\/\/[^\s)"]+/g, "").replace(/\[\[[^\]]+\]\]/g, "").replace(/ADR \d+|M\d\d\b|t6-[a-z-]+|\/[a-z0-9-]+\/[^\s)"]*/g, "").replace(/\d{4}-\d\d-\d\d/g, (d) => (d === "2026-12-24" ? "" : `TANGGAL${d}`));
     for (const m of prosa.matchAll(/\d[\d.]*(?:,\d+)?/g)) expect(boleh.has(m[0].replace(/\.$/, "")), `angka tanpa sumber: ${m[0]} di "${prosa.slice(Math.max(0, m.index - 40), m.index + 30).replace(/\n/g, " ")}"`).toBe(true);
@@ -346,7 +346,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "0,5": 3,
         "0,864": 2,
         "03.10": 5,
-        "1": 13,
+        "1": 14,
         "1,2": 1,
         "10": 15,
         "100": 1,
@@ -355,10 +355,11 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "13": 7,
         "13,6": 1,
         "14,4": 1,
+        "15": 2,
         "15,4": 1,
         "16,7": 1,
         "18,2": 6,
-        "2": 56,
+        "2": 57,
         "2,0": 3,
         "2,4": 1,
         "2,6": 1,
@@ -373,7 +374,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "26": 8,
         "27": 1,
         "28,6": 3,
-        "3": 9,
+        "3": 10,
         "3,3": 1,
         "3,8": 3,
         "30": 4,
@@ -386,22 +387,23 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "44": 1,
         "47": 2,
         "49": 2,
-        "5": 37,
+        "5": 38,
         "5,2": 1,
         "5,864": 2,
         "50": 10,
         "52": 3,
         "53": 12,
         "54": 5,
-        "55": 2,
+        "55": 3,
         "57": 2,
         "58": 4,
-        "6": 46,
+        "6": 48,
         "60": 1,
         "61": 2,
         "63": 1,
-        "64": 2,
-        "68": 10,
+        "64": 4,
+        "66": 3,
+        "68": 11,
         "69": 2,
         "7": 6,
         "7,3": 1,
@@ -447,14 +449,14 @@ describe("hitungan di prosa, tabel, dan widget", () => {
     expect(jumlah).toMatchInlineSnapshot(`
       {
         "(Asumsi)": 4,
-        "Asumsi desain": 5,
+        "Asumsi desain": 6,
         "Asumsi produk": 1,
         "Hitungan atas Asumsi cerita": 20,
         "Hitungan atas Asumsi)": 2,
         "Hitungan atas Ilustrasi)": 2,
         "Ilustrasi": 10,
-        "Penalaran": 15,
-        "Tidak dijalankan": 18,
+        "Penalaran": 18,
+        "Tidak dijalankan": 20,
       }
     `);
     expect(teksBanding + teksInti).not.toMatch(/Rekaman lab/);
@@ -596,6 +598,32 @@ describe("ADR 68", () => {
     const kenapa = nomor("**Kenapa E, bukan yang lain.**", "**Pre-mortem.**");
     expect(kenapa.map((l) => l.match(/^- \*\*([A-D]) (ditolak|ditunda)\*\*/)!.slice(1).join(" "))).toEqual(["A ditolak", "B ditolak", "C ditolak", "D ditunda"]);
   });
+  test("panggilan yang butuh orang tertentu: ADR 64 aturan 3 dan 5 dan pecahan ADR 66 dibaca ke halamannya, dan yang belum diputuskan tertulis terbuka", () => {
+    // ADR 64: aturan 3 mengubah daftar standby, aturan 5 failover wilayah, keduanya oleh SRE; failover satu mesin berakhir di daftar yang sama
+    expect(t66).toMatch(/3\. Alert menyala bila jumlah standby sinkron yang terhubung kurang dari dua[^\n]*?SRE memilih satu tindakan menurut bagian yang putus/);
+    expect(t66).toMatch(/5\. Failover wilayah diputuskan manusia, yaitu SRE/);
+    expect(t66).toContain("**Wilayah utama yang terputus:** daftar tidak disentuh, dan SRE menjalankan failover wilayah (aturan 5).");
+    expect(t66).toContain("Failover satu mesin berakhir di keadaan ini juga, karena standby lokal sudah menjadi primary.");
+    sekali("Bila wilayah utamanya sehat, SRE mengubah daftar standby supaya COMMIT jalan lagi (aturan 3). Bila wilayah utama yang terputus, daftar itu tidak disentuh dan SRE menjalankan failover wilayah (aturan 5, [[t6-m55]]).");
+    const rto = Number(cocok(t61, /RTO satu mesin (\d+) menit/)[1]);
+    sekali(`RTO satu mesin ${rto} menit jadi bergantung pada perubahan daftar itu. Belum diputuskan apakah alat atau SRE yang mengerjakannya.`);
+    // ADR 66: pecahan dan ambang; paling sedikit satu dari tiap tim karena satu tim memegang lebih sedikit dari ambang
+    const m = cocok(t68, /Unseal key dipecah (\w+) dengan ambang (\w+), (\w+) pecahan untuk Security dan (\w+) untuk SRE \(Asumsi desain\)/);
+    const KATA: Record<string, number> = { dua: 2, tiga: 3, empat: 4 };
+    const [n, k, sec, sre] = m.slice(1).map((x) => KATA[x!]!) as [number, number, number, number];
+    expect([n, k, sec + sre]).toEqual([4, 3, n]);
+    expect([k - sre, k - sec]).toEqual([1, 1]);
+    sekali(`ADR 66 memecah unseal key menjadi ${m[1]} dengan ambang ${m[2]}: ${m[3]} pecahan dipegang Security dan ${m[4]} dipegang SRE ([[t6-residensi]], Asumsi desain).`);
+    sekali("jadi selalu dibutuhkan paling sedikit satu orang Security dan satu orang SRE (Penalaran)");
+    // yang belum diputuskan: dua pertanyaan bernomor, tanpa rotasi Security karangan
+    const buka = putuskan.split("**Yang tetap terbuka.**")[1]!.split("### Sengaja")[0]!.split("\n").filter((l) => /^\d\. /.test(l));
+    expect(buka.length).toBe(2);
+    expect(buka[0]).toMatch(/^1\. Siapa dari empat orang Security yang bisa dihubungi di luar jam kerja.*ADR 66\?$/);
+    expect(buka[1]).toMatch(/^2\. Siapa yang mengubah daftar standby sesudah failover satu mesin di ADR 64, alat atau SRE yang jaga\?$/);
+    expect(naskah).not.toMatch(/unseal|pecahan kunci/i);
+    sekali("Siapa yang bisa dihubungi di luar jam kerja tetap terbuka.");
+    expect(badan).not.toMatch(/Security (punya|memakai) rotasi|penjaga Security/i);
+  });
   test("status mengganti aturan 8 ADR 58, dibaca ke halaman 5.27; aturan DORA mengikuti aturan 4 ADR 61", () => {
     expect(t527).toContain("8. Giliran jaga mingguan per tim. SRE melatih failover tiap bulan dan memegang tinjauan SLO");
     sekali("ADR ini mengganti giliran jaga per tim di aturan 8 ADR 58 ([[t5-tim-infra]]).");
@@ -674,11 +702,12 @@ describe("DORA dan sumber primer", () => {
     expect(r[1]).toBe(`Sumber internal dan Hitungan halaman ${reg.nomor} (Asumsi)`);
     expect(r[3]).toBe(`${reg.nomor}: tabel tim, tabel giliran per kuartal, urutan panggilan 03.10, pre-mortem, Cek diri`);
     const [asal, hit] = r[2]!.split("Hitungan dengan skrip sendiri: ");
-    const rujuk = [...asal!.matchAll(/(\d\.\d+) (?:di branch PR-nya )?\(([^)]*)\)/g)].map((m) => [m[1], m[2]]);
-    expect(rujuk.map((x) => x[0])).toEqual(["t5-tim-infra", "t6-prd", "t6-fitur-teknis", "t6-m52", "t6-m54", "t6-m55"].map((i) => dari(i).nomor));
+    const rujuk = [...asal!.matchAll(/(\d\.\d+) \(([^)]*)\)/g)].map((m) => [m[1], m[2]]);
+    expect(rujuk.map((x) => x[0])).toEqual(["t5-tim-infra", "t6-prd", "t6-fitur-teknis", "t6-m52", "t6-m54", "t6-m55", "t6-residensi"].map((i) => dari(i).nomor));
     expect(rujuk.map((x) => x[1])).toEqual([
       "aturan 7 dan 8 ADR 58: burn rate 14,4 selama 1 jam dan 6 selama 6 jam memanggil orang, giliran jaga mingguan per tim; 0,864 menit sampai alert pada kegagalan total",
-      `tabel sebelas tim, batas ${batas}%, lima metrik tiap bulan`, "pertanyaan Dewi pukul 03.10", "ADR 61 aturan 2 dan 4", "ADR 63 aturan 1 dan 4, 44 rilis per hari, M54", "ADR 64 aturan 5: failover wilayah diputuskan SRE",
+      `tabel sebelas tim, batas ${batas}%, lima metrik tiap bulan`, "pertanyaan Dewi pukul 03.10", "ADR 61 aturan 2 dan 4", "ADR 63 aturan 1 dan 4, 44 rilis per hari, M54", "ADR 64 aturan 3 dan 5: SRE mengubah daftar standby bila satu standby putus dan memutuskan failover wilayah; failover satu mesin berakhir di keadaan yang sama",
+      "ADR 66 aturan 2: unseal key dipecah empat dengan ambang tiga, dua pecahan untuk Security dan dua untuk SRE",
     ]);
     expect(asal!.startsWith("Dibaca ke halamannya 2026-12-24: ")).toBe(true);
     const butir = hit!.split("; ");
@@ -734,7 +763,7 @@ describe("bahasa dan Cek diri", () => {
 describe("kunci paragraf dengan frasa sumber", () => {
   const LEWATI = ["import ", "<Blok", "</Blok", "|", "#", "<Rantai", "<WidgetLama", "<SkripLama", "<details", "</details", "<noscript", "</noscript", "<ul>", "</ul>", "{banding", "))}", "<li>", '<p class="meta"'];
   const prosa = badan.split("\n").map((l) => l.trim()).filter((l) => l && !LEWATI.some((a) => l.startsWith(a)));
-  const sumber: Record<string, string> = { N: naskah, A68: barisAwal(naskah, "| 68 |"), M21: m21, SRE: barisRiset(155), WBK: barisRiset(156), ICM: barisRiset(157), DORA: barisRiset(158), "5.27": t527, "6.1": t61, "6.2": t62, "6.3": t63, "6.5": t65 };
+  const sumber: Record<string, string> = { N: naskah, A68: barisAwal(naskah, "| 68 |"), M21: m21, SRE: barisRiset(155), WBK: barisRiset(156), ICM: barisRiset(157), DORA: barisRiset(158), "5.27": t527, "6.1": t61, "6.2": t62, "6.3": t63, "6.5": t65, "6.6": t66, "6.8": t68 };
   test.skipIf(!KUNCI_AKTIF)("urutan dan isi tiap paragraf prosa dan baris tabel sama dengan kuncinya", () => {
     const tabelBaris = badan.split("\n").filter((l) => l.startsWith("| ") && !/^\|[-| ]+\|$/.test(l));
     expect([...prosa, ...tabelBaris]).toEqual(KUNCI.map((k) => k.t));
