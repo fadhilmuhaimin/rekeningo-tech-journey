@@ -46,7 +46,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-akun-likuiditas",
   "t": "Akun likuiditas",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "Akun panas": {
   "b": "t6-m55",
@@ -62,7 +62,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-akun-selisih-pembulatan",
   "t": "Akun selisih pembulatan",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "Alamat keluar": {
   "b": "t4-m34",
@@ -1335,7 +1335,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-minor-unit",
   "t": "Minor unit",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "Model Context Protocol": {
   "b": "t4-audit",
@@ -2411,7 +2411,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-akun-likuiditas",
   "t": "Akun likuiditas",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "akun panas": {
   "b": "t6-m55",
@@ -2427,7 +2427,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-akun-selisih-pembulatan",
   "t": "Akun selisih pembulatan",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "alamat keluar": {
   "b": "t4-m34",
@@ -3324,7 +3324,7 @@ window.ISTILAH = {
   "n": "6.7 M56",
   "s": "istilah-minor-unit",
   "t": "Minor unit",
-  "u": null
+  "u": "tahap-6/m56-jurnal-tukar/"
  },
  "modular monolith": {
   "b": "t4-modul",
