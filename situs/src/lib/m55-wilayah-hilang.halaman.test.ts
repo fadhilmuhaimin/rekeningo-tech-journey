@@ -637,7 +637,7 @@ describe("blok Putuskan: ADR 64 sesuai naskah, enam opsi, delapan aturan, pre-mo
     expect(b[4]).toContain("E ditunda");
     expect(b[5]).toContain("F ditolak untuk wilayah");
     expect(b[5]).toContain("rekaman Tahap 5 menunjukkan dua primary tanpa fencing");
-    expect(putus).toContain("**Kasus industri: Spanner.** Spanner menyalin tulisan antar datacenter lewat Paxos. Makalahnya (Corbett dkk., OSDI 2012) menulis bahwa pemakai pertamanya, sistem iklan Google, memakai lima replica di Amerika Serikat. Kebanyakan aplikasi lain \"will probably\" memakai 3 sampai 5 datacenter di satu wilayah geografis");
+    expect(putus).toContain("**Kasus industri: Spanner.** Spanner menyalin tulisan antar datacenter lewat Paxos. Makalahnya (Corbett dkk., OSDI 2012) menulis bahwa sistem iklan Google memakai lima replica di Amerika Serikat. Kebanyakan aplikasi lain \"will probably\" memakai 3 sampai 5 datacenter di satu wilayah geografis");
     expect(putus).toContain("Alasannya menurut makalah: aplikasi itu memilih latensi lebih rendah, selama selamat dari 1 atau 2 kegagalan datacenter.");
     expect(riset6).toContain("F1 uses five replicas spread across the United States. Most other applications will probably replicate their data across 3 to 5 datacenters in one geographic region");
     expect(putus).toContain("Batasnya: itu perkiraan penulisnya pada 2012, untuk infrastruktur Google dengan jam GPS dan jam atom. Makalah itu bukan bukti untuk pembayaran Rekeningo (Tidak dijalankan). Yang diambil ADR ini hanya pertimbangannya, yaitu jarak dibayar tiap commit.");
