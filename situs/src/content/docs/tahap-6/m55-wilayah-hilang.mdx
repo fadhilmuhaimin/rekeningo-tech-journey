@@ -193,7 +193,7 @@ Pak Hadi meminta tiap rupiah tertelusur, jadi baris itu butuh pemilik. Kedelapan
 - **E ditunda.** ADR 59 menjaga jalan keluar dan menolak fitur yang hanya ada di satu penyedia. Produksi database dijalankan sendiri atau terkelola belum diputuskan ([[t5-onprem]]).
 - **F ditolak untuk wilayah.** Alarm palsu memindahkan negara tanpa perlu, dan rekaman Tahap 5 menunjukkan dua primary tanpa fencing. ADR 48 aturan 3 tetap memakai alat dengan fencing untuk satu mesin.
 
-**Kasus industri: Spanner.** Spanner menyalin tulisan antar datacenter lewat Paxos. Makalahnya (Corbett dkk., OSDI 2012) menulis bahwa F1, sistem iklan Google, memakai lima replica di Amerika Serikat. Kebanyakan aplikasi lain "will probably" memakai 3 sampai 5 datacenter di satu wilayah geografis ([Spanner: Google's Globally-Distributed Database](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-16.pdf), dibuka 2026-11-06).
+**Kasus industri: Spanner.** Spanner menyalin tulisan antar datacenter lewat Paxos. Makalahnya (Corbett dkk., OSDI 2012) menulis bahwa pemakai pertamanya, sistem iklan Google, memakai lima replica di Amerika Serikat. Kebanyakan aplikasi lain "will probably" memakai 3 sampai 5 datacenter di satu wilayah geografis ([Spanner: Google's Globally-Distributed Database](https://www.usenix.org/system/files/conference/osdi12/osdi12-final-16.pdf), dibuka 2026-11-06).
 
 Alasannya menurut makalah: aplikasi itu memilih latensi lebih rendah, selama selamat dari 1 atau 2 kegagalan datacenter. Batasnya: itu perkiraan penulisnya pada 2012, untuk infrastruktur Google dengan jam GPS dan jam atom. Makalah itu bukan bukti untuk pembayaran Rekeningo (Tidak dijalankan). Yang diambil ADR ini hanya pertimbangannya, yaitu jarak dibayar tiap commit.
 
