@@ -641,6 +641,23 @@ describe("struktur, label, widget banding, diagram Rantai, kartu, dan istilah", 
     expect(coba).toContain("Satu panggilan di halaman ini adalah satu kirim ke queue atau satu ambil dari queue, dan broker adalah program yang menyimpan queue itu.");
     expect(badan).toContain("Di baris kedua satu panggilan berarti satu permintaan HTTP dan jawabannya, karena bentuk itu tidak memakai queue.");
   });
+  test("himpunan nomor: ADR, Tahap, milidetik, dan detik yang disebut hanya yang punya sumber di halaman ini", () => {
+    const himpunan = (pola: RegExp, teks: string): string[] => [...new Set([...teks.matchAll(pola)].map((m) => m[1]!))].sort((x, y) => angka(x) - angka(y));
+    const semua = [halaman, JSON.stringify(rantaiMentah), JSON.stringify(banding)].join("\n");
+    const adr = [dari("t4-modul"), dari("t5-service"), dari("t5-onprem"), dari("t6-m53"), dari("t6-residensi"), h].map((x) => String(x.adr![0]));
+    expect(himpunan(/\bADR (\d+)/g, semua)).toEqual(adr);
+    expect(himpunan(/\bTahap (\d)/g, semua)).toEqual(["5", "6"]);
+    expect(himpunan(/(\d+(?:,\d+)?) ms\b/g, semua)).toEqual(["0", tulis(anggaran / nPanggilan, 2), String(jeda), String(3 * jeda), String(anggaran), String(batasBawah), String(batasBawah * 2), String(p95)]);
+    expect(himpunan(/(\d+) detik\b/g, semua)).toEqual([mMati[1]!, String(batasUmur)]);
+    expect(himpunan(/(\d+) menit\b/g, badan)).toEqual([String(menitBatch)]);
+    expect(himpunan(/(\d+(?:,\d+)?) kali\b/g, semua)).toEqual(["1,3", "1,40", "1,85", "2", "2,4", "2,8"]);
+  });
+  test("sorot banding: rantai menyorot ketiga service dan queue, satu proses menyorot proses skor dan salinannya", () => {
+    const s = (o: string): string[][] => banding.fitur.map((f) => f.sorot[o]!);
+    const rantai = ["akun", "perangkat", "riwayat", "queue"];
+    expect(s("rantai")).toEqual([rantai, rantai, rantai, ["data"], ["riwayat", "queue"]]);
+    expect(s("proses")).toEqual([["skor", "salinan"], ["skor", "salinan"], ["skor", "salinan", "event"], ["salinan", "event"], ["salinan", "domain"]]);
+  });
   test("ID riset, nomor keputusan, dan nomor PR tidak tampil di halaman, rantai, widget, dan kartu", () => {
     const teks = [halaman, JSON.stringify(rantaiMentah), JSON.stringify(banding), JSON.stringify(kartuSemua.filter((x) => x.halaman === "t6-m57"))].join("\n");
     expect(teks).not.toMatch(/\bR\d-\d+\b/);
