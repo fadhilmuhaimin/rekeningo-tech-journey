@@ -11,7 +11,7 @@ export const BARIS_MDX: string[] = [
  "import SkripLama from \"../../../components/SkripLama.astro\";",
  "import intiDiagram from \"../../../../data/diagram/t6-tim-infra-inti.json\";",
  "import banding from \"../../../../lama/widgets/data/t6-tim-infra-banding.json\";",
- "<p class=\"meta\">Baca 20 menit · coba 3 menit · Prasyarat: [[t6-m57]], [[t5-tim-infra]] · Jalur inti</p>",
+ "<p class=\"meta\">Baca 22 menit · coba 3 menit · Prasyarat: [[t6-m57]], [[t5-tim-infra]] · Jalur inti</p>",
  "<Blok nama=\"Mulai\" buka>",
  "## Inti",
  "Dua tim kecil berbagi satu giliran jaga, supaya tiap panggilan punya cadangan.",
