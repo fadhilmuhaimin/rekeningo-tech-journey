@@ -47,7 +47,7 @@ export const PEMAKAI_TOOLTIP: Record<string, string[]> = {
   "service catalog": ["tahap-5/jembatan-prd-v6"],
   "chaos testing": ["alat/indeks-topik", "tahap-5/jembatan-prd-v6"],
   "data mesh": ["alat/glosarium", "tahap-5/jembatan-prd-v6"],
-  finops: ["alat/indeks-topik"],
+  finops: [],
   "residensi data": [],
   "kebijakan sebagai kode": [],
   kuorum: ["tahap-5/on-prem-lawan-cloud", "tahap-5/rekap", "tahap-5/rpo-rto-failover"],

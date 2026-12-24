@@ -1,0 +1,51 @@
+{
+  "id": "t6-m57-inti",
+  "judul": "Dari tagihan ke ADR 67",
+  "sumber": {
+    "jenis": "ilustrasi",
+    "teks": "Ilustrasi dan Asumsi desain ADR 67"
+  },
+  "baris": [
+    {
+      "label": "Kejadian",
+      "sub": "cerita, minggu 19",
+      "simpul": [
+        {
+          "teks": "Tagihan 2,4 kali",
+          "sub": "bulan lalu lawan bulan sebelumnya"
+        },
+        {
+          "teks": "Transaksi 1,3 kali",
+          "sub": "di bulan yang sama"
+        },
+        {
+          "teks": "Per transaksi 1,85 kali",
+          "sub": "2,4 ÷ 1,3",
+          "nada": "warn"
+        }
+      ]
+    },
+    {
+      "label": "ADR 67",
+      "sub": "keputusan",
+      "simpul": [
+        {
+          "teks": "Skor satu proses",
+          "sub": "milik tim Risiko",
+          "nada": "good"
+        },
+        {
+          "teks": "Salinan data",
+          "sub": "fitur untuk skor, baca-saja",
+          "nada": "good"
+        },
+        {
+          "teks": "Biaya di tiap ADR",
+          "sub": "per transaksi, dengan label per tim",
+          "nada": "good"
+        }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah kejadian di cerita (Ilustrasi). Baris bawah adalah isi ADR 67 (Asumsi desain): tidak satu pun dijalankan di lab."
+}
