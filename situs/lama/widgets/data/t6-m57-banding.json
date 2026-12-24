@@ -1,0 +1,85 @@
+{
+  "judul": "Satu skor risiko: rantai tiga service lawan satu proses",
+  "opsi": [
+    {
+      "id": "rantai",
+      "nama": "A · Tiga service lewat queue (M57)",
+      "baris": [
+        [
+          { "id": "bayar", "label": "Pembayaran", "sub": "meminta satu skor" },
+          { "id": "akun", "label": "Service akun", "sub": "menambah data akun" },
+          { "id": "perangkat", "label": "Service perangkat", "sub": "menambah data perangkat" },
+          { "id": "riwayat", "label": "Service riwayat", "sub": "menambah riwayat, menghitung skor" }
+        ],
+        [
+          { "id": "queue", "label": "Queue", "sub": "satu kirim dan satu ambil tiap service" },
+          { "id": "data", "label": "Data asli", "sub": "di service pemiliknya" }
+        ]
+      ],
+      "judulBaris": ["", "Di antara service"]
+    },
+    {
+      "id": "proses",
+      "nama": "F · Satu proses dengan salinan fitur (ADR 67)",
+      "baris": [
+        [
+          { "id": "bayar", "label": "Pembayaran", "sub": "meminta satu skor" },
+          { "id": "skor", "label": "Proses skor", "sub": "milik tim Risiko" },
+          { "id": "salinan", "label": "Salinan fitur", "sub": "baca-saja, wilayah yang sama" }
+        ],
+        [
+          { "id": "event", "label": "Event berversi", "sub": "mengisi salinan sebelum skor diminta" },
+          { "id": "domain", "label": "Domain akun, perangkat, riwayat", "sub": "tetap pemilik datanya" }
+        ]
+      ],
+      "judulBaris": ["", "Di luar jalur skor"]
+    }
+  ],
+  "fitur": [
+    {
+      "label": "Panggilan",
+      "sorot": { "rantai": ["akun", "perangkat", "riwayat", "queue"], "proses": ["skor", "salinan"] },
+      "catatan": {
+        "rantai": "6 panggilan per skor: satu kirim dan satu ambil di tiap proses (Rekaman lab Tahap 5, panggilan.txt bagian B). Di puncak 6 × 694,4 = 4.166,4 per detik (Hitungan atas Asumsi).",
+        "proses": "0 panggilan antar service per skor (Rekaman lab Tahap 5, panggilan.txt bagian B). Lab membaca data dari memori, jadi satu pembacaan salinan dari database per skor tidak ikut dihitung."
+      },
+      "nada": { "rantai": "warn" }
+    },
+    {
+      "label": "Latensi",
+      "sorot": { "rantai": ["akun", "perangkat", "riwayat", "queue"], "proses": ["skor", "salinan"] },
+      "catatan": {
+        "rantai": "Dengan jeda buatan 10 ms per panggilan, batas bawahnya 6 × 10 = 60 ms. Anggaran total satu skor 50 ms, dan 500 dari 500 transaksi melewatinya (Rekaman lab Tahap 5, latensi.txt bagian B).",
+        "proses": "p95 satu proses di bawah 50 ms pada semua jeda di lab, karena tidak ada panggilan yang bisa dijeda (Rekaman lab Tahap 5, latensi.txt bagian B). Pembacaan salinan dari database belum diukur."
+      },
+      "nada": { "rantai": "warn" }
+    },
+    {
+      "label": "Biaya",
+      "sorot": { "rantai": ["akun", "perangkat", "riwayat", "queue"], "proses": ["skor", "salinan", "event"] },
+      "catatan": {
+        "rantai": "Yang dibayar tiga service, satu broker, dan 6 panggilan per skor. Datanya kecil: 620,14 byte dikirim per transaksi (Rekaman lab Tahap 5, panggilan.txt bagian D). Rupiahnya tidak dihitung.",
+        "proses": "Yang dibayar satu proses, satu salinan, dan pengisinya: paling sedikit satu event per transaksi. Dikirim satu per satu, itu 2 × 694,4 = 1.388,8 panggilan per detik (Hitungan atas Asumsi, Tidak dijalankan). Rupiahnya tidak dihitung."
+      },
+      "nada": { "rantai": "warn" }
+    },
+    {
+      "label": "Umur data",
+      "sorot": { "rantai": ["data"], "proses": ["salinan", "event"] },
+      "catatan": {
+        "rantai": "Tiap service membaca datanya sendiri, jadi datanya yang terbaru (Penalaran, Tidak dijalankan).",
+        "proses": "Salinan boleh tertinggal sampai 5 detik (Asumsi). Di puncak itu 694,4 × 5 = 3.472 transaksi uang terakhir di tiga negara yang belum terlihat skor (Hitungan atas Asumsi)."
+      },
+      "nada": { "proses": "warn" }
+    },
+    {
+      "label": "Satu domain mati",
+      "sorot": { "rantai": ["riwayat", "queue"], "proses": ["salinan", "domain"] },
+      "catatan": {
+        "rantai": "Proses riwayat mati: permintaan dijawab 504 sesudah menunggu paling sedikit 2 detik, tanpa skor (Rekaman lab Tahap 5, mati.txt bagian B).",
+        "proses": "Skor tetap keluar dari salinan yang makin tua. Lewat 5 detik, batas nominal rendah per negara berlaku (Asumsi desain, Tidak dijalankan)."
+      },
+      "nada": { "rantai": "warn" }
+    }
+  ]
+}
