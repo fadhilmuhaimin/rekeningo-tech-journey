@@ -742,7 +742,7 @@ window.ISTILAH = {
   "n": "6.9 M57",
   "s": "istilah-finops",
   "t": "FinOps",
-  "u": null
+  "u": "tahap-6/m57-biaya-per-transaksi/"
  },
  "Firebase Cloud Messaging": {
   "b": "E4",

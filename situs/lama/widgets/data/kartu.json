@@ -4712,6 +4712,46 @@
   "jawab": "Satu server menjadi service kelima di jalur bayar, dan 0,999 dipangkatkan 5 = 99,5%, lawan 99,6% untuk empat (Hitungan atas Asumsi). Di host yang sama tidak ada lompatan jaringan, dan paket terakhir di disk tetap bisa dibaca (Tidak dijalankan)."
  },
  {
+  "id": "t6-m57-1",
+  "halaman": "t6-m57",
+  "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67 (FinOps, skor risiko satu proses)",
+  "url": "tahap-6/m57-biaya-per-transaksi/",
+  "tanya": "Tagihan naik 2,4 kali, transaksi 1,3 kali, dan 41% kenaikan tagihan ada di tim Risiko. Berapa kenaikan biaya per transaksi, dan berapa sisanya bila kenaikan tim Risiko dihapus?",
+  "jawab": "2,4 ÷ 1,3 = 1,85 kali. Dari 100 satuan, kenaikannya 140 dan bagian tim Risiko 57,4. Tanpa itu tagihannya 182,6, dan 182,6 ÷ 130 = 1,40 kali. Memperbaiki skor saja belum cukup (Hitungan atas Ilustrasi)."
+ },
+ {
+  "id": "t6-m57-2",
+  "halaman": "t6-m57",
+  "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67 (FinOps, skor risiko satu proses)",
+  "url": "tahap-6/m57-biaya-per-transaksi/",
+  "tanya": "Cache di tiap service dan pod tambahan sama-sama tidak menurunkan batas bawah waktu satu skor di rantai tiga proses. Kenapa?",
+  "jawab": "Batas bawahnya datang dari 6 panggilan berurutan, bukan dari pembacaan data atau giliran. Pada jeda 10 ms hasilnya 6 × 10 = 60 ms. Di lab datanya sudah di memori, dan transaksi dikirim satu per satu (Rekaman lab Tahap 5, jeda buatan)."
+ },
+ {
+  "id": "t6-m57-3",
+  "halaman": "t6-m57",
+  "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67 (FinOps, skor risiko satu proses)",
+  "url": "tahap-6/m57-biaya-per-transaksi/",
+  "tanya": "Satu service yang memanggil tiga domain berurutan hanya butuh 30 ms pada jeda yang sama. Kenapa ADR 67 tetap menolaknya?",
+  "jawab": "Tiap skor menunggu tiga domain, jadi satu domain yang mati atau lambat menahan skor. Di puncak ada 2.083,2 panggilan per detik ke service yang juga melayani user. Bentuk itu Tidak dijalankan, dan menjadi pilihan bila umur salinan 5 detik tidak bisa diterima (Penalaran)."
+ },
+ {
+  "id": "t6-m57-4",
+  "halaman": "t6-m57",
+  "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67 (FinOps, skor risiko satu proses)",
+  "url": "tahap-6/m57-biaya-per-transaksi/",
+  "tanya": "Salinan fitur tidak tersedia. Apa yang terjadi pada transaksi, dan kenapa bukan setuju semua?",
+  "jawab": "Transaksi memakai batas nominal rendah per negara, lalu dicatat dan dinilai sesudah salinan kembali (Asumsi desain). Setuju semua membuka pintu bagi siapa pun yang bisa membuat salinan mati, dan tolak semua menghentikan pembayaran (Penalaran)."
+ },
+ {
+  "id": "t6-m57-5",
+  "halaman": "t6-m57",
+  "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67 (FinOps, skor risiko satu proses)",
+  "url": "tahap-6/m57-biaya-per-transaksi/",
+  "tanya": "Biaya infrastruktur di kasus Prime Video turun lebih dari 90%. Kenapa angka itu bukan ramalan untuk skor risiko Rekeningo?",
+  "jawab": "Itu satu service pemantau video milik satu tim, dengan frame yang berpindah lewat penyimpanan dan orkestrasi yang ditagih per perpindahan status. Skor Rekeningo mengirim 620,14 byte per transaksi di lab. Penulisnya juga menulis bahwa pilihannya dibuat kasus per kasus."
+ },
+ {
   "id": "t6-tim-infra-1",
   "halaman": "t6-tim-infra",
   "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
