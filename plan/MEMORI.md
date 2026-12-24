@@ -53,7 +53,7 @@ Alat: `python3 tools/ukur_pr.py <PR...> --sejak <waktu>` (data dari GitHub). Gar
 | Halaman | PR | Menit dibuka → merge | Gabung main | Run main merah |
 | --- | --- | --- | --- | --- |
 | EVAL5-F1, EVAL-5-ulang, DIRI-5 | #532, #534, #535 | 63, 10, 17 (DIRI-5 terpotong penghentian oleh pemilik ±9,5 jam; ukuran sejak PR dibuka) | 0, 0, 0 | 1 (run push #534: job ukur diagram luapan MACET G2d di `/tahap-1/adr-transaction-koreksi/` 375x667; #532 hijau; #535 hijau) |
-| Tahap 6: naskah, T6-siap, istilah, Cerita, 6.1 sampai 6.5, 6.7, 6.8 | #537 sampai #546, #548 | 58, 64, 65, 54, 62, 103, 69.781, 65, 69.783, 93, 82 (#543 dan #545 melewati jeda tujuh minggu; median 65 dengan atau tanpa keduanya) | 1, 0, 0, 0, 1, 2, 3, 2, 2, 2, 3 | 1 (#539: MACET G2d di dua percobaan). Ukuran flake: 11 dari 47 run terjadwal atas commit 26466f82 yang sama merah, 10 di antaranya job ukur diagram luapan |
+| Tahap 6: naskah, T6-siap, istilah, Cerita, 6.1 sampai 6.5, 6.7, 6.8 | #537 sampai #546, #548 | 58, 64, 65, 54, 62, 103, 69.781, 65, 69.783, 93, 82 (#543 dan #545 melewati jeda tujuh minggu; median 65 dengan atau tanpa keduanya) | 1, 0, 0, 0, 1, 2, 3, 2, 2, 2, 3 | 2 dari 11 (#539 di dua percobaan dan #548, keduanya MACET G2d). Ukuran flake: 11 dari 47 run terjadwal atas commit 26466f82 yang sama merah, 10 di antaranya job ukur diagram luapan |
 
 ## Sedang dikerjakan
 
