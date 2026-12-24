@@ -447,11 +447,12 @@ describe("rekaman Tahap 5: rentang Snippet diturunkan dari isi berkas, dan klaim
 describe("sumber primer: tautan, tanggal buka, dan nilai di baris riset R6-130 sampai R6-134", () => {
   const baris = riset6.split("\n").filter((b) => /^\| R6-13[0-4] \|/.test(b));
   const semuaId = [...riset6.matchAll(/^\| (R6-\d+) \|/gm)].map((m) => m[1]!);
-  test("lima baris berurutan, tanpa ID ganda, disisip antara R6-114 dan R6-170; ID riset tidak tampil di halaman atau JSON", () => {
+  test("lima baris berurutan, tanpa ID ganda, urut naik di antara tetangganya; ID riset tidak tampil di halaman atau JSON", () => {
     expect(baris.map((b) => b.split(" | ")[0])).toEqual(["| R6-130", "| R6-131", "| R6-132", "| R6-133", "| R6-134"]);
     expect(new Set(semuaId).size).toBe(semuaId.length);
     const i = semuaId.indexOf("R6-130");
-    expect(semuaId[i - 1]).toMatch(/^R6-1(1[0-9])$/);
+    // urutan naik, bukan tetangga tetap: halaman Tahap 6 lain menyisipkan barisnya di antara (R6-125 sampai R6-129 milik 6.4)
+    expect(Number(semuaId[i - 1]!.slice(3))).toBeLessThan(130);
     expect(semuaId.slice(i, i + 5)).toEqual(["R6-130", "R6-131", "R6-132", "R6-133", "R6-134"]);
     expect(Number(semuaId[i + 5]!.slice(3))).toBeGreaterThan(134);
     for (const b of baris) expect(sel(b).length).toBe(5);
