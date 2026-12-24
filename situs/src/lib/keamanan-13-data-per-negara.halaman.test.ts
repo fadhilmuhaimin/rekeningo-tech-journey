@@ -14,7 +14,7 @@ import rantaiMentah from "../../data/diagram/t6-residensi-inti.json";
 import registry from "../../data/cerita.json";
 import { cekTemplat, daftarBlok } from "./blok";
 import { DataRantai } from "./rantai";
-import { BARIS_BANDING, BARIS_MDX, BARIS_RANTAI, BARIS_RISET, BENTUK_MDX } from "./keamanan-13-data-per-negara.halaman.nilai";
+import { BARIS_BANDING, BARIS_MDX, BARIS_RANTAI, BARIS_RISET, BENTUK_MDX, KATA_KUNCI, KATA_PENENTU, SIDIK_RISET } from "./keamanan-13-data-per-negara.halaman.nilai";
 
 const akar = path.resolve(__dirname, "../../..");
 const terlacak: string[] = (() => {
@@ -199,7 +199,7 @@ describe("adegan dan hitungan: diturunkan dari naskah, bukan disalin dari halama
     sekali(badan, `0,999 dipangkatkan 5 = ${lima}%, lawan ${empat}% untuk empat ([[t6-fitur-teknis]], Hitungan atas Asumsi)`);
     sekali(badan, `Satu lompatan menurunkan jalur bayar dari ${empat}% ke ${lima}% (Hitungan atas Asumsi)`);
     sekali(blok("Kunci"), `0,999 dipangkatkan 5 = ${lima}%, lawan ${empat}% untuk empat (Hitungan atas Asumsi)`);
-    sekali(badan, "ia menjadi service kelima di jalur bayar. Lima service 99,9% berurutan");
+    sekali(badan, "ia menjadi service kelima di jalur bayar. Lima service 99,9% berurutan dengan kegagalan bebas");
   });
 
   test("pecahan unseal key: ambang tiga lebih besar dari pecahan satu tim dan paling banyak semua pecahan", () => {
@@ -221,7 +221,7 @@ describe("adegan dan hitungan: diturunkan dari naskah, bukan disalin dari halama
     const hari = [...badan.matchAll(/(\d+) hari\b/g)].map((m) => m[1]);
     expect(hari).toEqual(["30", "30", "30", "30", "30"]);
     sekali(badan, "Kunci sinyal karena itu dirotasi tiap 30 hari (Asumsi desain).");
-    sekali(badan, `Kejadian ${menitKejadian} menit muat di jendela itu.`);
+    sekali(badan, `Kejadian ${menitKejadian} menit muat di jendela itu, kecuali bila ia melewati saat kunci berganti.`);
     expect(adr66[1]).toContain("kunci sinyal yang dirotasi (Asumsi desain)");
     expect(hitung(badan, "10.000.000 user terdaftar")).toBe(2);
     expect(hal61).toContain("10.000.000 user terdaftar");
@@ -423,17 +423,17 @@ describe("sumber luar: tautan, tanggal akses, kutipan, dan baris riset R6-145 sa
     for (const k of ["lampiran B.3.5", "should be backed up or archived for as long as the protected keying material may need to be accessed", "bagian 8.2.2", "all affected keying material needs to be replaced", "Mei 2020", "terbit 2025-12-05", "A certain threshold of shares is required"]) expect(r).toContain(k);
     sekali(badan, "Kunci itu sebaiknya dicadangkan atau diarsipkan selama isinya mungkin masih dibutuhkan ([NIST SP 800-57 Part 1 Rev. 5]");
     sekali(badan, "lampiran B.3.5, Mei 2020, dibuka 2026-12-24, Tidak dijalankan)");
-    sekali(badan, "Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final yang terbuka saat dibaca.");
+    sekali(badan, "Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final terakhir per 2026-12-24.");
     sekali(badan, "NIST menulis bahwa semua bahan kunci yang terkena perlu diganti (bagian 8.2.2 dokumen yang sama).");
     sekali(badan, "Unseal key itu bisa dipecah menjadi beberapa bagian dengan ambang tertentu ([OpenBao v2.7.2: seal]");
   });
 
   test("NIST SP 800-188: hash tanpa kunci, HMAC 256 bit, tidak ada cara memastikan, tidak disarankan, dan lingkup dataset pemerintah", () => {
     const r = barisRiset("R6-146");
-    for (const k of ["SHA-256 HMAC [26] with a 256-bit randomly generated key", "generally does not confer security", "There is no way to verify that a key has not been released", "is not recommended", "private set intersection", "De-Identifying Government Datasets", "September 2023", "Android 8.0 ke atas", "unique to each combination of app-signing key, user, and device", "deletes all of that vendor's apps"]) expect(r).toContain(k);
+    for (const k of ["SHA-256 HMAC [26] with a 256-bit randomly generated key", "generally does not confer security", "There is no way to verify that a key has not been released", "encryption may be reversed and both approaches may be the subject of a successful brute force attack", "is not recommended", "private set intersection", "De-Identifying Government Datasets", "September 2023", "Android 8.0 ke atas", "unique to each combination of app-signing key, user, and device", "deletes all of that vendor's apps"]) expect(r).toContain(k);
     sekali(badan, "hash tanpa kunci umumnya tidak memberi keamanan, karena semua nilai yang mungkin bisa dicoba satu per satu. Sebagai contoh hash berkunci ia menyebut SHA-256 HMAC dengan kunci acak 256 bit");
     sekali(badan, "bagian 4.3.1, September 2023, dibuka 2026-12-24, Tidak dijalankan)");
-    sekali(badan, "Kunci yang terlepas bisa membuka identitas di seluruh dataset, dan tidak ada cara memastikan kunci belum terlepas. Karena itu bagian 4.3.2 tidak menyarankan enkripsi atau hash untuk melindungi pengenal langsung. Lingkup dokumen itu dataset pemerintah, bukan sinyal antar server.");
+    sekali(badan, "Kunci yang terlepas bisa membuka identitas di seluruh dataset, dan tidak ada cara memastikan kunci belum terlepas. Bagian 4.3.2 juga tidak menyarankan enkripsi atau hash untuk melindungi pengenal langsung: enkripsi bisa dibalik, dan nilai asalnya bisa dicoba satu per satu. Lingkup dokumen itu dataset pemerintah, bukan sinyal antar server.");
     sekali(badan, "Apakah pseudonim ini tidak bisa dibalik belum bisa dijawab halaman ini [perlu verifikasi]: rancangannya belum ditinjau kriptografer.");
     expect(naskah).toContain("| Pseudonim fraud tidak bisa dibalik | Tidak ada kajian kriptografi |");
     sekali(badan, "Di Android 8.0 ke atas, `ANDROID_ID` unik per kombinasi kunci penanda tangan app, user, dan perangkat, dan nilainya bisa berubah sesudah factory reset");
@@ -447,7 +447,7 @@ describe("sumber luar: tautan, tanggal akses, kutipan, dan baris riset R6-145 sa
     sekali(badan, `rilis terbarunya ${v[1]}, terbit ${v[2]} ([OPA: rilis]`);
     expect(r).toContain("on the same host as your application or service helps ensure policy decisions are fast and highly-available");
     expect(r).toContain("can optionally persist activated bundles to disk");
-    sekali(badan, "menjalankannya di host yang sama dengan service membantu keputusan cepat dan sangat tersedia. Paket aktif bisa disimpan ke disk, dan OPA mulai dari sana saat server paket tidak terjangkau");
+    sekali(badan, "menjalankannya di host yang sama dengan service membantu keputusan tetap cepat dan ketersediaannya tinggi. Paket aktif bisa disimpan ke disk, dan OPA mulai dari sana saat server paket tidak terjangkau");
     const s = barisRiset("R6-148");
     for (const k of ["can only be done for the entire database server", "Adding capacity in one region doesn't relieve load in another region", "incur higher latency", "data residency laws might require"]) expect(s).toContain(k);
     sekali(badan, "replikasi lewat pengiriman WAL hanya bisa dilakukan untuk seluruh server database");
@@ -517,7 +517,7 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
   test("tautan [[id]]: semua ada di registry, jumlah per tujuan terkunci, halaman yang mewariskan pertanyaan tertaut", () => {
     const jumlah: Record<string, number> = {};
     for (const m of badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]+)?\]\]/g)) { dari(m[1]!); jumlah[m[1]!] = (jumlah[m[1]!] ?? 0) + 1; }
-    expect(jumlah).toEqual({ "t6-prd": 5, "t6-m57": 3, "t5-kms": 2, "t5-onprem": 1, "t6-fitur-teknis": 5, "t6-m55": 2, "t5-adr-60": 1, "t4-audit": 1, "t6-m54": 1, "t6-tim-infra": 1, "t6-adr-69": 2 });
+    expect(jumlah).toEqual({ "t6-prd": 5, "t6-m57": 3, "t5-kms": 2, "t5-onprem": 1, "t6-fitur-teknis": 6, "t6-m55": 2, "t5-adr-60": 1, "t4-audit": 1, "t6-m54": 1, "t6-tim-infra": 1, "t6-adr-69": 2 });
     expect(badan).toContain("Yakin dengan ketiganya? Lompat ke [[t6-m57]].");
   });
 
@@ -586,6 +586,108 @@ describe("struktur: registry, template, tautan, tebakan, banding, Rantai, kartu,
     expect(blok("Mulai")).toContain("Kejadian di halaman ini Ilustrasi, dan rancangannya Tidak dijalankan ([Label sumber](/cara-pakai/#label-sumber)).");
     const jumlah = Object.fromEntries(["Ilustrasi", "Asumsi desain", "Asumsi produk", "Asumsi cerita", "Tidak dijalankan", "Penalaran", "Hitungan atas Asumsi", "Hitungan atas Ilustrasi"].map((k) => [k, hitung(badan, k)]));
     expect(jumlah).toEqual({ Ilustrasi: 13, "Asumsi desain": 14, "Asumsi produk": 6, "Asumsi cerita": 2, "Tidak dijalankan": 32, Penalaran: 21, "Hitungan atas Asumsi": 13, "Hitungan atas Ilustrasi": 4 });
+  });
+});
+
+describe("penutup celah mutasi: nomor, daftar, sel tabel, kata penentu, dan kutipan riset", () => {
+  const hitungan = (pola: RegExp, teks = badan): Record<string, number> => {
+    const j: Record<string, number> = {};
+    for (const m of teks.matchAll(pola)) j[m[1]!] = (j[m[1]!] ?? 0) + 1;
+    return j;
+  };
+
+  test("nomor ADR, tahap, minggu, dokumen, versi, dan jarak: hanya nilai yang punya sumber, dengan jumlah pemakaian terkunci", () => {
+    expect(hitungan(/\bADR (\d+)/g)).toEqual({"43": 4, "57": 8, "59": 1, "63": 1, "64": 3, "66": 12});
+    expect(hitungan(/\bADR (\d+)/g, front)).toEqual({ "66": 2 });
+    expect(hitungan(/\bADR (\d+)/g, JSON.stringify(banding) + JSON.stringify(rantaiMentah))).toEqual({ "66": 5 });
+    expect(hitungan(/\bTahap (\d+)/g)).toEqual({"5": 6, "6": 3});
+    expect(hitungan(/\bminggu (\d+)/g)).toEqual({ [minggu]: 5 });
+    expect(hitungan(/\bNIST SP ([\d-]+)/g)).toEqual({"800-188": 4, "800-57": 2});
+    expect(hitungan(/\bPostgreSQL (\d+)/g)).toEqual({"17": 3});
+    expect(hitungan(/([\d.]+) km\b/g)).toEqual({"1.000": 4, "3.000": 5});
+    expect(hitungan(/(\d+, \d+, dan \d+)/g)).toEqual({ [`${perNegara[0]}, ${perNegara[1]}, dan ${perNegara[2]}`]: 4 });
+    expect(hitungan(/\baturan (\d)\b/g)).toEqual({"1": 2, "3": 1, "5": 1});
+    sekali(badan, "- [NIST SP 800-57 Part 1 Rev. 5: Recommendation for Key Management](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final) (Mei 2020)");
+    sekali(badan, "- [NIST SP 800-188: De-Identifying Government Datasets](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf) (September 2023)");
+    sekali(badan, `Pertanyaan Ratih yang tidak mengejar ${msSkor} ms boleh memakai cara ini, dengan jawaban berupa jumlah.`);
+    sekali(badan, `Tabel ini membagi ${totalAkun} akun ke ${KATA[perangkat]} perangkat.`);
+    sekali(badan, `tiga skor melihat ${perNegara[0]}, ${perNegara[1]}, dan ${perNegara[2]} akun dari ${totalAkun} (Ilustrasi)`);
+    sekali(badan, `| ${totalAkun} akun terlihat tanpa nama, dan skor tidak menunggu wilayah lain |`);
+    sekali(badan, "Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:");
+  });
+
+  test("daftar bernomor berurut dari 1; 'Cek 3 pertanyaan' sama dengan jumlah butirnya dan dijawab di Cek diri", () => {
+    const urutan = [...badan.matchAll(/(?:^\d\. [^\n]*(?:\n|$))+/gm)].map((m) => m[0].trim().split("\n").map((x) => Number(x[0])));
+    expect(urutan.map((u) => u.length)).toEqual([3, 5, 3]);
+    for (const u of urutan) expect(u).toEqual(u.map((_, i) => i + 1));
+    sekali(badan, `<summary>Sudah tahu? Cek ${urutan[0]!.length} pertanyaan</summary>`);
+    const tanya = cari(/Cek \d pertanyaan<\/summary>\n\n([\s\S]*?)\n\nYakin/, badan, "tiga pertanyaan")[1]!.split("\n").map((x) => x.slice(3));
+    const soal = [...blok("Kunci").matchAll(/^\*\*\d\.\*\* (.+)$/gm)].map((m) => m[1]!);
+    expect(tanya[0]).toBe(soal[0]);
+    expect(tanya[1]!.replace("kunci untuk pseudonim", "kunci sinyal")).toBe(soal[1]);
+    expect(tanya[2]).toBe(soal[2]);
+  });
+
+  test("sel tabel: tiap sel memuat kata kunci kolom dan barisnya, jadi dua sel yang bertukar tertangkap", () => {
+    const cocok = (t: string[][], pola: RegExp[][]) => {
+      expect(t.length).toBe(pola.length);
+      pola.forEach((r, i) => r.forEach((p, k) => expect(t[i]![k], `baris ${i + 1} kolom ${k + 1}`).toMatch(p)));
+    };
+    const putuskan = blok("Putuskan");
+    cocok(tabel(putuskan, "| | A. Semua data identitas").slice(1), [
+      [/^Cara kerja$/, /^Satu graf .*usul Kirana/, /dari datanya sendiri$/, /^Tiap skor bertanya ke dua wilayah lain/, /^Pihak luar/, /^Tiap negara mengirim jumlah akun per pseudonim/],
+      [/^Kelebihan$/, /^Satu query/, /^Tidak ada yang melintas$/, /selalu terbaru, dan tidak ada salinan sinyal$/, /bukan urusan Rekeningo$/, /^38 akun terlihat/],
+      [/^Kekurangan$/, /keluar dari wilayahnya, /, /terbaca sebagai/, /menunggu RTT/, /^Data keluar ke pihak luar/, /tertinggal sampai 5 detik/],
+      [/^Biaya operasional$/, /^Satu graf besar/, /^Nol komponen baru$/, /pertanyaan antar wilayah per detik/, /^Perjanjian dan panggilan ke pihak luar/, /^Rotasi kunci sinyal serentak/],
+      [/^Bukti$/, /^Hitungan atas Asumsi, Tidak dijalankan$/, /^Ilustrasi, dari cerita$/, /^Hitungan atas Asumsi, Tidak dijalankan$/, /^Tidak dijalankan$/, /^Hitungan atas Ilustrasi\. NIST SP 800-188/],
+    ]);
+    cocok(tabel(putuskan, "| | F. Percabangan di kode").slice(1), [
+      [/^Cara kerja$/, /`switch` atas negara \(usul Arga\)$/, /mesin kebijakan di samping tiap service/],
+      [/^Kelebihan$/, /^Tanpa komponen baru/, /dirilis sekali, dengan versi, pemilik, dan tes sendiri$/],
+      [/^Kekurangan$/, /menjadi rilis service, dan service yang terlewat memakai angka lama/, /paket yang salah berlaku di semua service negara itu/],
+      [/^Biaya operasional$/, /^Tinjauan di tiap service, untuk tiga negara$/, /^Server paket, canary paket/],
+      [/^Bukti$/, /^Tidak dijalankan$/, /^Tidak dijalankan: dokumentasi OPA$/],
+    ]);
+    cocok(tabel(badan, "| Jenis data | Boleh ada di |"), [
+      [/^Jenis data$/, /^Boleh ada di$/, /^Bentuknya di sana$/],
+      [/^Data identitas dan saldo$/, /^Wilayah negara itu, dan wilayah pasangan bila diizinkan$/, /^Primary dan standby, data langsung$/],
+      [/^Replica laporan dan backup$/, /^Sama dengan data identitas$/, /^Salinan data yang sama$/],
+      [/^File arsip$/, /^Sama dengan data identitas$/, /^Ciphertext, dengan data key terbungkus KEK$/],
+      [/^KEK$/, /^KMS wilayah negara itu$/, /^Tidak pernah keluar/],
+      [/^Cadangan KEK$/, /^Wilayah pasangan yang diizinkan$/, /^Snapshot terenkripsi, kunci pembukanya di tempat lain$/],
+      [/^`audit_log`$/, /^Sama dengan data identitas$/, /^Baris akses staf dari negara mana pun$/],
+      [/^Sinyal fraud$/, /^Ketiga negara$/, /^Pseudonim perangkat, jumlah akun, jendela waktu$/],
+    ]);
+    cocok(tabel(putuskan, "| Salah saat | Yang diperiksa |"), [
+      [/^Salah saat$/, /^Yang diperiksa$/, /^Pembanding$/, /^Dibaca dari$/],
+      [/^Daftar izin/, /^Jarak ke pasangan yang diizinkan$/, /^1\.000 km: RTT/, /^Daftar izin di katalog$/],
+      [/^Kunci sinyal/, /^Umur kunci sinyal$/, /^Rotasi tiap 30 hari/, /^KMS dan catatan rotasi$/],
+      [/^Tim Risiko/, /^Jumlah isian di sinyal yang melintas$/, /^Tiga isian/, /^Skema sinyal di katalog$/],
+      [/^KEK satu wilayah/, /^Lama membuka satu arsip di pasangan saat latihan$/, /^RTO wilayah/, /^Catatan latihan SRE$/],
+      [/^Mesin kebijakan/, /^Jumlah lompatan jaringan/, /^0 lompatan di host yang sama/, /^Konfigurasi service$/],
+    ]);
+    const tunda = tabel(putuskan, "| Yang ditunda | Kenapa ditunda |");
+    expect(tunda[0]).toEqual(["Yang ditunda", "Kenapa ditunda", "Muncul lagi di"]);
+    expect(tunda.slice(1).map((r) => r[2])).toEqual(["Belum dijadwalkan", "Belum dijadwalkan", "Belum dijadwalkan", "Belum dijadwalkan", "[[t6-adr-69]]"]);
+    cocok(tunda.slice(1), [
+      [/^Memindahkan akun user/, /PRD v6 tidak memintanya$/], [/^Mencatat akses lewat role pemilik schema$/, /^ADR 43 menulisnya sebagai celah/], [/^Tinjauan kriptografer/, /\[perlu verifikasi\]$/],
+      [/private set intersection/, /^NIST SP 800-188 menyebutnya sebagai alternatif/], [/^Memecah satu negara/, /^Kapasitas satu primary belum diukur$/],
+    ]);
+  });
+
+  test("kata penentu: jumlah kata yang membalik atau membatasi arti sama dengan yang ditinjau, di halaman, banding, dan Rantai", () => {
+    const n = (teks: string) => KATA_KUNCI.map((k) => hitung(` ${teks.toLowerCase().replace(/[^a-z-]+/g, " ")} `, ` ${k} `));
+    expect(n(front + badan)).toEqual(KATA_PENENTU.halaman);
+    expect(n(JSON.stringify(banding))).toEqual(KATA_PENENTU.banding);
+    expect(n(JSON.stringify(rantaiMentah))).toEqual(KATA_PENENTU.rantai);
+  });
+
+  test("baris riset: panjang tiap kutipan, tanggal, dan versi terkunci per baris", () => {
+    const semua = Object.fromEntries(["R6-145", "R6-146", "R6-147", "R6-148", "R6-149"].map((id) => {
+      const r = barisRiset(id);
+      return [id, { kutipan: [...r.matchAll(/"([^"]{12,})"/g)].map((m) => m[1]!.length), tanggal: [...r.matchAll(/\d{4}-\d\d-\d\d|v\d+\.\d+\.\d+/g)].map((m) => m[0]).join(" ") }];
+    }));
+    expect(semua).toEqual(SIDIK_RISET);
   });
 });
 

@@ -111,17 +111,17 @@ Usul graf pusat juga punya harga yang bisa dihitung. File identitas tumbuh 36,5 
 
 Server tiap negara menghitung pseudonim dari pengenal perangkat dengan HMAC, yaitu hash yang memakai kunci. Kunci itu disebut kunci sinyal. Pengenal dan kunci yang sama memberi pseudonim yang sama di tiga negara, jadi jumlah akunnya bisa digabung.
 
-Sesudah satu perangkat ditandai, tiap negara membuka daftar akunnya sendiri lewat back office negaranya (Asumsi desain). Daftar itu tidak dikirim ke negara lain.
+Sesudah satu perangkat ditandai, tiap negara membuka daftar akunnya sendiri lewat back office negaranya (Asumsi desain). Daftar itu dan tabel `sinyal_risiko` ([[t6-fitur-teknis]]) tidak dikirim ke negara lain.
 
 Kenapa hash biasa tidak cukup? NIST menulis bahwa hash tanpa kunci umumnya tidak memberi keamanan, karena semua nilai yang mungkin bisa dicoba satu per satu. Sebagai contoh hash berkunci ia menyebut SHA-256 HMAC dengan kunci acak 256 bit ([NIST SP 800-188](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf), bagian 4.3.1, September 2023, dibuka 2026-12-24, Tidak dijalankan).
 
-Dokumen yang sama menulis batas yang harus dibaca bersama rancangan ini. Kunci yang terlepas bisa membuka identitas di seluruh dataset, dan tidak ada cara memastikan kunci belum terlepas. Karena itu bagian 4.3.2 tidak menyarankan enkripsi atau hash untuk melindungi pengenal langsung. Lingkup dokumen itu dataset pemerintah, bukan sinyal antar server.
+Dokumen yang sama menulis batas yang harus dibaca bersama rancangan ini. Kunci yang terlepas bisa membuka identitas di seluruh dataset, dan tidak ada cara memastikan kunci belum terlepas. Bagian 4.3.2 juga tidak menyarankan enkripsi atau hash untuk melindungi pengenal langsung: enkripsi bisa dibalik, dan nilai asalnya bisa dicoba satu per satu. Lingkup dokumen itu dataset pemerintah, bukan sinyal antar server.
 
 Rekeningo tetap memakai pseudonim dengan dua pagar (Asumsi desain). Pseudonim diperlakukan sebagai data sensitif. Yang dikirim ke negara lain hanya jumlah akun per pseudonim, bukan daftar akunnya. Apakah pseudonim ini tidak bisa dibalik belum bisa dijawab halaman ini [perlu verifikasi]: rancangannya belum ditinjau kriptografer.
 
 **Satu kunci dipakai bersama.** Supaya pseudonimnya cocok, tiga negara memakai kunci sinyal yang sama. KEK yang bocor menyentuh arsip satu negara. Kunci sinyal yang bocor menyentuh pseudonim perangkat di tiga negara, dengan 10.000.000 user terdaftar (Asumsi, [[t6-prd]]).
 
-Kunci sinyal karena itu dirotasi tiap 30 hari (Asumsi desain). Pseudonim dari kunci lama tidak cocok dengan pseudonim dari kunci baru. Jadi rotasi membatasi umur kebocoran, dan ia sekaligus membatasi graf lintas negara ke 30 hari terakhir (Penalaran, Tidak dijalankan). Kejadian 6 menit muat di jendela itu.
+Kunci sinyal karena itu dirotasi tiap 30 hari (Asumsi desain). Pseudonim dari kunci lama tidak cocok dengan pseudonim dari kunci baru. Jadi rotasi membatasi umur kebocoran, dan ia sekaligus membatasi graf lintas negara ke 30 hari terakhir (Penalaran, Tidak dijalankan). Kejadian 6 menit muat di jendela itu, kecuali bila ia melewati saat kunci berganti.
 
 ### Rumah data: daftar izin dan database per negara
 
@@ -161,9 +161,9 @@ Lab itu satu server di satu mesin, bukan wilayah yang hilang. Tetapi ciphertext 
 
 NIST menulis tentang kunci yang membungkus kunci lain di penyimpanan. Kunci itu sebaiknya dicadangkan atau diarsipkan selama isinya mungkin masih dibutuhkan ([NIST SP 800-57 Part 1 Rev. 5](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-57pt1r5.pdf), lampiran B.3.5, Mei 2020, dibuka 2026-12-24, Tidak dijalankan).
 
-Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final yang terbuka saat dibaca.
+Draf awal Rev. 6 terbit 5 Desember 2025. Halaman ini memakai Rev. 5, edisi final terakhir per 2026-12-24.
 
-KEK yang diduga bocor adalah kejadian lain. NIST menulis bahwa semua bahan kunci yang terkena perlu diganti (bagian 8.2.2 dokumen yang sama). Data key yang pernah dibungkus KEK itu ikut diganti, jadi file arsipnya dienkripsi ulang (Penalaran).
+KEK yang diduga bocor adalah kejadian lain. NIST menulis bahwa semua bahan kunci yang terkena perlu diganti (bagian 8.2.2 dokumen yang sama). Data key yang pernah dibungkus KEK itu ikut diganti, jadi file arsipnya dienkripsi ulang. Snapshot lama yang masih memuat KEK itu ikut dibuang (Penalaran).
 
 ADR 57 menulis satu file arsip per bulan, yaitu 12 per tahun untuk satu negara. Dengan satu KEK untuk tiga negara, 3 × 12 = 36 file per tahun (Hitungan atas Asumsi).
 
@@ -187,9 +187,9 @@ Batas harian, tingkat verifikasi, dan jenis transaksi berbeda tiap negara (Asums
 
 Kebijakan sebagai kode menaruh aturan itu di paket berversi. Service bertanya, mesin kebijakan menjawab, dan service yang menegakkan jawabannya. Open Policy Agent (OPA) adalah contoh mesinnya, dan rilis terbarunya v1.23.3, terbit 2026-12-16 ([OPA: rilis](https://github.com/open-policy-agent/opa/releases), dibuka 2026-12-24, Tidak dijalankan).
 
-Tempat mesin itu menentukan harganya. Sebagai satu server di jaringan, ia menjadi service kelima di jalur bayar. Lima service 99,9% berurutan memberi 0,999 dipangkatkan 5 = 99,5%, lawan 99,6% untuk empat ([[t6-fitur-teknis]], Hitungan atas Asumsi).
+Tempat mesin itu menentukan harganya. Sebagai satu server di jaringan, ia menjadi service kelima di jalur bayar. Lima service 99,9% berurutan dengan kegagalan bebas memberi 0,999 dipangkatkan 5 = 99,5%, lawan 99,6% untuk empat ([[t6-fitur-teknis]], Hitungan atas Asumsi).
 
-Dokumentasi OPA menulis bahwa menjalankannya di host yang sama dengan service membantu keputusan cepat dan sangat tersedia. Paket aktif bisa disimpan ke disk, dan OPA mulai dari sana saat server paket tidak terjangkau ([OPA: integrasi](https://www.openpolicyagent.org/docs/integration) dan [OPA: bundles](https://www.openpolicyagent.org/docs/management-bundles), dibuka 2026-12-24, Tidak dijalankan).
+Dokumentasi OPA menulis bahwa menjalankannya di host yang sama dengan service membantu keputusan tetap cepat dan ketersediaannya tinggi. Paket aktif bisa disimpan ke disk, dan OPA mulai dari sana saat server paket tidak terjangkau ([OPA: integrasi](https://www.openpolicyagent.org/docs/integration) dan [OPA: bundles](https://www.openpolicyagent.org/docs/management-bundles), dibuka 2026-12-24, Tidak dijalankan).
 
 ### Yang dikerjakan app
 
