@@ -1,0 +1,27 @@
+{
+  "id": "t6-adr69-inti",
+  "judul": "Dua belas butir ADR 60 dengan angka Tahap 6",
+  "sumber": {
+    "jenis": "asumsi",
+    "teks": "Hitungan atas Asumsi naskah Tahap 6"
+  },
+  "baris": [
+    {
+      "label": "Dibuka",
+      "sub": "dua butir, masing-masing sebagian",
+      "simpul": [
+        { "teks": "Identitas service", "sub": "butir 1, di template dan tanpa mesh penuh", "nada": "good" },
+        { "teks": "Aktif-pasif", "sub": "butir 2, tanpa aktif-aktif", "nada": "good" }
+      ]
+    },
+    {
+      "label": "Ditunda",
+      "sub": "sepuluh butir lain",
+      "simpul": [
+        { "teks": "6 belum terukur", "sub": "alat ukurnya belum menghasilkan angka", "nada": "warn" },
+        { "teks": "4 menunggu", "sub": "tiga tidak diminta PRD v6, satu baru memenuhi satu dari dua syarat" }
+      ]
+    }
+  ],
+  "catatan": "Dua dikerjakan sebagian, enam belum terukur, tiga tidak diminta, dan satu belum terpenuhi: 2 + 6 + 3 + 1 = 12."
+}
