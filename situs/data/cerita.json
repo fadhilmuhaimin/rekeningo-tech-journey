@@ -5369,8 +5369,9 @@
       "prasyarat": [
         "t6-adr-69"
       ],
-      "ada": false,
-      "nomor": "6.12"
+      "ada": true,
+      "nomor": "6.12",
+      "menit": 20
     },
     {
       "id": "T6",
