@@ -1,0 +1,75 @@
+{
+  "judul": "Kapasitas K satu primary: beban Tahap 5 lawan Tahap 6",
+  "opsi": [
+    {
+      "id": "tahap5",
+      "nama": "Tahap 5 · satu primary untuk satu negara",
+      "baris": [
+        [
+          { "id": "beban", "label": "69,4 transaksi uang per detik", "sub": "puncak, 1.000.000 user terdaftar" },
+          { "id": "primary", "label": "Satu primary", "sub": "menerima seluruh 69,4" }
+        ]
+      ]
+    },
+    {
+      "id": "tahap6",
+      "nama": "Tahap 6 · satu primary per negara",
+      "baris": [
+        [
+          { "id": "beban", "label": "694,4 transaksi uang per detik", "sub": "puncak ketiga negara, 10.000.000 user terdaftar" }
+        ],
+        [
+          { "id": "n1", "label": "Negara pertama: 416,7", "sub": "60% beban" },
+          { "id": "n2", "label": "Negara kedua: 173,6", "sub": "25% beban" },
+          { "id": "n3", "label": "Negara ketiga: 104,2", "sub": "15% beban" }
+        ]
+      ],
+      "judulBaris": ["", "Primary tiap negara"]
+    }
+  ],
+  "fitur": [
+    {
+      "label": "K = 50",
+      "sorot": { "tahap5": ["primary"], "tahap6": ["n1", "n2", "n3"] },
+      "catatan": {
+        "tahap5": "69,4 ÷ 50 = 139%: beban Tahap 5 sudah melewati K. Dengan 2 transaksi: 93%, jadi di bawah K (Hitungan atas Asumsi).",
+        "tahap6": "Ketiga primary melewati K: 833%, 347%, dan 208%. Negara pertama dengan 2 transaksi: 556%. Satu primary untuk ketiganya: 1.389% (Hitungan atas Asumsi)."
+      },
+      "nada": { "tahap5": "warn", "tahap6": "warn" }
+    },
+    {
+      "label": "K = 100",
+      "sorot": { "tahap5": ["primary"], "tahap6": ["n1", "n2", "n3"] },
+      "catatan": {
+        "tahap5": "69,4 ÷ 100 = 69%: masih di bawah K (Hitungan atas Asumsi).",
+        "tahap6": "Ketiga primary melewati K: 417%, 174%, dan 104%. Negara pertama dengan 2 transaksi: 278%. Satu primary untuk ketiganya: 694% (Hitungan atas Asumsi)."
+      },
+      "nada": { "tahap6": "warn" }
+    },
+    {
+      "label": "K = 300",
+      "sorot": { "tahap5": ["primary"], "tahap6": ["n1"] },
+      "catatan": {
+        "tahap5": "69,4 ÷ 300 = 23%: masih di bawah K (Hitungan atas Asumsi).",
+        "tahap6": "Hanya negara pertama yang melewati K: 416,7 ÷ 300 = 139%. Dengan 2 transaksi: 93%, jadi di bawah K. Dua negara lain: 58% dan 35%. Satu primary untuk ketiganya: 231% (Hitungan atas Asumsi)."
+      },
+      "nada": { "tahap6": "warn" }
+    },
+    {
+      "label": "K = 500",
+      "sorot": { "tahap5": ["primary"], "tahap6": ["n1"] },
+      "catatan": {
+        "tahap5": "69,4 ÷ 500 = 14%: masih di bawah K (Hitungan atas Asumsi).",
+        "tahap6": "Tidak ada primary yang melewati K. Negara pertama paling dekat: 416,7 ÷ 500 = 83%, atau 56% dengan 2 transaksi. Dua negara lain: 35% dan 21%. Satu primary untuk ketiganya: 139% (Hitungan atas Asumsi)."
+      }
+    },
+    {
+      "label": "K = 1.000",
+      "sorot": { "tahap5": ["primary"], "tahap6": ["n1"] },
+      "catatan": {
+        "tahap5": "69,4 ÷ 1.000 = 7%: masih di bawah K (Hitungan atas Asumsi).",
+        "tahap6": "Tidak ada primary yang melewati K. Negara pertama paling dekat: 416,7 ÷ 1.000 = 42%, atau 28% dengan 2 transaksi. Dua negara lain: 17% dan 10%. Satu primary untuk ketiganya: 69% (Hitungan atas Asumsi)."
+      }
+    }
+  ]
+}

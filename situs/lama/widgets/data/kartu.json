@@ -4752,6 +4752,38 @@
   "jawab": "Itu satu service pemantau video milik satu tim, dengan frame yang berpindah lewat penyimpanan dan orkestrasi yang ditagih per perpindahan status. Skor Rekeningo mengirim 620,14 byte per transaksi di lab. Penulisnya juga menulis bahwa pilihannya dibuat kasus per kasus."
  },
  {
+  "id": "t6-adr-69-1",
+  "halaman": "t6-adr-69",
+  "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
+  "url": "tahap-6/sengaja-belum/",
+  "tanya": "PRD v6 meminta multi-region, dan ADR 64 memasangnya. Kenapa butir 2 tetap ada di daftar tunda?",
+  "jawab": "ADR 64 memasang aktif-pasif: satu wilayah menerima tulis, dan pasangannya menunggu sampai failover. Yang tersisa adalah aktif-aktif, dan PRD v6 menulisnya di luar lingkup. Pemicunya baru: PRD meminta RTO wilayah yang lebih pendek daripada waktu latihan failover terbaik."
+ },
+ {
+  "id": "t6-adr-69-2",
+  "halaman": "t6-adr-69",
+  "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
+  "url": "tahap-6/sengaja-belum/",
+  "tanya": "Merchant besar memakai 35% batas satu akun pada jarak 1.000 km. Kenapa aktif-aktif tidak menurunkan angka itu?",
+  "jawab": "Dua wilayah yang sama-sama menerima tulis harus sepakat dulu atas urutan tulisan ke akun yang sama. Tiap commit tetap menunggu paling sedikit satu RTT, yaitu 10 ms. Batasnya tetap 1 ÷ 0,01 = 100 per detik, dan 34,7 ÷ 100 = 35%. Itu Hitungan atas Asumsi, dan rumusnya Penalaran [perlu verifikasi]."
+ },
+ {
+  "id": "t6-adr-69-3",
+  "halaman": "t6-adr-69",
+  "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
+  "url": "tahap-6/sengaja-belum/",
+  "tanya": "Kenapa rotasi sertifikat tidak menjadi butir ke-13?",
+  "jawab": "Butir tunda menunggu pemicu yang mungkin tidak pernah datang. Sertifikat punya tanggal habis, jadi pemicunya pasti datang, dan akibatnya panggilan ke ledger gagal di handshake. Karena itu rotasi ditulis sebagai pekerjaan terbuka tim Platform."
+ },
+ {
+  "id": "t6-adr-69-4",
+  "halaman": "t6-adr-69",
+  "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
+  "url": "tahap-6/sengaja-belum/",
+  "tanya": "Opsi A memasang database terpisah per service di tiga negara. Berapa server PostgreSQL yang dirawat, dan kenapa itu batas bawah?",
+  "jawab": "6 service × 3 negara × 3 server = 54, lawan 9 sekarang. Tiga server berarti satu primary dan dua standby sinkron seperti di ADR 64. Itu batas bawah karena service baru Tahap 6 dan replica laporan tidak dihitung (Hitungan atas Asumsi)."
+ },
+ {
   "id": "t6-penutup-1",
   "halaman": "t6-penutup",
   "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
