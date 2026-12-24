@@ -133,7 +133,7 @@ Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah y
 
 7. **Jarak ke wilayah pasangan menentukan tunggu paling sedikit di tiap commit, dan batas satu akun panas.** Di [[t6-m55]] satu merchant besar menerima 34,7 jurnal per detik. Itu 35% dari batas satu akun pada 1.000 km, dan 104% pada 3.000 km (Hitungan atas Asumsi). Keputusannya ADR 64.
 
-   *Dipersempit:* naskah menulis jarak menentukan latensi tulis. Halaman asalnya hanya menulis batas bawah fisiknya, 10 ms pada 1.000 km. Batas satu akun adalah penalaran [perlu verifikasi].
+   *Dipersempit:* naskah menulis jarak menentukan latensi tulis. Halaman asalnya hanya menulis batas bawah fisiknya, 10 ms pada 1.000 km. Batas satu akun disimpulkan dari dokumentasi dan belum diukur [perlu verifikasi].
 
 8. **RPO nol dibayar dengan RTT di tiap commit, dan hanya terjaga bila wilayah pasangan wajib ikut menjawab.** RTT adalah waktu satu pesan pergi dan pulang antar wilayah. Di M55 wilayah utama tidak terjangkau 47 menit, dan sekitar 63 transaksi yang sudah dijawab sukses tidak ada di pasangannya (Ilustrasi).
 
@@ -145,7 +145,7 @@ Daftar ini ditulis dari halaman asalnya. *Dipersempit* menandai kalimat naskah y
 
    *Batas:* di antara kedua jurnal uangnya sedang di jalan. Jawaban yang tidak datang diulang dengan referensi yang sama, dan tukar yang hasilnya 0 unit ditolak lebih dulu (Asumsi desain, Tidak dijalankan).
 
-10. **Data dan kunci enkripsinya tinggal di wilayah negaranya, dan yang melintas hanya jumlah akun per pseudonim.** Di [[t6-residensi]] transfer kecil masuk ke 38 akun di empat perangkat. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam (Ilustrasi). Keputusannya ADR 66.
+10. **Data dan kunci enkripsinya tinggal di wilayah negaranya, dan yang melintas hanya jumlah akun per pseudonim.** Di [[t6-residensi]] transfer kecil masuk ke 38 akun di empat perangkat. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam (Ilustrasi). Pseudonim adalah pengenal pengganti untuk satu perangkat. Keputusannya ADR 66.
 
     *Dipersempit:* wilayah pasangan yang diizinkan ikut menyimpan salinan data dan cadangan kunci yang terenkripsi. Kunci pembuat pseudonim dipakai tiga negara, dan apakah pseudonimnya tidak bisa dibalik [perlu verifikasi].
 
