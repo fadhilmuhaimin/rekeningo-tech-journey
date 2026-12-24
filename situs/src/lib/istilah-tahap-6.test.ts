@@ -130,15 +130,6 @@ describe("istilah Tahap 6: mutasi (penjaga harus gagal karena sebab yang diuji)"
     gagal(c, /chaos-testing: catatan sumber 1 tanpa tanggal akses/);
   });
 
-  test("batas 120 baris RISET berlaku untuk riset awal: baris awal tambahan ditolak, baris R6-1nn milik PR halaman tidak dihitung", () => {
-    const awal = salin();
-    awal.risetT6 += Array.from({ length: 60 }, (_, i) => `\n- baris riset awal tambahan ${i}`).join("");
-    expect(periksaIstilahT6(awal)).toContain("RISET-TAHAP-6 lebih dari 120 baris riset awal");
-    const perHalaman = salin();
-    perHalaman.risetT6 += Array.from({ length: 60 }, (_, i) => `\n| R6-1${String(i + 30).padStart(2, "0")} | baris halaman |`).join("");
-    expect(periksaIstilahT6(perHalaman).filter((x) => x.includes("120 baris"))).toEqual([]);
-  });
-
   test("baris riset baru dihapus, digandakan, atau tanggalnya diubah", () => {
     const a = salin();
     a.risetT6 = a.risetT6.split("\n").filter((l) => !l.startsWith("| R6-172 |")).join("\n");
@@ -150,6 +141,18 @@ describe("istilah Tahap 6: mutasi (penjaga harus gagal karena sebab yang diuji)"
     c.riset["R6-171"] = c.riset["R6-171"]!.replaceAll("dibuka 2026-11-06", "dibuka 2026-10-25");
     c.risetT6 = c.risetT6.replace(/R6-171 \|[^\n]+/, (x) => x.replaceAll("dibuka 2026-11-06", "dibuka 2026-10-25"));
     gagal(c, /R6-171: baris riset punya 0 tanggal akses/);
+  });
+
+  test("batas 120 baris riset: baris halaman R6-110 sampai R6-169 tidak dihitung, baris lain dihitung", () => {
+    const a = salin();
+    a.risetT6 += Array.from({ length: 60 }, (_, i) => `\n| R6-${110 + i} | baris halaman |`).join("");
+    expect(periksaIstilahT6(a)).toEqual([]);
+    const b = salin();
+    b.risetT6 += "\n- catatan".repeat(60);
+    gagal(b, /lebih dari 120 baris di luar baris halaman/);
+    const c = salin();
+    c.risetT6 += "\n| R6-20 | bukan baris halaman |".repeat(60);
+    gagal(c, /lebih dari 120 baris di luar baris halaman/);
   });
 
   test("ID riset tampil di teks halaman istilah, kata Anda, label turunan tanpa label", () => {
