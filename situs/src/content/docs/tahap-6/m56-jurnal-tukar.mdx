@@ -1,0 +1,83 @@
+---
+title: "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65"
+description: Minggu 15. Satu jurnal memuat rupiah dan uang negara kedua, jadi aturan jumlah nol dimatikan dan selisihnya tidak punya akun. ADR 65 memberi tiap mata uang ledger sendiri dan menulis tukar sebagai dua jurnal terhubung.
+---
+import Blok from "../../../components/Blok.astro";
+import Rantai from "../../../components/Rantai.astro";
+import Snippet from "../../../components/Snippet.astro";
+import WidgetLama from "../../../components/WidgetLama.astro";
+import SkripLama from "../../../components/SkripLama.astro";
+import intiDiagram from "../../../../data/diagram/t6-m56-inti.json";
+
+<p class="meta">Baca 17 menit · coba 3 menit · Prasyarat: [[t6-m55]], [[t2-ledger]] · Jalur inti</p>
+
+<Blok nama="Mulai" buka>
+
+## Inti
+
+Jumlah nol hanya berarti dalam satu mata uang, jadi tukar ditulis sebagai dua jurnal.
+
+<Rantai data={intiDiagram} ringkas />
+
+Tukar mengubah satu mata uang menjadi mata uang lain dengan kurs, yaitu harga satu mata uang dalam mata uang lain. Versi pertama menaruh keduanya di satu jurnal, dan aturan jumlah nol dimatikan untuk jurnal itu (Ilustrasi).
+
+ADR 65 menulis satu jurnal di ledger rupiah dan satu di ledger negara kedua. Keduanya terhubung lewat referensi yang sama dan akun likuiditas, yaitu akun milik pihak yang menyediakan kedua mata uang. Selisih punya akun sendiri (Asumsi desain, Tidak dijalankan).
+
+### Gejala
+
+Minggu 15.
+
+</Blok>
+
+<Blok nama="Coba" buka>
+
+a
+
+</Blok>
+
+<Blok nama="Paham">
+
+a
+
+</Blok>
+
+<Blok nama="Putuskan">
+
+a
+
+</Blok>
+
+<Blok nama="Kunci">
+
+### Cek diri
+
+**1.** Satu?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+a
+
+</details>
+
+**2.** Dua?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+a
+
+</details>
+
+**3.** Tiga?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+a
+
+</details>
+
+</Blok>
+
+<SkripLama daftar={["banding"]} />

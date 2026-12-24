@@ -5244,9 +5244,9 @@
         "t6-m55",
         "t2-ledger"
       ],
-      "menit": 20,
-      "ada": false,
-      "nomor": "6.7"
+      "ada": true,
+      "nomor": "6.7",
+      "menit": 20
     },
     {
       "id": "t6-residensi",
