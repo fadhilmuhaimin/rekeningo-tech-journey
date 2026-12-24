@@ -25,25 +25,231 @@ ADR 65 menulis satu jurnal di ledger rupiah dan satu di ledger negara kedua. Ked
 
 ### Gejala
 
-Minggu 15.
+Minggu 15. Budi mengirim Rp100.000 ke Citra, yang kini memakai Rekeningo di negara kedua. Citra menerima 9,66 satuan uang negara itu.
+
+Tim Wilayah menulis tukar itu sebagai satu jurnal dengan empat posting. Aturan jumlah nol menolaknya, jadi mereka mengecualikan jurnal tukar dari aturan itu.
+
+Seminggu kemudian Pak Hadi memeriksa ledger. Ia menemukan 8.213 jurnal tukar yang jumlah postingnya bukan nol, rata-rata Rp19. Tidak ada akun yang memegang selisihnya.
+
+*Angka cerita (Ilustrasi):* minggu, Rp100.000, 9,66 satuan, 8.213 jurnal, dan Rp19 berasal dari naskah, bukan dari rekaman. Arti Ilustrasi, Asumsi, Rekaman lab, dan Tidak dijalankan ada di [Label sumber](/cara-pakai/#label-sumber).
+
+<details class="question">
+<summary>Sudah tahu? Cek 3 pertanyaan</summary>
+
+1. Satu jurnal memuat rupiah dan uang negara kedua, dan jumlah semua postingnya 0. Kenapa itu belum membuktikan jurnalnya seimbang?
+2. Satu tukar membulatkan dua kali. Ke arah mana masing-masing dibulatkan, dan ke akun mana sisanya?
+3. Jurnal di ledger rupiah sudah tersimpan, dan jawaban dari negara kedua tidak pernah datang. Apa yang dikerjakan berikutnya?
+
+Yakin dengan ketiganya? Lompat ke [[t6-residensi]].
+
+</details>
 
 </Blok>
 
-<Blok nama="Coba" buka>
+<Blok nama="Coba" buka aman="Kalau berhenti di sini, kamu sudah membandingkan satu jurnal dua mata uang dengan dua jurnal terhubung pada tiga kejadian yang sama.">
 
-a
+Tebak dulu satu angka. Lalu pilih kejadian di widget dan lihat simpul mana yang memegangnya di versi pertama dan di ADR 65.
+
+Kurs cerita adalah Rp10.350 untuk 1 satuan uang negara kedua (Ilustrasi). Unit terkecil, atau minor unit, adalah satuan paling kecil yang bisa disimpan. Uang negara kedua memakai dua desimal, jadi 9,66 satuan disimpan sebagai 966 unit (Asumsi desain).
+
+*Dua label turunan:* Hitungan atas Ilustrasi berarti hasil rumus dari angka cerita yang tertulis di halaman ini. Penalaran berarti kesimpulan dari kalimat yang sudah tertulis, tanpa menjalankan apa pun.
+
+<details class="question">
+<summary>Tebak dulu: tim mengganti hitungannya dengan pustaka yang menyimpan 31 digit di belakang koma, dan ledger negara kedua tetap menyimpan dua desimal. Untuk Rp100.000 pada kurs 10.350, sisanya menjadi Rp0, kurang dari Rp1, atau tetap Rp19?</summary>
+
+Tetap Rp19. Hasil bagi 100.000 ÷ 10.350 lebih teliti di pustaka itu, tetapi ledger negara kedua tetap menyimpan 966 unit. Nilainya 966 × 10.350 ÷ 100 = Rp99.981, jadi sisanya 100.000 − 99.981 = Rp19 (Hitungan atas Ilustrasi).
+
+</details>
+
+<WidgetLama nama="banding" src="data/t6-m56-banding.json" />
+
+**Ubah satu hal:** pindah dari Kurs berubah ke Tukar separuh jalan. Simpul yang tersorot berpindah, dan kali ini ADR 65 yang mendapat tanda peringatan.
+
+<noscript>
+<p>Tanpa JavaScript widget perbandingan tidak tampil. Kurs berubah: versi pertama tidak menyimpan kurs, jadi pemeriksaan ulang pada kurs 10.400 menilai 966 unit sebagai Rp100.464, bukan Rp99.981. ADR 65 memakai kurs yang tersimpan di kedua jurnal.</p>
+<p>Pembulatan: di versi pertama sisi rupiah berjumlah −19 tanpa akun. Di ADR 65, Rp19 masuk akun selisih pembulatan, dan jumlahnya 0. Tukar separuh jalan: satu jurnal di satu database tidak mengenalnya. ADR 65 mengenalnya, dan langkah kedua diulang dengan referensi yang sama (Hitungan atas Ilustrasi dan Asumsi desain, Tidak dijalankan).</p>
+</noscript>
 
 </Blok>
 
 <Blok nama="Paham">
 
-a
+### Kenapa ini ada
+
+PRD v6 menulis transfer antar negara dengan kurs yang disimpan sebagai fitur P0. Pak Hadi menambah syarat: "Saya menandatangani laporan per mata uang. Selisih pembulatan harus punya akun, dan tidak boleh ada saldo yang berubah tanpa kejadian." ([[t6-prd]]).
+
+Ledger Tahap 2 dibuat saat Rekeningo hanya mengenal rupiah. Kolom `jumlah` di tabel `posting` adalah bilangan bulat, dan mata uangnya hanya tertulis di komentar:
+
+<Snippet file="labs/b3-ledger/schema.sql" lines="65:65" lang="sql" title="Kode lab Tahap 2: labs/b3-ledger/schema.sql (kolom jumlah di tabel posting)" />
+
+### Yang dikira
+
+Dugaan pertama tim adalah pembulatan kurs. Mereka mengusulkan menambah desimal, atau memakai pustaka decimal 31 digit (Ilustrasi).
+
+**Digit tambahan tidak menghabiskan sisa.** Hasil 100.000 ÷ 10.350 = 9,66183574… tidak pernah berhenti. Bentuk sederhananya 2.000 ÷ 207 dengan 207 = 3² × 23, padahal pecahan desimal hanya berhenti bila penyebutnya tinggal berfaktor 2 dan 5. Berapa pun digitnya, ledger negara kedua menyimpan 966 unit (Hitungan atas Ilustrasi).
+
+**Pustaka decimal juga membulatkan.** Di shopspring/decimal v1.6.0 untuk Go, `Div` membulatkan hasil yang tidak habis dibagi ke 16 angka di belakang koma. Angka itu bawaan `DivisionPrecision`, dan `DivRound` memilih presisi tiap panggilan ([decimal.go](https://github.com/shopspring/decimal/blob/v1.6.0/decimal.go), dibuka 2026-12-24, Tidak dijalankan). Angka 31 digit berasal dari cerita, bukan dari pustaka ini.
+
+**Desimal tambahan di ledger memindahkan sisanya.** Bila ledger menyimpan lima desimal, Citra memegang 9,66183 satuan. Bila bank di negara itu hanya membayar dua desimal (Ilustrasi), 0,00183 satuan tidak bisa ditarik. Sisa itu tetap butuh akun, kali ini dalam uang negara kedua.
+
+### Yang sebenarnya
+
+**Aturan jumlah nol berlaku per mata uang.** Cerita hanya menulis empat posting dan rata-rata Rp19. Tabel ini adalah contoh penulis yang cocok dengan keduanya (Ilustrasi). Tandanya mengikuti [[t2-ledger]]: positif masuk ke buku, negatif keluar.
+
+| Buku di jurnal versi pertama | Rupiah | Negara kedua (unit terkecil) |
+|---|---|---|
+| Budi | −100.000 | |
+| Akun likuiditas rupiah | +99.981 | |
+| Akun likuiditas negara kedua | | −966 |
+| Citra | | +966 |
+| Jumlah | −19 | 0 |
+
+Posting likuiditas rupiah dihitung dari uang yang Citra terima, yaitu 966 × 10.350 ÷ 100 = 99.981. Budi membayar 100.000, jadi sisi rupiah kurang 19 dan tidak ada buku yang mencatatnya.
+
+**Database menolak jurnal itu dengan benar.** Aturan di lab Tahap 2 menjumlahkan kolom `jumlah` semua posting satu jurnal, tanpa melihat mata uang. Keempat angka di tabel berjumlah −100.000 + 99.981 − 966 + 966 = −19, jadi aturan itu akan menolaknya (Penalaran, Tidak dijalankan):
+
+<Snippet file="labs/b3-ledger/schema.sql" lines="87:88" lang="sql" title="Kode lab Tahap 2: labs/b3-ledger/schema.sql (aturan jurnal seimbang)" />
+
+Penolakan yang direkam di lab adalah top-up yang salah ketik, bukan tukar. Pesannya menyebut jumlah yang bukan nol:
+
+<Snippet file="labs/b3-ledger/output/invarian.txt" lines="20:23" title="Rekaman lab Tahap 2: labs/b3-ledger/output/invarian.txt, bagian A (jurnal tidak seimbang ditolak saat COMMIT)" />
+
+Dengan pengecualian, database tidak lagi memeriksa jurnal tukar. Kesalahan yang lebih besar dari Rp19 juga akan lolos (Penalaran, Tidak dijalankan).
+
+**Menghidupkan aturan lama belum cukup.** Ambil tiga posting: −100.000 rupiah, +99.034 rupiah, dan +966 unit negara kedua. Jumlahnya 0, padahal sisi rupiah −966 dan sisi negara kedua +966 (Hitungan atas Ilustrasi). Satu jurnal dengan dua mata uang bisa berjumlah nol dan tetap salah di keduanya.
+
+**Tukar adalah dua jurnal.** Dokumentasi TigerBeetle, database untuk transaksi finansial, menaruh mata uang berbeda di ledger berbeda, dan tidak mengizinkan transfer antar ledger berbeda. Satu tukar memakai dua transfer dan empat akun, dan kedua akun likuiditas milik penyedia likuiditas, misalnya bank ([Currency Exchange](https://docs.tigerbeetle.com/coding/recipes/currency-exchange/), dibuka 2026-12-24, Tidak dijalankan).
+
+Halaman itu juga menyarankan spread, yaitu biaya yang diambil penyedia, dicatat sebagai transfer terpisah. Alasannya, kurs dan spread saat tukar terjadi tetap terbaca. Bila spread digabung ke kurs, keduanya tidak bisa dipisahkan lagi.
+
+**Di sini kedua ledger ada di dua database.** Di TigerBeetle kedua transfer ditautkan dalam satu request, jadi keduanya berhasil atau keduanya gagal ([Linked Events](https://docs.tigerbeetle.com/coding/linked-events/), dibuka 2026-12-24, Tidak dijalankan). ADR 65 menaruh tiap ledger di database negara pemiliknya. Satu transaction PostgreSQL biasa tidak membungkus keduanya.
+
+PostgreSQL punya `PREPARE TRANSACTION` untuk transaction lintas database, tetapi dokumentasinya menulis perintah itu tidak dimaksudkan untuk dipakai aplikasi. Transaction yang sudah disiapkan juga terus memegang lock-nya ([PostgreSQL 17: PREPARE TRANSACTION](https://www.postgresql.org/docs/17/sql-prepare-transaction.html), dibuka 2026-12-24, Tidak dijalankan).
+
+ADR 65 memakai saga, yaitu rangkaian transaction lokal yang dibatalkan dengan kompensasi bila satu langkah gagal. Sumbernya juga menulis dua kekurangan: tidak ada rollback otomatis, dan saga yang berjalan bersamaan tidak terisolasi ([microservices.io: Saga](https://microservices.io/patterns/data/saga.html), dibuka 2026-12-24).
+
+**Saldo tidak dinormalkan ke satu mata uang.** Saldo Citra 966 unit bernilai Rp99.981 pada kurs 10.350 dan Rp100.464 pada kurs 10.400 (Ilustrasi). Bila saldonya disimpan dalam rupiah, ia naik Rp483 tanpa satu pun jurnal. Dokumentasi TigerBeetle menulis normalisasi di aplikasi sebaiknya dihindari karena kurs berubah. Syarat Pak Hadi juga melarangnya.
+
+**Selisih kecil tetap butuh akun.** Seminggu itu selisihnya sekitar 8.213 × 19 = Rp156.047, karena Rp19 sudah rata-rata yang dibulatkan (Hitungan atas Ilustrasi). Pak Hadi tidak mempersoalkan besarnya, tetapi ia tidak punya akun untuk ditunjuk.
+
+Dokumentasi TigerBeetle menyarankan aplikasi membulatkan demi akun likuiditas bila kurs tidak presisi. Halaman itu tidak menulis akun khusus untuk sisanya. Akun selisih pembulatan adalah pilihan Rekeningo (Asumsi desain).
+
+Di skema ledger, akun likuiditas dan akun selisih pembulatan adalah baris di tabel `buku`. Tahap 2 sudah punya jenis buku `selisih`, tetapi isinya lawan perubahan saldo Tahap 1 yang tidak punya baris. Karena itu akun baru ini butuh jenis sendiri (Asumsi desain).
+
+### Cara kerjanya
+
+Tukar Rp100.000 yang sama ditulis ulang menurut ADR 65 (Hitungan atas Ilustrasi, Tidak dijalankan):
+
+| Jurnal | Database | Posting | Jumlah |
+|---|---|---|---|
+| Asal, ledger rupiah | Negara pertama | Budi −100.000; akun likuiditas +99.981; akun selisih pembulatan +19 | 0 |
+| Tujuan, ledger negara kedua | Negara kedua | Akun likuiditas −966; Citra +966 | 0 |
+
+**Pembulatannya tiga langkah, semuanya bilangan bulat.**
+
+1. Jumlah tujuan dibulatkan ke bawah: 100.000 × 100 ÷ 10.350 = 966,18… menjadi 966 unit.
+2. Nilai baliknya dihitung dari 966 unit itu: 966 × 10.350 ÷ 100 = 99.981 rupiah.
+3. Sisanya 100.000 − 99.981 = 19 rupiah, dan masuk akun selisih pembulatan.
+
+Nilai balik tidak selalu bulat. Rp50.000 memberi 483 unit, dan 483 × 10.350 ÷ 100 = 49.990,5. Rupiah di ledger tidak punya setengah, jadi nilai itu dibulatkan ke atas menjadi 49.991 dan sisanya Rp9. Kedua arah itu menguntungkan akun likuiditas.
+
+Sisa satu tukar selalu di bawah nilai satu unit terkecil, yaitu 10.350 ÷ 100 = Rp103,5 pada kurs ini (Hitungan atas Ilustrasi). Sisa yang lebih besar berarti ada yang salah hitung.
+
+**Saga-nya lima langkah (Asumsi desain, Tidak dijalankan).**
+
+1. Permintaan Budi datang dengan Idempotency-Key ([[t2-idempotency]]). Server menyimpan nomor tukar, versi kurs, kedua jumlah, dan statusnya.
+2. Jurnal asal tercatat di ledger rupiah dengan referensi `tukar:<nomor>`. Saldo Budi diperiksa di transaction yang sama, dan perintah untuk negara kedua masuk outbox ([[t3-outbox]]).
+3. Worker mengirim perintah itu ke negara kedua dengan referensi yang sama.
+4. Ledger negara kedua mencatat jurnal tujuan. Perintah yang datang dua kali ditahan referensi unik, dan jawabannya tetap sukses.
+5. Status menjadi selesai. Bila negara kedua menolak dengan pasti, misalnya akun Citra dibekukan, admin membalik jurnal asal dengan alasan tertulis, seperti di ADR 54.
+
+Penahan di langkah 4 sudah direkam di Tahap 5 untuk angsuran, di satu database ([[t5-batch]]). Referensi unik di `jurnal` tidak punya umur, berbeda dari Idempotency-Key:
+
+<Snippet file="labs/t5-cicilan/output/crash.txt" lines="81:81" title="Rekaman lab Tahap 5: labs/t5-cicilan/output/crash.txt, bagian C (referensi yang sama ditolak database)" />
+
+**Di antara langkah 2 dan 4, uangnya sedang di jalan.** Kedua ledger tetap berjumlah nol, tetapi Citra belum menerima apa pun. Jawaban yang tidak datang bukan penolakan. Jurnal tujuan bisa saja sudah tercatat, jadi perintahnya dikirim ulang, bukan dibalik (Penalaran, Tidak dijalankan).
+
+**Di app.** App menyimpan jumlah sebagai `int` dalam unit terkecil, bersama kode mata uang dan eksponennya. Eksponen adalah banyaknya desimal: rupiah 0 dan uang negara kedua 2 (Asumsi desain). Server yang menghitung tukar, dan app menampilkan kurs, jumlah yang diterima, dan status diproses sampai tukar selesai.
+
+Dokumentasi Dart menulis `int` bawaan sebagai bilangan bulat 64-bit. Bila dikompilasi ke JavaScript, nilainya terbatas pada yang bisa diwakili `double` dengan tepat ([Dart: int](https://api.dart.dev/stable/dart-core/int-class.html), dibuka 2026-12-24, Tidak dijalankan).
+
+**Di batas pihak luar.** Tidak semua pihak menulis rupiah tanpa desimal. Dokumentasi Stripe, sebuah payment gateway, memperlakukan mata uang sebagai dua desimal kecuali disebut lain. Rupiah tidak ada di daftar tanpa desimalnya ([Currencies](https://docs.stripe.com/currencies), dibuka 2026-12-24, Tidak dijalankan).
+
+Di bentuk itu Rp100.000 dikirim sebagai 10.000.000. Mengirim 100.000 berarti Rp1.000, seratus kali terlalu kecil (Hitungan atas Ilustrasi).
+
+### Yang tidak direkam
+
+- Tukar, kurs, akun likuiditas, dan akun selisih pembulatan tidak ada di `labs/b3-ledger` atau `labs/api-t5`. Semua angka tukar di halaman ini adalah Ilustrasi atau Hitungan atas Ilustrasi.
+- Repo ini tidak punya dua database negara, jadi saga dan keadaan separuh jalan Tidak dijalankan.
+- Rekaman jurnal yang ditolak dan referensi unik berasal dari satu database dengan satu mata uang.
 
 </Blok>
 
 <Blok nama="Putuskan">
 
-a
+### ADR 65: ledger per mata uang, tukar sebagai dua jurnal terhubung
+
+**Kebutuhan.** M56 menunjukkan 8.213 jurnal tukar yang lolos karena aturan jumlah nol dimatikan, dengan selisih tanpa akun. PRD v6 menulis target 0 jurnal dengan jumlah posting bukan nol per mata uang ([[t6-prd]]). Jumlah tukar per detik belum ditulis di PRD, jadi beban bukan alasan keputusan ini.
+
+**Status:** diterima sesudah M56, minggu 15 Tahap 6. Tahap ini tanpa lab, jadi bukti tiap opsi berlabel Tidak dijalankan atau Hitungan.
+
+| | A. Semua saldo dalam satu mata uang | B. Satu ledger global | C. Pustaka decimal | D. TigerBeetle | E. Ledger per mata uang, dua jurnal |
+|---|---|---|---|---|---|
+| Cara kerja | Semua saldo disimpan dalam rupiah, dan app mengubahnya ke uang tiap user | Satu tabel posting dengan kolom mata uang, dan aturan jumlah nol per mata uang di tiap jurnal | Jumlah dan kurs dihitung dan disimpan sebagai decimal, dan jurnalnya tetap satu | Database khusus ledger: satu ledger per mata uang, dan dua transfer ditautkan | Satu ledger per mata uang di database negaranya. Tukar adalah dua jurnal yang dihubungkan saga |
+| Kelebihan | Satu ledger, dan aturan jumlah nol tidak berubah | Satu transaction membungkus seluruh tukar, jadi tidak ada separuh jalan | Hitungan kurs tidak ditulis tangan | Kedua transfer berhasil atau gagal bersama | Tiap ledger tetap memakai aturan Tahap 2, dan data negara kedua tidak pindah |
+| Kekurangan | Saldo Citra naik Rp483 saat kurs bergerak ke 10.400, tanpa jurnal | Saldo semua negara ada di satu database, padahal PRD v6 memisahkannya. Negara yang jauh menunggu RTT di tiap commit | Pembagian tetap membulatkan, dan sisanya tetap tanpa akun | Satu cluster untuk dua negara mengulang masalah opsi B, dan dua cluster tetap butuh saga | Ada keadaan separuh jalan yang harus dipantau, dan kompensasinya menunggu admin |
+| Biaya operasional | Tim Keuangan menjelaskan saldo yang bergerak tiap kurs berubah | Satu database menanggung 694,4 transaksi uang per detik di puncak, atau 463,0 bila tiap user aktif bertransaksi 2 kali ([[t6-fitur-teknis]]) | Satu dependency, dan aturan presisi yang sama di semua service | Satu database baru yang dijalankan, dipantau, dan dicadangkan | Worker, alert untuk tukar yang tertahan, dan saldo likuiditas di tiap ledger |
+| Bukti | Hitungan atas Ilustrasi | Hitungan atas Asumsi: RTT 10 ms pada 1.000 km. Kapasitasnya belum terukur | Dibaca ke `decimal.go` v1.6.0, Tidak dijalankan | Tidak dijalankan: butir 9 ADR 60 belum terukur ([[t5-adr-60]]) | Rekaman lab Tahap 2 dan 5 untuk aturan jumlah nol dan referensi unik. Saga Tidak dijalankan |
+
+**Keputusan: opsi E.** Sembilan aturan:
+
+1. Tiap mata uang punya ledger sendiri di database negara pemiliknya. Pembagian database per negara dibahas di [[t6-residensi]].
+2. Jumlah disimpan sebagai bilangan bulat dalam unit terkecil. Tiap buku membawa kode mata uang dan eksponen (rupiah 0, Asumsi desain). Bentuk lain hanya dipakai di batas pihak luar, lewat satu fungsi konversi.
+3. Satu jurnal hanya memuat buku dengan satu mata uang. Aturan jumlah nol berlaku untuk semua jurnal, dan pengecualian untuk tukar dihapus.
+4. Tukar adalah dua jurnal, satu di tiap ledger, lewat dua akun likuiditas dengan pemilik yang sama. Cerita tidak menyebut siapa pemiliknya.
+5. Kurs disimpan sebagai pembilang dan penyebut bilangan bulat, misalnya 10.350 rupiah per 100 unit, dengan waktu berlaku dan sumbernya. Baris kurs tidak diubah, dan kedua jurnal menyebut versi kurs yang sama.
+6. Jumlah tujuan dibulatkan ke bawah, dan nilai baliknya ke atas. Sisanya masuk akun selisih pembulatan di ledger asal. Bila sisanya 0, posting itu tidak ditulis.
+7. Spread adalah posting terpisah di jurnal asal, bukan kurs yang digeser.
+8. Kedua jurnal membawa referensi `tukar:<nomor>` yang unik dan tidak kedaluwarsa, pola ADR 54 ([[t5-batch]]). Jawaban yang tidak datang diulang dengan referensi yang sama. Hanya penolakan yang pasti yang dikompensasi dengan jurnal pembalik, dan seperti di ADR 54 admin yang membuatnya.
+9. Tidak ada saldo yang dinormalkan ke satu mata uang. Angka gabungan hanya untuk dilihat, dengan kurs dan waktunya, dan tidak masuk laporan yang Pak Hadi tanda tangani.
+
+**Kenapa E, bukan A, B, C, atau D.**
+
+- **A ditolak** karena saldo bergerak tanpa kejadian, dan syarat Pak Hadi melarangnya.
+- **B ditolak** karena bertentangan dengan data per negara, bukan karena salah secara akuntansi. Bila semua saldo boleh tinggal di satu database, B lebih sederhana daripada E (Penalaran).
+- **C ditolak** karena menjawab pertanyaan lain. Pustaka itu mengatur presisi hitungan, dan M56 butuh akun untuk sisa dan aturan jumlah nol per mata uang.
+- **D belum** karena pemicunya di [[t5-adr-60]] belum terpenuhi. Dokumentasinya dipakai sebagai pola dan databasenya tidak dipasang.
+
+**Kasus industri: Square.** Łukasz Strzałkowski menulis pada 16 Oktober 2019 tentang Books, database akuntansi double-entry di Square. Tiap transaksi di sana "must balance to 0", dan kesalahan dikoreksi dengan entri baru, bukan UPDATE. Database lama mereka dipecah ke beberapa shard, dan transaction antar shard akhirnya harus ditangani. Books memakai Google Cloud Spanner, satu database SQL terdistribusi ([Square: Books](https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/), dibuka 2026-12-24).
+
+Batasnya: tulisan itu dibuat karyawan tentang sistemnya sendiri, dan kata "currency" tidak muncul di teksnya. Jadi kasus ini mendukung aturan jumlah nol dan koreksi dengan entri baru. Pilihan databasenya justru lebih dekat ke opsi B.
+
+**Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:
+
+1. Akun likuiditas negara kedua kosong, dan tukar tertahan di tengah. Pencegahannya: saldo likuiditas diperiksa sebelum jurnal asal ditulis, dan alert menyala sebelum habis (Asumsi desain).
+2. Jawaban yang tidak datang dibaca sebagai penolakan. Jurnal asal dibalik padahal Citra sudah menerima uangnya, jadi uang itu ada di dua tempat. Pencegahannya aturan 8.
+3. Satu integrasi mengirim rupiah dengan eksponen yang salah, dan jumlahnya meleset 100 kali. Pencegahannya aturan 2, ditambah tes untuk tiap mata uang di tiap pihak luar.
+
+**Kapan keputusan ini salah.** Tiap baris menulis kejadian yang membuka ADR ini lagi.
+
+| Salah saat | Yang diperiksa | Angka sekarang | Dibaca dari |
+|---|---|---|---|
+| Jenis alur panjang lebih dari tiga | Jumlah jenis alur yang melewati beberapa transaction | Dua: satu alur panjang (cicilan dan tabungan) dan satu saga pendek (tukar). ADR 54 menulis tiga atau lebih, dan ADR 60 lebih dari tiga. ADR ini memakai angka ADR 60 | Daftar alur milik tim Ledger dan Tabungan |
+| Tukar yang selesai harus dibatalkan, dan penerima sudah memakai uangnya | Tukar selesai yang diminta batal | Belum ada angkanya. Jurnal pembalik akan ditolak aturan saldo tidak negatif ([[t2-ledger]], Penalaran) | Permintaan pembatalan di back office |
+| Selisih pembulatan lebih dari Rp1.000.000 per hari (Asumsi, ambang Pak Hadi belum ditetapkan) | Mutasi harian akun selisih pembulatan | 156.047 ÷ 7 = Rp22.292 per hari, atau 2,2% dari ambang. Pada rata-rata Rp19, ambang itu berarti 52.632 tukar per hari (Hitungan atas Ilustrasi) | Laporan harian per mata uang |
+| Eksponen salah dikonversi di batas pihak luar | Selisih rekonsiliasi dengan pihak luar | Belum terukur. Rupiah 0 lawan 2 desimal berarti 100 kali | Rekonsiliasi harian ([[t4-rekonsiliasi]]) |
+
+**Yang akan merevisinya.** Database per negara dan daftar izin wilayahnya dibahas di [[t6-residensi]]. TigerBeetle dan Temporal tetap sengaja belum, dan dibahas di [[t6-adr-69]].
+
+### Sengaja belum dilakukan
+
+| Yang ditunda | Kenapa ditunda | Muncul lagi di |
+|---|---|---|
+| Memasang TigerBeetle atau Temporal | Pemicu butir 9 ADR 60 belum terpenuhi | [[t6-adr-69]] |
+| Tukar langsung antara negara kedua dan ketiga | Cerita hanya menulis tukar dari negara pertama ke negara kedua | Belum dijadwalkan |
+| Laporan gabungan dalam rupiah | Pak Hadi menandatangani laporan per mata uang | Belum dijadwalkan |
+| Membatalkan tukar yang sudah selesai | Butuh persetujuan penerima, dan aturannya belum ditulis | Belum dijadwalkan |
+| Kompensasi tanpa admin | ADR 6 dan ADR 54 hanya mengizinkan admin membuat jurnal pembalik ([[t2-adr-ledger]]) | Belum dijadwalkan |
 
 </Blok>
 
@@ -51,32 +257,61 @@ a
 
 ### Cek diri
 
-**1.** Satu?
+**1.** Satu jurnal memuat rupiah dan uang negara kedua, dan jumlah semua postingnya 0. Kenapa itu belum membuktikan jurnalnya seimbang?
 
 <details class="success">
 <summary>Jawaban</summary>
 
-a
+Aturan seimbang berlaku per mata uang. Posting −100.000 rupiah, +99.034 rupiah, dan +966 unit negara kedua berjumlah 0. Padahal sisi rupiah −966 dan sisi negara kedua +966 (Hitungan atas Ilustrasi).
 
 </details>
 
-**2.** Dua?
+**2.** Satu tukar membulatkan dua kali. Ke arah mana masing-masing dibulatkan, dan ke akun mana sisanya?
 
 <details class="success">
 <summary>Jawaban</summary>
 
-a
+Jumlah tujuan ke bawah dan nilai baliknya ke atas, jadi keduanya menguntungkan akun likuiditas. Sisanya masuk akun selisih pembulatan di ledger asal. Untuk Rp50.000 pada kurs 10.350: 483 unit, nilai balik 49.991, dan sisa Rp9 (Hitungan atas Ilustrasi).
 
 </details>
 
-**3.** Tiga?
+**3.** Jurnal di ledger rupiah sudah tersimpan, dan jawaban dari negara kedua tidak pernah datang. Apa yang dikerjakan berikutnya, dan kenapa bukan jurnal pembalik?
 
 <details class="success">
 <summary>Jawaban</summary>
 
-a
+Perintahnya dikirim ulang dengan referensi `tukar:<nomor>` yang sama. Jurnal tujuan bisa saja sudah tercatat, dan membalik jurnal asal membuat uangnya ada di dua tempat. Jurnal pembalik hanya untuk penolakan yang pasti (ADR 65 aturan 8, Tidak dijalankan).
 
 </details>
+
+**4.** Opsi B memakai satu ledger global dan tidak punya keadaan separuh jalan. Kenapa ADR 65 tidak memilihnya?
+
+<details class="success">
+<summary>Jawaban</summary>
+
+Saldo semua negara akan ada di satu database, padahal PRD v6 memisahkannya per negara. Commit dari negara yang jauh juga menunggu RTT, paling sedikit 10 ms pada 1.000 km (Hitungan atas Asumsi). Secara akuntansi opsi B benar bila aturannya per mata uang.
+
+</details>
+
+### Saat me-review kode AI, cek ini
+
+- [ ] Jumlah uang bertipe bilangan bulat dalam unit terkecil, dan selalu dibawa bersama mata uangnya. Tidak ada `double` di jalur uang.
+- [ ] Tidak ada jenis jurnal yang dikecualikan dari aturan jumlah nol.
+- [ ] Query yang menjumlahkan posting mengelompokkannya per mata uang.
+- [ ] Pembagian kurs menulis arah pembulatannya, dan sisanya punya posting.
+- [ ] Jawaban yang tidak datang dari database lain tidak dibaca sebagai penolakan.
+- [ ] Konversi eksponen ada di satu fungsi di batas pihak luar, dengan tes untuk rupiah.
+
+### Bacaan lanjut
+
+- [TigerBeetle: Currency Exchange](https://docs.tigerbeetle.com/coding/recipes/currency-exchange/)
+- [TigerBeetle: Linked Events](https://docs.tigerbeetle.com/coding/linked-events/)
+- [PostgreSQL 17: PREPARE TRANSACTION](https://www.postgresql.org/docs/17/sql-prepare-transaction.html)
+- [microservices.io: Saga](https://microservices.io/patterns/data/saga.html)
+- [shopspring/decimal v1.6.0: decimal.go](https://github.com/shopspring/decimal/blob/v1.6.0/decimal.go) (rilis 18 Oktober 2026)
+- [Stripe: Currencies](https://docs.stripe.com/currencies)
+- [Dart: int](https://api.dart.dev/stable/dart-core/int-class.html)
+- [Square: Books, an immutable double-entry accounting database service](https://developer.squareup.com/blog/books-an-immutable-double-entry-accounting-database-service/) (16 Oktober 2019)
 
 </Blok>
 

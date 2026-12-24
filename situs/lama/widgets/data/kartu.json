@@ -4532,24 +4532,32 @@
   "halaman": "t6-m56",
   "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65 (multi-mata uang)",
   "url": "tahap-6/m56-jurnal-tukar/",
-  "tanya": "Satu?",
-  "jawab": "a"
+  "tanya": "Satu jurnal memuat rupiah dan uang negara kedua, dan jumlah semua postingnya 0. Kenapa itu belum membuktikan jurnalnya seimbang?",
+  "jawab": "Aturan seimbang berlaku per mata uang. Posting −100.000 rupiah, +99.034 rupiah, dan +966 unit negara kedua berjumlah 0. Padahal sisi rupiah −966 dan sisi negara kedua +966 (Hitungan atas Ilustrasi)."
  },
  {
   "id": "t6-m56-2",
   "halaman": "t6-m56",
   "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65 (multi-mata uang)",
   "url": "tahap-6/m56-jurnal-tukar/",
-  "tanya": "Dua?",
-  "jawab": "a"
+  "tanya": "Satu tukar membulatkan dua kali. Ke arah mana masing-masing dibulatkan, dan ke akun mana sisanya?",
+  "jawab": "Jumlah tujuan ke bawah dan nilai baliknya ke atas, jadi keduanya menguntungkan akun likuiditas. Sisanya masuk akun selisih pembulatan di ledger asal. Untuk Rp50.000 pada kurs 10.350: 483 unit, nilai balik 49.991, dan sisa Rp9 (Hitungan atas Ilustrasi)."
  },
  {
   "id": "t6-m56-3",
   "halaman": "t6-m56",
   "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65 (multi-mata uang)",
   "url": "tahap-6/m56-jurnal-tukar/",
-  "tanya": "Tiga?",
-  "jawab": "a"
+  "tanya": "Jurnal di ledger rupiah sudah tersimpan, dan jawaban dari negara kedua tidak pernah datang. Apa yang dikerjakan berikutnya, dan kenapa bukan jurnal pembalik?",
+  "jawab": "Perintahnya dikirim ulang dengan referensi `tukar:<nomor>` yang sama. Jurnal tujuan bisa saja sudah tercatat, dan membalik jurnal asal membuat uangnya ada di dua tempat. Jurnal pembalik hanya untuk penolakan yang pasti (ADR 65 aturan 8, Tidak dijalankan)."
+ },
+ {
+  "id": "t6-m56-4",
+  "halaman": "t6-m56",
+  "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65 (multi-mata uang)",
+  "url": "tahap-6/m56-jurnal-tukar/",
+  "tanya": "Opsi B memakai satu ledger global dan tidak punya keadaan separuh jalan. Kenapa ADR 65 tidak memilihnya?",
+  "jawab": "Saldo semua negara akan ada di satu database, padahal PRD v6 memisahkannya per negara. Commit dari negara yang jauh juga menunggu RTT, paling sedikit 10 ms pada 1.000 km (Hitungan atas Asumsi). Secara akuntansi opsi B benar bila aturannya per mata uang."
  },
  {
   "id": "D4c-1",
