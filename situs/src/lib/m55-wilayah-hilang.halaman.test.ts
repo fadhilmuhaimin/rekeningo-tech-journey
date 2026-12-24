@@ -301,6 +301,13 @@ describe("blok Mulai: Inti hasil-dulu, Rantai, Gejala dari naskah M55, dan angka
     expect(paragraf[5]).toBe(`Angka 63 dihitung dari laju rata-rata negara pertama: ${fmt(rata(3), 1)} × ${NEG1 * 100}% = ${fmt(neg1, 1)} transaksi uang per detik, dari nilai tepat ${fmt(neg1, 3)} ([[t6-fitur-teknis]]). Lalu ${j} × ${fmt(neg1, 1)} = ${fmt(JEDA_M55 * bulat(neg1, 1), 2)}, dan dari nilai tepat ${fmt(JEDA_M55 * neg1, 1)}. Keduanya dibulatkan ke ${bulat(JEDA_M55 * neg1)} (Hitungan atas Ilustrasi dan Asumsi). Itu batas atas, karena pukul 03.40 lebih sepi dari rata-rata.`);
     expect(bulat(JEDA_M55 * bulat(neg1, 1))).toBe(63);
   });
+  test("Sudah tahu: tiga pertanyaan bernomor, masing-masing berakhir tanda tanya, lalu tautan ke 6.7", () => {
+    const tahu = bagian(mulai, "<summary>Sudah tahu? Cek 3 pertanyaan</summary>", "</details>");
+    const soal = tahu.split("\n").filter((b) => /^\d\./.test(b));
+    expect(soal.map((b) => b[0])).toEqual(["1", "2", "3"]);
+    for (const b of soal) expect(b, "pertanyaan utuh").toMatch(/^\d\. (\S+ ){6,}.*\?$/);
+    expect(tahu).toContain("Yakin dengan ketiganya? Lompat ke [[t6-m56]].");
+  });
   test("satu nama 'wilayah pasangan' di seluruh halaman, rantai, dan skenario", () => {
     for (const x of [badan, rantaiMentah, skenarioMentah]) expect(x.toLowerCase()).not.toContain("pasangan wilayah");
     expect(hitungKata(badan.toLowerCase(), "wilayah pasangan"), "wilayah pasangan").toBeGreaterThanOrEqual(12);
