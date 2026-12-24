@@ -79,7 +79,7 @@ Saldo dan data identitas di standby masih bisa dibaca, karena standby menyimpan 
 
 ### Kenapa ini ada
 
-PRD v6 menulis data per negara dan skor risiko real-time, dan keduanya P0 ([[t6-prd]]). Yang pertama menahan data di negaranya. Yang kedua butuh pola yang hanya terlihat lintas negara. Di minggu 17 keduanya bertemu.
+PRD v6 menulis data per negara dan skor risiko real-time, dan keduanya P0 ([[t6-prd]]). Yang pertama menahan data di negaranya. Yang kedua butuh pola yang hanya terlihat lintas negara. Di minggu 17 pihak yang tidak dikenal mencoba tepat di batas itu (Ilustrasi).
 
 Dua ADR Tahap 5 meninggalkan pertanyaan untuk halaman ini. ADR 57 menulis tempat KEK dan tempat file arsip di produksi sebagai belum diputuskan ([[t5-kms]]). ADR 59 menulis lokasi data sebagai syarat yang mendahului biaya ([[t5-onprem]]).
 
@@ -110,6 +110,8 @@ Usul graf pusat juga punya harga yang bisa dihitung. File identitas tumbuh 36,5 
 ### Pseudonim: menghubungkan tanpa nama
 
 Server tiap negara menghitung pseudonim dari pengenal perangkat dengan HMAC, yaitu hash yang memakai kunci. Kunci itu disebut kunci sinyal. Pengenal dan kunci yang sama memberi pseudonim yang sama di tiga negara, jadi jumlah akunnya bisa digabung.
+
+Sesudah satu perangkat ditandai, tiap negara membuka daftar akunnya sendiri lewat back office negaranya (Asumsi desain). Daftar itu tidak dikirim ke negara lain.
 
 Kenapa hash biasa tidak cukup? NIST menulis bahwa hash tanpa kunci umumnya tidak memberi keamanan, karena semua nilai yang mungkin bisa dicoba satu per satu. Sebagai contoh hash berkunci ia menyebut SHA-256 HMAC dengan kunci acak 256 bit ([NIST SP 800-188](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-188.pdf), bagian 4.3.1, September 2023, dibuka 2026-12-24, Tidak dijalankan).
 
@@ -212,6 +214,8 @@ Akibatnya satu HP bisa terbaca sebagai dua perangkat. Jumlah akun per perangkat 
 
 **Kebutuhan.** PRD v6 menulis data per negara dan skor risiko 50 ms sebagai P0 ([[t6-prd]]). Di minggu 17 tiga skor melihat 12, 14, dan 12 akun dari 38 (Ilustrasi). Puncaknya 694,4 transaksi uang per detik, atau 463,0 bila tiap user aktif melakukan 2 transaksi per hari (Hitungan atas Asumsi, [[t6-fitur-teknis]]).
 
+RTT adalah waktu satu pesan pergi dan pulang antara dua tempat. Paling sedikit ia 10 ms pada 1.000 km dan 30 ms pada 3.000 km (Hitungan atas Asumsi, [[t6-fitur-teknis]]).
+
 **Status:** diterima di minggu 17 Tahap 6. ADR ini melanjutkan ADR 57 untuk tempat KEK, dan mempersempit ADR 64 untuk replica laporan. Tahap 6 tanpa lab, jadi bukti tiap opsi paling kuat Hitungan atas Asumsi atau rekaman Tahap 5.
 
 Ada dua keputusan, jadi ada dua tabel. Tabel pertama membandingkan cara skor melihat pola lintas negara:
@@ -220,7 +224,7 @@ Ada dua keputusan, jadi ada dua tabel. Tabel pertama membandingkan cara skor mel
 |---|---|---|---|---|---|
 | Cara kerja | Satu graf akun-perangkat di wilayah pusat memuat identitas tiga negara (usul Kirana) | Tiap negara menghitung skor dari datanya sendiri | Tiap skor bertanya ke dua wilayah lain, dan wilayah itu menjawab dengan jumlah | Pihak luar menukar pengenal dengan pengganti dan menyimpan pemetaannya | Tiap negara mengirim jumlah akun per pseudonim untuk satu jendela waktu, dan skor membaca salinannya di wilayah sendiri |
 | Kelebihan | Satu query untuk pola lintas negara | Tidak ada yang melintas | Jumlahnya selalu terbaru, dan tidak ada salinan sinyal | Kunci dan pemetaan bukan urusan Rekeningo | 38 akun terlihat tanpa nama, dan skor tidak menunggu wilayah lain |
-| Kekurangan | Data negara kedua dan ketiga keluar dari wilayahnya, 14,6 TB file per tahun | 38 akun terbaca sebagai 12, 14, dan 12 | Skor menunggu RTT, 30 ms dari 50 ms pada 3.000 km, dan bergantung pada jaringan antar wilayah | Data keluar ke pihak luar, dan tempat simpannya di luar daftar izin | Jumlahnya tertinggal, dan satu kunci sinyal dipakai tiga negara |
+| Kekurangan | Data negara kedua dan ketiga keluar dari wilayahnya, 14,6 TB file per tahun | 38 akun terbaca sebagai 12, 14, dan 12 | Skor menunggu RTT, 30 ms dari 50 ms pada 3.000 km, dan bergantung pada jaringan antar wilayah | Data keluar ke pihak luar, dan tempat simpannya di luar daftar izin | Jumlahnya boleh tertinggal sampai 5 detik (Asumsi, [[t6-m57]]), dan satu kunci sinyal dipakai tiga negara |
 | Biaya operasional | Satu graf besar dan satu tempat yang harus dijaga untuk tiga negara (Penalaran) | Nol komponen baru | 694,4 × 2 = 1.388,8 pertanyaan antar wilayah per detik (2 transaksi: 926,0) | Perjanjian dan panggilan ke pihak luar (Penalaran) | Rotasi kunci sinyal serentak di tiga negara, dan pengiriman jumlah |
 | Bukti | Hitungan atas Asumsi, Tidak dijalankan | Ilustrasi, dari cerita | Hitungan atas Asumsi, Tidak dijalankan | Tidak dijalankan | Hitungan atas Ilustrasi. NIST SP 800-188 untuk hash berkunci dan batasnya, Tidak dijalankan |
 
@@ -266,7 +270,7 @@ Batasnya: tulisan karyawan tentang produknya sendiri, untuk private key TLS, buk
 
 | Salah saat | Yang diperiksa | Pembanding | Dibaca dari |
 |---|---|---|---|
-| Daftar izin satu negara berubah: pasangannya harus di dalam negeri, atau tidak ada pasangan dalam 1.000 km | Jarak ke pasangan yang diizinkan | 1.000 km: RTT 10 ms, batas satu akun 100 per detik. 3.000 km: 30 ms dan 33,3 per detik (Hitungan atas Asumsi, [[t6-m55]]) | Daftar izin di katalog |
+| Daftar izin satu negara berubah: pasangannya harus di dalam negeri, atau tidak ada pasangan dalam 1.000 km | Jarak ke pasangan yang diizinkan | 1.000 km: RTT 10 ms, batas satu akun 100 per detik. 3.000 km: 30 ms dan 33,3 per detik (Hitungan atas Asumsi, [[t6-fitur-teknis]]) | Daftar izin di katalog |
 | Kunci sinyal bocor | Umur kunci sinyal | Rotasi tiap 30 hari (Asumsi desain). Pseudonim di jendela itu bisa ditautkan untuk 10.000.000 user terdaftar | KMS dan catatan rotasi |
 | Tim Risiko meminta atribut di luar hash perangkat | Jumlah isian di sinyal yang melintas | Tiga isian menurut aturan 3 | Skema sinyal di katalog |
 | KEK satu wilayah hilang dan cadangannya tidak terbuka | Lama membuka satu arsip di pasangan saat latihan | RTO wilayah 30 menit (Asumsi produk, [[t6-prd]]). RTO 15 menit di ADR 57 hanya membandingkan lama menunggu OpenBao | Catatan latihan SRE |
@@ -342,7 +346,7 @@ Satu server menjadi service kelima di jalur bayar, dan 0,999 dipangkatkan 5 = 99
 - [ ] Pseudonim dihitung di server dengan HMAC. Kunci sinyal tidak ada di app, di repo, atau di catatan server.
 - [ ] Tidak ada `if` atau `switch` atas negara untuk batas, verifikasi, atau jenis transaksi. Aturannya ditanyakan ke mesin kebijakan.
 - [ ] Akses staf lintas negara menulis `audit_log` negara pemilik sebelum data dibuka, dan penolakan ikut ditulis.
-- [ ] Mesin kebijakan yang tidak menjawab dibaca sebagai penolakan, bukan izin.
+- [ ] Akses staf ditolak bila mesin kebijakan tidak menjawab. Galat tidak dibaca sebagai izin.
 
 ### Bacaan lanjut
 
