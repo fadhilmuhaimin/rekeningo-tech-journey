@@ -1,0 +1,114 @@
+[
+  {
+    "id": "t6-penutup-k1",
+    "halaman": "t6-m52",
+    "judul": "6.3 M52: Template service menunggu 17 hari + ADR 61",
+    "url": "tahap-6/m52-template-service/",
+    "tanya": "M52: template service baru jadi sesudah 17 hari, karena Platform mengerjakan tiket satu per satu. Dua tim menyalin pipeline sambil menunggu. Bayu meminta tiga orang tambahan, dan bila waktu tunggu berbanding terbalik dengan jumlah orang, hasilnya masih 11,3 hari. Kalimat apa yang lahir?",
+    "jawab": "Platform punya tim yang memakainya, roadmap, dan ukuran, bukan hanya queue tiket (ADR 61: platform sebagai produk). Batas: golden path Tidak dijalankan, dan target satu hari untuk service baru adalah Asumsi."
+  },
+  {
+    "id": "t6-penutup-k2",
+    "halaman": "t6-m52",
+    "judul": "6.3 M52: Template service menunggu 17 hari + ADR 61",
+    "url": "tahap-6/m52-template-service/",
+    "tanya": "Masih M52: sebelas tim memakai empat bentuk pipeline dan tiga cara memuat sertifikat mTLS. Satu perbaikan keamanan dikerjakan empat kali. Kalimat apa yang lahir?",
+    "jawab": "Service baru dibuat dari satu jalur yang didukung dan tercatat di satu daftar pemilik (ADR 61: golden path dan service catalog). Dipersempit: naskah menulis 11 tim berjalan tanpa saling menunggu, sedangkan halaman asalnya hanya menulis target."
+  },
+  {
+    "id": "t6-penutup-k3",
+    "halaman": "t6-m53",
+    "judul": "6.4 M53: Laporan tutup buku kosong sesudah migration + ADR 62",
+    "url": "tahap-6/m53-laporan-kosong/",
+    "tanya": "M53: tim Pembayaran mengganti nama satu kolom pada hari Kamis, dan pipeline-nya lulus. Jumat pagi laporan tutup buku milik tim lain kosong, karena laporan itu membaca kolom yang sama. Kalimat apa yang lahir?",
+    "jawab": "Tim lain membaca lewat API atau event, bukan lewat tabel milik pemilik (ADR 62: hak baca lintas schema dicabut). Batas: di rekaman Tahap 4 query dengan nama lama dijawab galat 42703, bukan hasil kosong, dan cerita tidak menulis sebabnya."
+  },
+  {
+    "id": "t6-penutup-k4",
+    "halaman": "t6-m53",
+    "judul": "6.4 M53: Laporan tutup buku kosong sesudah migration + ADR 62",
+    "url": "tahap-6/m53-laporan-kosong/",
+    "tanya": "Masih M53: hak baca itu diberikan sementara pada hari Rabu. Ia tidak ada di daftar pembaca, tidak punya tes, dan tidak punya pemilik. Kalimat apa yang lahir?",
+    "jawab": "Data yang dipakai tim lain punya pemilik, skema berversi, dan kesegaran yang ditulis (ADR 62: data sebagai produk). Batas: ADR 62 memakai tiga dari empat prinsip data mesh, dan semuanya Tidak dijalankan."
+  },
+  {
+    "id": "t6-penutup-k5",
+    "halaman": "t6-m54",
+    "judul": "6.5 M54: Sembilan perubahan dalam 30 menit + ADR 63",
+    "url": "tahap-6/m54-sembilan-perubahan/",
+    "tanya": "M54: lima tim membuat sembilan perubahan dalam 30 menit, dan 2,0% pembayaran di negara kedua gagal selama 22 menit. Dua di antaranya deploy. Kalimat apa yang lahir?",
+    "jawab": "Deploy naik bertahap, diukur oleh SLO, dan bisa dibatalkan otomatis (ADR 63: canary 1%, 5%, 25%, 100%). Dipersempit: canary hanya menjaga deploy, padahal tujuh dari sembilan perubahan bukan deploy."
+  },
+  {
+    "id": "t6-penutup-k6",
+    "halaman": "t6-m54",
+    "judul": "6.5 M54: Sembilan perubahan dalam 30 menit + ADR 63",
+    "url": "tahap-6/m54-sembilan-perubahan/",
+    "tanya": "Masih M54: pada hari ke-19 dari 30 hari, 46 menit sudah terpakai dari anggaran kegagalan 43,2 menit. Belum ada aturan tentang apa yang harus berhenti. Kalimat apa yang lahir?",
+    "jawab": "Kebijakan error budget ditulis sebelum anggarannya habis, dan bukan hukuman (ADR 63 aturan 5). Batas: jendela 30 hari adalah Asumsi, sedangkan contoh di SRE Workbook memakai empat minggu."
+  },
+  {
+    "id": "t6-penutup-k7",
+    "halaman": "t6-m55",
+    "judul": "6.6 M55: Satu wilayah hilang 47 menit + ADR 64",
+    "url": "tahap-6/m55-wilayah-hilang/",
+    "tanya": "Satu merchant besar menerima 34,7 jurnal per detik di puncak (Asumsi: 3 transaksi per user aktif per hari). Dengan wilayah pasangan 1.000 km itu 35% dari batas satu akun, dan dengan 3.000 km menjadi 104%. Kalimat apa yang lahir?",
+    "jawab": "Jarak ke wilayah pasangan menentukan tunggu paling sedikit di tiap commit, dan batas satu akun panas (ADR 64: paling jauh 1.000 km, dan 3.000 km hanya bila daftar izin negara mengizinkan). Dipersempit: 10 ms pada 1.000 km adalah batas bawah fisik, dan batas per akun [perlu verifikasi]."
+  },
+  {
+    "id": "t6-penutup-k8",
+    "halaman": "t6-m55",
+    "judul": "6.6 M55: Satu wilayah hilang 47 menit + ADR 64",
+    "url": "tahap-6/m55-wilayah-hilang/",
+    "tanya": "M55: wilayah utama negara pertama tidak terjangkau 47 menit. Salinan di wilayah pasangan tertinggal 1,5 detik, dan sekitar 63 transaksi yang sudah dijawab sukses tidak ada di sana. Kalimat apa yang lahir?",
+    "jawab": "RPO nol dibayar dengan RTT di tiap commit, dan hanya terjaga bila wilayah pasangan wajib ikut menjawab (ADR 64: ANY 2 atas standby lokal dan standby pasangan). Batas: selama satu standby putus, COMMIT menunggu sampai SRE bertindak."
+  },
+  {
+    "id": "t6-penutup-k9",
+    "halaman": "t6-m56",
+    "judul": "6.7 M56: Jurnal tukar yang jumlah postingnya bukan nol + ADR 65",
+    "url": "tahap-6/m56-jurnal-tukar/",
+    "tanya": "M56: Budi mengirim Rp100.000 dan Citra menerima 9,66 satuan uang negara kedua. Seminggu kemudian ada 8.213 jurnal tukar yang jumlah postingnya bukan nol, rata-rata Rp19, tanpa akun untuk selisihnya. Kalimat apa yang lahir?",
+    "jawab": "Jurnal seimbang per mata uang, dan tukar adalah dua jurnal terhubung (ADR 65: satu ledger per mata uang, dan selisih pembulatan punya akun). Batas: di antara kedua jurnal uangnya sedang di jalan, dan jawaban yang tidak datang diulang, bukan dibalik."
+  },
+  {
+    "id": "t6-penutup-k10",
+    "halaman": "t6-residensi",
+    "judul": "6.8 Keamanan 13: Data per negara, kunci per wilayah, fraud lintas negara + ADR 66",
+    "url": "tahap-6/keamanan-13-data-per-negara/",
+    "tanya": "Keamanan 13: transfer kecil masuk ke 38 akun di empat perangkat yang sama dalam 6 menit. Skor tiap negara hanya melihat 12, 14, dan 12 akun, jadi ketiganya diam. Kalimat apa yang lahir?",
+    "jawab": "Data dan kunci enkripsinya tinggal di wilayah negaranya, dan untuk skor risiko yang melintas hanya jumlah akun per pseudonim (ADR 66). Dipersempit: wilayah pasangan yang diizinkan ikut menyimpan salinannya, dan apakah pihak tanpa kuncinya tidak bisa membalik pseudonim itu [perlu verifikasi]."
+  },
+  {
+    "id": "t6-penutup-k11",
+    "halaman": "t6-m57",
+    "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67",
+    "url": "tahap-6/m57-biaya-per-transaksi/",
+    "tanya": "M57: tagihan bulan lalu 2,4 kali bulan sebelumnya, dan transaksinya hanya 1,3 kali. Kirana belum bisa menjelaskan kenapa biayanya naik. Kalimat apa yang lahir?",
+    "jawab": "Biaya per transaksi adalah ukuran arsitektur, dan ditulis di ADR yang menambah service, wilayah, atau panggilan antar wilayah (ADR 67 aturan 1). Batas: yang diketahui hanya rasionya, 1,85 kali, dan rupiahnya belum ada."
+  },
+  {
+    "id": "t6-penutup-k12",
+    "halaman": "t6-m57",
+    "judul": "6.9 M57: Biaya per transaksi naik 1,85 kali + ADR 67",
+    "url": "tahap-6/m57-biaya-per-transaksi/",
+    "tanya": "Masih M57: skor risiko dipecah menjadi tiga service mengikuti pemilik datanya. Di lab Tahap 5, rantai tiga proses memakai 6 panggilan per transaksi dan satu proses 0. Kalimat apa yang lahir?",
+    "jawab": "Komponen yang sering dipanggil per transaksi bisa rugi bila dipisah, dan yang digabung satu skor, bukan semua service (ADR 67: satu proses dengan salinan fitur). Batas: jeda 10 ms per panggilan di lab adalah jeda buatan, dan salinannya boleh tertinggal 5 detik (Asumsi)."
+  },
+  {
+    "id": "t6-penutup-k13",
+    "halaman": "t6-tim-infra",
+    "judul": "6.10 Tim dan infra Tahap 6: giliran jaga lintas tim, pemilik service, DORA + ADR 68",
+    "url": "tahap-6/tim-infra/",
+    "tanya": "Minggu 21: dua dari empat orang tim Notifikasi cuti, dan dua orang yang tersisa menjaga tiga minggu beruntun. Menambah satu orang di tiap tim tidak menurunkan satu tim pun ke 25%. Kalimat apa yang lahir?",
+    "jawab": "Dua penjaga per minggu dari lima orang adalah 40%, jadi dua tim berbagi satu giliran jaga (ADR 68: lima rumpun jaga, 18,2% sampai 25% dihitung per rumpun). Batas: dibanding satu penjaga per tim di Tahap 5 waktu jaganya tidak turun, dan rotasinya Tidak dijalankan."
+  },
+  {
+    "id": "t6-penutup-k14",
+    "halaman": "t6-adr-69",
+    "judul": "6.11 Estimasi Tahap 6 dan ADR 69: Sengaja belum dilakukan",
+    "url": "tahap-6/sengaja-belum/",
+    "tanya": "Estimasi Tahap 6: puncak request naik 10 kali menjadi 13.888,9 per detik, dan primary paling ramai menerima 416,7 transaksi uang per detik. Batas yang tidak berubah saat server diganti datang dari jarak (30 ms), orang (40% waktu jaga), dan kegagalan beruntun (99,6%). Kalimat apa yang lahir?",
+    "jawab": "Yang berbahaya adalah batas yang tidak punya pemilik dan jarak yang tidak dihitung, bukan banyaknya request. Kapasitas satu primary belum pernah diukur. Rekaman terdekat 141 pembayaran per detik di satu laptop (lab Tahap 5), dan itu yang selesai, bukan batasnya."
+  }
+]

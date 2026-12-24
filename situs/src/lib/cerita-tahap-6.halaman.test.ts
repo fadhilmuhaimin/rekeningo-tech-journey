@@ -566,7 +566,9 @@ describe.runIf(fs.existsSync(distBeranda))("hasil build di dist: peta beranda da
     const awal6 = urutanBaca(muat()).find((h: { tahap: unknown }) => h.tahap === 6);
     expect(panel).toContain(`<a class="peta__buka" href="${awal6 ? urlHalaman(awal6) : "/cerita/tahap-6/"}">Buka Tahap 6 →</a>`);
     const ada = nomorT6.filter((h) => h.ada).length;
-    expect(panel).toContain(`Proyeksi konseptual, tanpa lab. Sedang ditulis: ${ada} dari ${nomorT6.length} halaman`);
+    // Sama dengan statusTahap di Beranda.astro: tahap yang semua halamannya ada ditulis "Selesai" (sejak 6.10 sampai 6.12 merge).
+    const status = ada === nomorT6.length ? `Selesai: ${nomorT6.length} halaman` : `Sedang ditulis: ${ada} dari ${nomorT6.length} halaman`;
+    expect(panel).toContain(`Proyeksi konseptual, tanpa lab. ${status}`);
     expect(panel).not.toContain("belum ditulis");
   });
   const aset = path.join(akar, "situs/public/widgets/data/cerita.json");

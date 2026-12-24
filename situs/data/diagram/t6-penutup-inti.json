@@ -1,0 +1,29 @@
+{
+  "id": "t6-penutup-inti",
+  "judul": "Enam tahap dan tiga pertanyaan",
+  "sumber": {
+    "jenis": "asumsi",
+    "teks": "Asumsi dan ringkasan penulis"
+  },
+  "baris": [
+    {
+      "label": "Cerita",
+      "sub": "enam tahap",
+      "simpul": [
+        { "teks": "1 gedung", "sub": "Tahap 1, 100 user terdaftar" },
+        { "teks": "6 kota", "sub": "Tahap 3, 10.000 user terdaftar" },
+        { "teks": "3 negara", "sub": "Tahap 6, 10.000.000 user terdaftar" }
+      ]
+    },
+    {
+      "label": "Uang",
+      "sub": "di tiap tahap",
+      "simpul": [
+        { "teks": "Bergerak di mana?", "sub": "ledger", "nada": "system" },
+        { "teks": "Siapa pemiliknya?", "sub": "satu tim yang tercatat", "nada": "system" },
+        { "teks": "Kalau dua kali?", "sub": "ulangan yang dikenali", "nada": "system" }
+      ]
+    }
+  ],
+  "catatan": "Baris atas adalah tiga dari enam tahap, dengan jumlah user terdaftarnya (Asumsi). Baris bawah adalah ringkasan penulis, bukan kutipan dari satu halaman."
+}

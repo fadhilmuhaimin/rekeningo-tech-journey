@@ -4824,6 +4824,46 @@
   "jawab": "6 service × 3 negara × 3 server = 54, lawan 9 sekarang. Tiga server berarti satu primary dan dua standby sinkron seperti di ADR 64. Itu batas bawah karena service baru Tahap 6 dan replica laporan tidak dihitung (Hitungan atas Asumsi)."
  },
  {
+  "id": "t6-penutup-1",
+  "halaman": "t6-penutup",
+  "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
+  "url": "tahap-6/penutup/",
+  "tanya": "Satu tim meminta hak baca ke tabel tim lain, untuk satu minggu saja. Pertanyaan mana dari ketiganya yang belum dijawab, dan apa pengganti hak itu menurut ADR 62?",
+  "jawab": "\"Siapa pemiliknya?\" Hak sementara di M53 tidak punya pemilik, daftar pembaca, atau tes. Penggantinya API atau event berversi milik pemilik data, dan data yang belum punya event diminta lewat katalog (Tidak dijalankan)."
+ },
+ {
+  "id": "t6-penutup-2",
+  "halaman": "t6-penutup",
+  "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
+  "url": "tahap-6/penutup/",
+  "tanya": "Wilayah pasangan dipindah dari 1.000 km ke 3.000 km. Dua angka apa yang ikut berubah, dan siapa yang pertama merasakannya?",
+  "jawab": "RTT naik dari 10 ms ke 30 ms, dan batas satu akun turun dari 100 ke 33,3 jurnal per detik (Hitungan atas Asumsi). Yang pertama merasakannya merchant besar: 34,7 per detik sudah 104% dari batas itu. Dengan 2 transaksi per user aktif per hari hasilnya 69%, masih di atas alert 50% di ADR 64. Batas per akun [perlu verifikasi]."
+ },
+ {
+  "id": "t6-penutup-3",
+  "halaman": "t6-penutup",
+  "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
+  "url": "tahap-6/penutup/",
+  "tanya": "Budi menukar Rp100.000 untuk Citra. Jurnal rupiah tercatat, dan jawaban dari negara kedua tidak datang. Pakai pertanyaan ketiga untuk memilih langkah berikutnya.",
+  "jawab": "Perintahnya dikirim ulang dengan referensi yang sama. Bila jurnal di negara kedua sudah ada, referensi unik menahan yang kedua. Jurnal rupiah hanya dibalik sesudah penolakan yang pasti, karena membaliknya sekarang bisa membuat uang itu ada di dua tempat (ADR 65 aturan 8, Tidak dijalankan)."
+ },
+ {
+  "id": "t6-penutup-4",
+  "halaman": "t6-penutup",
+  "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
+  "url": "tahap-6/penutup/",
+  "tanya": "Skor risiko digabung ke satu proses, dan biayanya diharapkan turun. Kenapa itu bukan alasan untuk menggabungkan keenam service?",
+  "jawab": "Yang digabung satu skor milik satu tim, yang di lab memakai 6 panggilan per transaksi. Menggabungkan semua service mengembalikan masalah yang dijawab ADR 50: tim menunggu rilis tim lain. Memperbaiki skor saja juga belum cukup: bila seluruh kenaikan tagihan tim Risiko hilang, biaya per transaksi tetap 1,40 kali bulan sebelumnya (Hitungan atas Ilustrasi)."
+ },
+ {
+  "id": "t6-penutup-5",
+  "halaman": "t6-penutup",
+  "judul": "6.12 Penutup: yang dibawa keluar dari enam tahap",
+  "url": "tahap-6/penutup/",
+  "tanya": "Seseorang menulis \"satu primary cukup, karena bebannya hanya 416,7 transaksi uang per detik\". Apa yang salah dari kalimat itu, dan apa yang harus dijalankan dulu?",
+  "jawab": "Angka itu beban, bukan kapasitas. Kapasitasnya belum pernah diukur, jadi \"cukup\" dan \"tidak cukup\" sama-sama belum boleh ditulis. Jalankan `pgbench` dengan skrip transaksi sendiri di server sungguhan, dengan dua standby sinkron dan paling singkat 10 menit (ADR 69 aturan 4, Tidak dijalankan)."
+ },
+ {
   "id": "D4c-1",
   "halaman": "D4c",
   "judul": "Studi desain: laporan lapangan offline",
