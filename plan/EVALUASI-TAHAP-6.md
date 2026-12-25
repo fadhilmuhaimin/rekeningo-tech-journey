@@ -1,6 +1,6 @@
 # Evaluasi Tahap 6 · Regional
 
-Dievaluasi 2026-12-24 sampai 2026-12-25 (WITA) oleh subagent evaluasi (skill evaluasi-tahap) yang tidak menulis dan tidak meninjau satu pun halaman Tahap 6. Seed acak: 6. Putaran: 1.
+Dievaluasi 2026-12-24 sampai 2026-12-25 (WITA) oleh subagent evaluasi (skill evaluasi-tahap) yang tidak menulis dan tidak meninjau satu pun halaman Tahap 6. Seed acak: 6. Putaran: 1 (putaran 2 sesudah EVAL6-F1 dan EVAL6-F2 ada di bagian "Putaran 2" di akhir berkas).
 
 Dasar yang dievaluasi: `origin/main` e09ba630 (merge #553, halaman 6.12), 12 halaman 6.1 sampai 6.12, `situs/dist` dibangun dari dasar itu (`bun run --cwd situs build` → 361 halaman, exit 0). Sesudahnya main maju ke 29b66d18 (merge #554, catat batch 45): `git diff --stat e09ba630 29b66d18` = tujuh file di `plan/`, dan `git diff --name-only e09ba630 29b66d18 -- situs labs tools` = 0 file. Jadi hasil di bawah berlaku untuk 29b66d18 juga.
 
@@ -237,3 +237,107 @@ cd situs && node --import <preload Chrome sistem> tools/eval-keyboard.mjs --url 
 ```
 
 Riwayat G2d: `gh api repos/<repo>/actions/workflows/<id cek>/runs` per rentang tanggal (API memberi paling banyak 1.000 run per pencarian), lalu `/actions/runs/<id>/attempts/<n>/jobs` dan `/actions/jobs/<id>/logs` untuk tiap job gagal; hitung baris `MACET luapan` dan `GAGAL <ukuran> <path>`.
+
+## Putaran 2
+
+Dievaluasi 2026-12-25 (mulai 18.50 WITA) oleh subagent pelaksana EVAL-6-ulang. Ia bukan penulis atau peninjau halaman Tahap 6, bukan pelaksana EVAL-6, dan bukan pelaksana EVAL6-F1 atau EVAL6-F2. Kartu putaran 1 dan badan PR #555 serta #558 diperlakukan sebagai klaim. Seed acak 6, sama dengan putaran 1. Skill: evaluasi-tahap dan gaya-bahasa.
+
+Dasar: `origin/main` 902c90a6 (merge #558), `situs/dist` dibangun ulang dari dasar itu (`bun run --cwd situs build` → 361 halaman, exit 0), preview port 4324, Chrome sistem lewat preload. `git diff --name-only 29b66d18 HEAD -- labs situs/data situs/lama tools situs/src/components situs/src/content` memuat sembilan file: `istilah.js` dan delapan halaman. Lima di antaranya halaman Tahap 6 dengan tujuh baris berubah, semuanya kalimat EVAL6-F2. Skrip bantu `tmp/u6-*` ada di worktree dan tidak di-commit.
+
+### Kartu nilai putaran 2
+
+Tidak ada TIDAK. Tahap 6 dinyatakan selesai (keputusan 1773). Tidak ada putaran ketiga, dan temuan baru di bawah tidak menjadi tugas (keputusan 1774).
+
+| Butir | Hasil | Bukti (perintah → keluaran) |
+| --- | --- | --- |
+| W1 | YA putaran 1 tetap, dengan satu catatan | `eval_tahap.py peta 6` → 12 halaman, `ada=True` di 12 baris, exit 0. Catatan: run push main terakhir (51773217058, 902c90a6) merah. Satu job gagal: ukur diagram luapan, `MACET luapan 360x740 /tahap-2/skema-data/`, pola G2d. Halaman itu memang diubah #558, jadi dugaan regresi diperiksa: `git diff f923956e 902c90a6` kosong dan CI #558 atas isi yang sama 11 dari 11 SUCCESS, lalu `ukur-luapan.mjs --halaman /tahap-2/skema-data/` tiga kali di lokal → 0 gagal, 0 diulang. Job itu perlu dijalankan ulang oleh pengatur |
+| W2 | dilewati, YA putaran 1 tetap | Diff di atas hanya kalimat EVAL6-F2. `python3 tmp/eval6-hitung.py` tetap dijalankan → 30 dari 30 cocok |
+| W3 | YA | `audit_bahasa.py --check` → 507 file, 0 error, 570 peringatan. `test_eval_tahap.py` → 47 dari 47. `cek_id_tampil.py` → bersih. Bukti tooltip putaran 1 kosong untuk Tahap 6 dan diganti di sini (bagian "Bukti tooltip W3") |
+| W4 | YA | `ukur-axe.mjs --semua --awalan /tahap-6/` → uji diri 4 dari 4, 48 run, 0 pelanggaran, 2.836 incomplete color-contrast (sama dengan putaran 1). `contrast.py` → 987 dari 987. `layar.mjs` atas 12 halaman → 0 gagal, 0 tipis; 6.1 tanpa Inti dicetak "info". Hanya 6.10 yang berubah, karena Inti-nya bertambah satu baris: 375×667 dari 83 ke 53 px, 1366×657 dari 77 ke 43 px, 375×812 dari 228 ke 198 px, 1366×768 dari 188 ke 154 px. Keyboard 6.10: 375×667 → 217 Tab dan 1366×657 → 489 Tab, 0 tanpa tanda fokus, 0 terlewat, uji diri lolos. Popover yang di putaran 1 tidak diukur butir mana pun kini diukur (bagian berikut) |
+| W5, W6 | dilewati, YA putaran 1 tetap | Tidak ada blok Coba, data widget, opsi, pre-mortem, atau "Kapan salah" yang berubah |
+| W7 | tidak berlaku | Sama dengan putaran 1. `erd.py --cek` lolos untuk Tahap 1 sampai 5 |
+| W8 | YA | `eval_tahap.py rantai 6` → 12 langkah, 0 hilang; `rantai 5` → 32 langkah, 0 hilang, dan 5.32 menuju `/tahap-6/prd-v6/`. `cek_tautan.py` → 97.834 tautan internal, 0 rusak (putaran 1: 97.827) |
+
+### Popover istilah (EVAL6-F1)
+
+Skrip putaran 1 (`tmp/eval6-popover.mjs`) dibaca dulu dan punya dua kelemahan. Ia mencetak BUKA tanpa memeriksa popover itu milik istilah yang disentuh, dan mode keyboard memakai `focus()`, bukan Tab. Karena itu `tmp/u6-popover.mjs` ditulis baru. Satu aksi lolos hanya bila judul dan isi popover milik istilah itu, `aria-describedby` terpasang, popover terbuka pada 60 ms dan 700 ms, dan ia tidak sempat menutup sendiri.
+
+Halamannya sama: 6.12, 6.6, dan `/tahap-3/outbox-worker/` (3.9). Tiap halaman diuji dengan lima istilah pertama dan lima istilah berturut-turut lain dari seed, jadi 30 aksi per cara.
+
+| Cara | Kode sekarang (902c90a6) | Kontrol: `istilah.js` 29b66d18 |
+| --- | --- | --- |
+| Tap, 375×667 | 30 dari 30 | 0 dari 30 |
+| Klik cepat, 1366×657 | 30 dari 30 | 0 dari 30 |
+| Klik sesudah menahan pointer 450 ms | 30 dari 30 | 0 dari 30 |
+| Hover | 30 dari 30 | 30 dari 30 |
+| Tab sungguhan, 1366×657 dan 375×667 | 30 dari 30 dan 30 dari 30 | 30 dari 30 dan 30 dari 30 |
+| Esc menutup dan fokus tetap, lalu Enter membuka lagi | 60 dari 60 | Enter 0 dari 60 |
+| Esc, lalu spasi membuka tanpa menggulir halaman | 60 dari 60 | 0 dari 60 |
+
+- Ketukan kedua menutup 30 dari 30, dan ketukan ketiga membuka lagi 30 dari 30. Klik mouse kedua sengaja tidak menutup (keputusan 1814).
+- Tautan di dalam popover: Tab dari istilah masuk ke tautan 60 dari 60, Shift+Tab kembali ke istilah 60 dari 60, Enter membuka halaman yang menjawab 200 60 dari 60, dan Esc dari tautan mengembalikan fokus 60 dari 60.
+- Arti per halaman (`tmp/u6-arti.mjs`): 36 dari 36 popover cocok dengan kalimatnya, lewat tap, klik, dan fokus. Kata "token" berarti Token LSN di 5.7 dan Token perangkat di 3.3. Kata "router" berarti Traffic router di 5.23. Pengecualiannya juga benar: "access token" di 3.3, "hitungan token" di 5.31, dan "token" di 5.19 memakai arti bawaan.
+- Tes: `istilah-popover.test.mjs` 10 dari 10 lolos. Salinan yang memakai `istilah.js` lama gagal di 4 tes, sesuai klaim #555.
+- Sisa: di 375×667 popover menindih istilah berikutnya pada 8 dari 30 titik (5 dari 15 di lima istilah pertama). Ketukan di titik itu mengenai popover, jadi pembaca menutupnya dulu. Mengetuk tempat kosong menutupnya 12 dari 12 kali. Di 1366×657 hal yang sama terjadi pada 4 dari 30 titik.
+- Batas: sentuhan diemulasi di Chrome sistem. Safari di iPhone, Firefox, dan pembaca layar tidak diuji.
+
+### Enam tempat dan dua istilah (EVAL6-F2)
+
+Dibaca dari teks HTML build (`tmp/u6-teks.py`) bersama halaman lawannya.
+
+| Tempat | Halaman lawan yang dibaca | Pertentangan hilang? |
+| --- | --- | --- |
+| 6.2, prinsip kedua | 6.9 bagian "Salinan dipakai skor, bukan saldo", 6.1, 5.1 | Ya, sebagai petunjuk. 6.2 kini menunjuk ke M57 dan menyebut bacaan sempitnya, dan 6.9 menulis hal yang sama. Prinsipnya sendiri tetap ditulis tanpa pengecualian, dan itu keputusan pemilik (TINJAUAN butir 2) |
+| 6.10, Inti | 6.10 blok Paham, 6.12, 5.27 | Ya. "Dibanding dua penjaga per tim" cocok dengan tabel 6.10 dan dengan 6.12. Untuk rumpun Platform dan SRE turunnya "kira-kira separuh", dan Paham menulisnya |
+| 6.3, paragraf dan tabel rotasi | 5.19 aturan 6, 6.11 aturan 6, 6.12 | Ya. Ketiganya kini menulis hal yang sama: sudah diputuskan, belum dikerjakan, milik Platform |
+| 6.11, 141 pembayaran per detik | 5.29, 6.12, `labs/api-t5/output/beban.txt` baris 9 dan 12 | Ya. 2.115 ÷ 15 = 141, berlabel Hitungan atas Rekaman lab Tahap 5. Kalimat berikutnya (34%) tidak berlabel di 6.11, sedangkan 6.12 melabelinya: polesan |
+| 1.38, asumsi Tahap 6 | 6.2 "Angka beban Tahap 6" | Ya. Tidak ada halaman lain yang menulis Tahap 6 belum punya asumsi (sapuan 360 halaman) |
+| 2.9 (`tahap-2/skema-data`), 20% dan 4,38 miliar posting | 6.2, 5.3 | Ya. 10.000.000 × 20% × 3 × 2 × 365 = 4,38 miliar. Putaran 1 dan PR #558 menulis halaman ini sebagai "2.5"; nomor di registry dan judulnya 2.9, sedangkan 2.5 adalah pencairan warung. Path yang ditulis putaran 1 benar, jadi halaman yang diperbaiki juga benar |
+| KEK di 6.8 | 5.26, 6.1 | Ya. Artinya ditulis di pemakaian pertama, dan 5.26 memakai arti yang sama |
+| 0,864 menit di 6.10 | 5.27 tabel alert | Ya. 2% × 43,2 = 0,864, sama dengan 5.27 |
+
+Perbaikan itu tidak membuat pertentangan angka atau aturan baru. Dua sisa ditemukan di sekitarnya:
+
+1. **"Belum dijadwalkan" masih salah di halaman Tahap 5 lain.** EVAL6-F2 memperbaiki baris rotasi di 5.19, tetapi kolom "Muncul lagi di" punya kasus sejenis. 5.26 (`arsip-envelope-encryption.mdx` baris 298, 304, dan 306) menulisnya untuk unseal, cadangan KEK, dan enkripsi cadangan database, dan menyebut tempat KEK menunggu pemilik. ADR 66 di 6.8 (baris 233 dan 258, aturan 2) sudah menjawab ketiganya: unseal key dipecah empat dengan ambang tiga, snapshot KMS terenkripsi, dan backup sebagai ciphertext. 5.23 (`progressive-delivery.mdx` baris 290) menulisnya untuk canary 1% dan 25%, padahal ADR 63 di 6.5 (baris 216) memakainya. 5.9 (`rpo-rto-failover.mdx` baris 282) menulisnya untuk fencing, padahal 6.6 aturan 5 membahasnya.
+2. **Rotasi sertifikat masih berada di tabel "Yang ditunda".** Baris itu ada di 6.3 dan 5.19 dan kini menunjuk ke 6.11. Di 6.11 judul bagiannya "Rotasi sertifikat tidak ikut ditunda". Isinya sejalan, tetapi nama kolomnya bertentangan dengan judul itu.
+
+### Bukti tooltip W3
+
+Kartu putaran 1 menulis "1.793 `<abbr>` di 12 halaman, 0 salah arti". Buktinya enam kata: token, router, log, client, replika, dan wilayah. Di 12 halaman Tahap 6 keenam kata itu punya **0 tooltip**, jadi angka 0 itu tidak mengukur apa pun. Uji dirinya juga hanya mengubah hitungan di tahap lain.
+
+Pemeriksaan pengganti: 1.796 `<abbr>` (tiga lebih banyak sesudah #558), 89 arti unik. Semua 120 kemunculan dari 21 kata yang bisa berarti dua (mis. commit, snapshot, promosi, trace, proxy, partisi, throughput) dibaca dengan kalimatnya, ditambah 60 kemunculan acak dari seluruhnya (seed 6). Hasilnya 0 salah arti. Dua kata berada di tepi: "Throughput" di 6.10 adalah nama kelompok metrik DORA, dan artinya dijelaskan di halaman. "Trace app per layar" di 6.11 dan 6.12 berarti urutan request di app, bukan perjalanan satu request. W3 tetap YA dengan bukti ini.
+
+### Lima klaim putaran 1 yang diuji
+
+`tmp/u6-klaim.py` memecah kartu putaran 1 menjadi 135 kalimat atau baris yang memuat angka, lalu `random.sample` dengan seed 6. Lima yang pertama adalah kontraknya.
+
+| Klaim | Yang dijalankan | Hasil |
+| --- | --- | --- |
+| W7: 6.2 memuat `<ErdHalaman id="erd-t6-awal" tahap={[4, 5]} />` sebagai keadaan awal | `grep` di MDX (baris 184), lalu dibuka di Chrome: 30 node, dan 52 node sesudah "Bandingkan dengan Tahap 4". Teksnya menulis "Ia hanya keadaan awal" | Terbukti |
+| (h) Hover: 4 dari 4, 5 dari 5, 5 dari 5 | Skrip putaran 1 dijalankan ulang dengan `istilah.js` lama | Terbukti. Lima baris lain tabel itu juga keluar dengan angka yang sama |
+| Polesan: 3,99 dan 4,0 kali; 8,3 dan 8,33 ms; label K; letak pasangan tidak disebut | Teks build 6.2, 6.5, 6.9, 5.30, 6.11, dan semua kalimat "pasangan" di 12 halaman | Terbukti, keempatnya masih ada |
+| W3: `cek_id_tampil.py` bersih | Dijalankan ulang, `test_cek_id_tampil.py` 61 dari 61, dan salinan 6.12 yang disisipi dua ID ditolak dengan exit 1 | Terbukti |
+| W1: `peta 6` 12 dari 12 | Dijalankan ulang, dan judul registry dibandingkan dengan naskah lewat skrip sendiri | Terbukti, 12 judul sama |
+
+Tiga klaim cadangan (13.888,9 request per detik, cakupan uji popover, dan letak ambang 14,4) juga benar. Hitungan run terjadwal di bagian (f) cocok: `gh run list --event schedule` → 47 run atas 26466f82, 11 merah. Jadi angka putaran 1 yang diuji bisa diulang. Dua hal di luar sampel perlu dikoreksi: bukti tooltip di atas (hasilnya benar, pengukurannya kosong), dan nomor halaman "2.5" yang seharusnya 2.9.
+
+### Ke TINJAUAN-PEMILIK (putaran 2)
+
+Tidak ada butir W yang TIDAK. Butir 13 dan 14 di bagian Tahap 6 diperbarui: popover sudah terbukti, KEK dan 0,864 menit sudah diperbaiki, dan "Belum dijadwalkan" di 5.9, 5.23, dan 5.26 ditambahkan.
+
+Bahan tambahan untuk DIRI-6: sapuan tooltip memilih katanya dari tooltip yang benar-benar ada di tahap itu, dan hitungan 0 dari 0 ditulis "tidak terukur". Sesudah satu tahap selesai, kolom "Muncul lagi di" tahap sebelumnya dibaca ulang, karena alat belum memeriksanya.
+
+### Cara mengulang putaran 2
+
+```
+python3 tools/eval_tahap.py rantai 6 ; python3 tools/eval_tahap.py rantai 5 ; python3 tools/cek_tautan.py
+python3 tools/audit_bahasa.py --check ; python3 tools/test_eval_tahap.py ; python3 tools/contrast.py
+cd situs && node --test tests/istilah-popover.test.mjs
+cd situs && node --import <preload Chrome sistem> tools/ukur-axe.mjs --url http://127.0.0.1:4324 --semua --awalan /tahap-6/
+cd situs && node --import <preload Chrome sistem> tools/ukur-luapan.mjs --url http://127.0.0.1:4324 --halaman /tahap-2/skema-data/
+grep -n 'Belum dijadwalkan' situs/src/content/docs/tahap-5/{arsip-envelope-encryption,progressive-delivery,rpo-rto-failover}.mdx
+```
+
+Popover diulang di Playwright dengan syarat di atas; kontrolnya mengganti `**/javascripts/istilah.js` dengan `git show 29b66d18:situs/lama/javascripts/istilah.js`.
+
+Atas perubahan ini: Vitest penuh 7.684 lolos dan 1 dilewati, `cek_tabel_plan.py` 0 gagal. Tidak dijalankan di putaran 2: gerbang penuh `cek_situs.sh --layar` secara lokal (CI menjalankannya), lab, Docker, uji baca, dan pembukaan ulang sumber luar.
