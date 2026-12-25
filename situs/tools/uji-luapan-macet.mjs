@@ -2,7 +2,7 @@
 // dan renderer yang macet dibuat sungguhan. Yang dijaga dua arah: macet Chromium yang pulih tidak memerahkan CI, dan
 // luapan nyata, halaman yang selalu macet, serta halaman yang sibuk tetap merah.
 //
-// Cara membuat renderer macet: sesudah dimuat, halaman mengisi 300 MB memori lalu meminta gambar /__beku. Server uji mencari
+// Cara membuat renderer macet: sesudah dimuat, halaman mengisi 300 MB memori lalu meminta /__beku. Server uji mencari
 // renderer sebesar itu di antara proses turunan alat (ps) dan mengirim SIGSTOP. Thread utamanya lalu berhenti di luar
 // kendali JavaScript, CDP-nya tidak menjawab, dan CPU-nya nol, sama dengan jejak macet Chromium di log CI (keputusan 367).
 // Yang tidak ditiru: penyebabnya di pipeline raster. Hanya proses turunan alat yang dijalankan uji ini yang dihentikan.
@@ -29,8 +29,10 @@ const rangka = (isi, skrip = "") => `<!doctype html><html lang="id"><meta charse
 const LUAPAN = '<div style="width:900px">melebar</div>';
 const putar = (ms) => `const t=performance.now();while(performance.now()-t<${ms}){}`;
 // Hanya di 360: ukuran 375 dari halaman yang sama diukur biasa. Putaran 4 s memberi server waktu mengirim SIGSTOP.
+// /__hitung dijawab dulu, baru memori diisi: server menghentikan setiap renderer yang besar, jadi halaman lain yang juga
+// akan dibekukan harus sudah terhitung sebelum ia menjadi besar (di CI ulangannya pernah ikut dibekukan karena ini).
 const BEKU = (p, awal = "") => `if(screen.width===360)addEventListener("load",()=>{${awal}
-window.isi=new Uint8Array(${MEGA}e6).fill(1);new Image().src="/__beku?p=${p}";setTimeout(()=>{${putar(4000)}},50)})`;
+const g=new Image();g.onload=g.onerror=()=>{window.isi=new Uint8Array(${MEGA}e6).fill(1);new Image().src="/__beku";setTimeout(()=>{${putar(4000)}},50)};g.src="/__hitung?p=${p}"})`;
 // XPath bersarang: berjalan di kode C++, jadi Performance.getMetrics tidak menjawab, tetapi CPU-nya penuh.
 const XPATH = `if(screen.width===360)addEventListener("load",()=>setTimeout(()=>{const d=document.createElement("div");d.hidden=true;
 d.innerHTML="<i></i>".repeat(2500);document.body.append(d);document.evaluate("count(//i[count(//i[count(//i)>count(//b)])>0])",document,null,1,null).numberValue},50))`;
@@ -76,9 +78,13 @@ async function jalankan(kasus) {
   const server = http.createServer(async (req, res) => {
     const u = new URL(req.url, "http://x");
     if (u.pathname === "/__diam") return; // tidak pernah dijawab
-    if (u.pathname === "/__beku") {
+    if (u.pathname === "/__hitung") {
       const p = u.searchParams.get("p");
       beku.set(p, (beku.get(p) ?? 0) + 1);
+      res.writeHead(204).end();
+      return;
+    }
+    if (u.pathname === "/__beku") {
       for (let i = 0; i < 40; i++) {
         const pid = rendererBesar(anak.pid, dihentikan);
         for (const x of pid) { process.kill(x, "SIGSTOP"); dihentikan.add(x); }
