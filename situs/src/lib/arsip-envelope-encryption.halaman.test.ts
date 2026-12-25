@@ -143,9 +143,9 @@ describe("registry, meta, susunan blok, dan tautan", () => {
   });
   test("tautan [[id]]: himpunan sama dengan yang diharapkan; nomor dan judul sama dengan registry dan peta naskah", () => {
     const id = [...new Set([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!))].sort();
-    expect(id).toEqual(["berikutnya", "t4-audit", "t4-infra-secret", "t5-partisi", "t5-prd", "t5-skema"]);
+    expect(id).toEqual(["berikutnya", "t4-audit", "t4-infra-secret", "t5-partisi", "t5-prd", "t5-skema", "t6-residensi"]);
     const sesuai: [string, string, string][] = [
-      ["t4-audit", "4.25", "Keamanan 9"], ["t4-infra-secret", "4.17", "Secret manager"], ["t5-partisi", "5.11", "Partisi tabel"], ["t5-prd", "5.1", "PRD v5"], ["t5-skema", "5.3", "Skema data"],
+      ["t4-audit", "4.25", "Keamanan 9"], ["t4-infra-secret", "4.17", "Secret manager"], ["t5-partisi", "5.11", "Partisi tabel"], ["t5-prd", "5.1", "PRD v5"], ["t5-skema", "5.3", "Skema data"], ["t6-residensi", "6.8", "Keamanan 13"],
     ];
     for (const [idh, nomorH, awal] of sesuai) {
       expect(dari(idh).nomor, idh).toBe(nomorH);
@@ -165,7 +165,7 @@ describe("registry, meta, susunan blok, dan tautan", () => {
     expect(badan).toContain("| Pemasangan kembali arsip terenkripsi dengan `ATTACH PARTITION` | Rekaman berhenti di dekripsi file | [[t5-partisi]] |");
     expect(badan).toContain("Pemulihan butuh OpenBao hidup, dan satu file jadi satu pesan di memori");
     expect(readme).toContain("pemulihan arsip terenkripsi ke tabel dan `ATTACH PARTITION` (rekaman `t5-partisi` berhenti di CSV tanpa enkripsi)");
-    expect(badan.match(/ADR \d+/g)!.filter((x, i, a) => a.indexOf(x) === i).sort()).toEqual(["ADR 49", "ADR 57"]);
+    expect(badan.match(/ADR \d+/g)!.filter((x, i, a) => a.indexOf(x) === i).sort()).toEqual(["ADR 49", "ADR 57", "ADR 66"]); // ADR 66: keputusan 1816
   });
   test("tebakan Coba: jawabannya tidak tertulis di blok Mulai atau di teks Coba di atas widget, dan jawaban benar bukan pilihan terpanjang", () => {
     const sebelum = badan.slice(0, badan.indexOf("<WidgetLama"));
@@ -517,8 +517,10 @@ describe("diagram Rantai, skenario alur, ADR 57, dan kartu Cek diri", () => {
     const salah = adr.slice(adr.indexOf("**Kapan keputusan ini salah.**"), adr.indexOf("**Belum diputuskan.**"));
     expect(hitung(salah, /^- /gm)).toBe(6);
     expect(adr).toContain("**Belum diputuskan.** Tiga hal ini pertanyaan terbuka, bukan aturan.");
-    expect(adr).toContain("**Yang akan merevisinya.** Naskah Tahap 5 belum menugaskan ADR berikutnya untuk merevisi keputusan ini.");
-    // klaim negatif berlingkup naskah: tidak ada ADR lain di naskah yang menyebut ADR 57 sebagai yang direvisi
+    // Keputusan 1816: halaman ini dulu menulis bahwa belum ada ADR berikutnya. ADR 66 di 6.8 terbit sesudahnya dan menjawab tempat KEK,
+    // jadi hanya sebagian pertanyaan pertama yang tertutup. Isinya diperiksa ke 6.8 di belum-dijadwalkan.test.ts.
+    expect(adr).toContain("**Yang akan merevisinya.** ADR 66 di [[t6-residensi]] menjawab sebagian pertanyaan pertama: tiap negara punya KEK di KMS wilayahnya (Tidak dijalankan). Sisanya menunggu keputusan pemilik.");
+    // lingkup naskah Tahap 5: tidak ada ADR lain di naskah itu yang menyebut ADR 57 sebagai yang direvisi
     expect(naskah.split("\n").filter((b) => /^\| (5[89]|60) \|/.test(b) && /ADR 57/.test(b))).toEqual([]);
     for (const a of ["A ditolak", "B ditolak", "C ditolak", "D ditolak"]) expect(adr, a).toContain(`**${a}**`);
     // aturan 5 dan 6 diturunkan dari rekaman dan kode (tinjauan 5.26): trim butuh min_encryption_version, dan checksum di database

@@ -495,7 +495,7 @@ describe("registry, tautan, template blok, tabel, urutan tebakan, widget, dan ka
   test("tautan [[ID]]: semua ID ada di registry, dan janji lintas halaman ditepati (5.22 menunjuk ke sini, 5.1 dan 5.2 menunjuk ke sini)", () => {
     const ids = new Set([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!));
     for (const id of ids) if (id !== "berikutnya") expect(hal.some((x) => x.id === id), `[[${id}]] tidak ada di registry`).toBe(true);
-    expect([...ids].sort()).toEqual(["E1", "berikutnya", "t4-kartu", "t4-tim-infra", "t5-adr-60", "t5-m49", "t5-prd", "t5-rpo-rto", "t5-tim-infra"]);
+    expect([...ids].sort()).toEqual(["E1", "berikutnya", "t4-kartu", "t4-tim-infra", "t5-adr-60", "t5-m49", "t5-prd", "t5-rpo-rto", "t5-tim-infra", "t6-m54"]);
     expect(baca("situs/src/content/docs/tahap-5/m49-canary-sepertiga.mdx")).toContain("[[t5-rollout]]: progressive delivery, canary dengan traffic router, GitOps, dan kill switch yang dibaca semua pod. Keputusannya ADR 55.");
     expect(hal5).toContain("| Tempat flag kill switch kartu di luar proses | Dikerjakan: satu sakelar `kartu_aktif` di tabel `sakelar`, dibaca semua pod | ADR 55, [[t5-rollout]] |");
     expect(hal5).toContain("| Rilis kartu bertahap 1%, 5%, 25%, 100% | Dikerjakan: canary lewat Argo Rollouts | ADR 55, [[t5-rollout]] |");
@@ -714,7 +714,7 @@ describe("celah mutasi tanpa kunci: nomor versi, nomor ADR, sel tabel per baris 
       [
         ["Yang ditunda", "Kenapa ditunda", "Muncul lagi di"],
         ["Argo CD v3.5.6", "Butuh repo Git", "[[t5-tim-infra]]"],
-        ["Langkah 1% dan 25%", "Lab merekam langkah 5%", "Belum dijadwalkan"],
+        ["Langkah 1% dan 25%", "Lab merekam langkah 5%", "[[t6-m54]] untuk langkah 1% dan 25%. Promosi manual belum dijadwalkan"], // keputusan 1816: ADR 63 aturan 2
         ["Analisis p95", "Prometheus tidak dipasang", "[[t5-tim-infra]]"],
         ["Router selain Traefik", "Hanya Traefik 3.7.13", "Belum dijadwalkan"],
         ["HPA atas Rollout", "HPA di lab menargetkan Deployment", "Belum dijadwalkan"],

@@ -250,7 +250,7 @@ Kedua, bila pool 10 tidak muat tanpa panggilan luar, yaitu bila L melebihi 10 âˆ
 | Yang ditunda | Kenapa ditunda | Muncul lagi di |
 |---|---|---|
 | Pooler terpisah seperti PgBouncer | Dua instance memakai 30 dari 100 koneksi (Asumsi, hitungan di Paham). Pooler layak bila instance Ã— pool mendekati `max_connections` | [[t3-adr-33]] |
-| Circuit breaker | Push di luar transaction membuat penyedia yang gagal hanya menahan worker, bukan pembayaran | Belum dijadwalkan di naskah |
+| Circuit breaker | Push di luar transaction membuat penyedia yang gagal hanya menahan worker, bukan pembayaran | [[t4-breaker]] |
 | Mengubah ukuran pool dari L terukur | L seluruh request 0,35 koneksi (Asumsi), jauh dari 9; angkanya belum diukur di server sungguhan | [[t3-estimasi]] |
 
 </Blok>

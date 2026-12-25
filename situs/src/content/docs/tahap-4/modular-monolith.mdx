@@ -318,18 +318,18 @@ Naskah menyebut heuristik praktisi bahwa microservices baru masuk akal di atas Â
 - Saat kegagalan di tengah panggilan pembayaran ke ledger menghasilkan selisih yang tidak tertutup rekonsiliasi dalam satu hari kerja. Rekaman `proses-mati.txt` bagian C menunjukkan jurnal kedua sesudah 25 jam. SQL rekonsiliasi yang sama membaca Rp150.000 dari Rp300.000 (job-nya Tidak dijalankan).
 - Saat satu modul punya profil beban atau tim yang membuat deploy bersama tidak lagi masuk akal. Dari 13 developer dan 6,94 transaksi uang per detik, itu belum terlihat (Asumsi).
 
-**Yang akan merevisinya.** [[t4-tim-infra]] menambah pipeline per modul dan tes contract, dan [[t4-kartu]] memakai jalur ledger yang sama untuk otorisasi. ADR 12 direvisi di bagian service kedua. Pool per modul dan database fisik terpisah belum dijadwalkan.
+**Yang akan merevisinya.** [[t4-tim-infra]] menambah pipeline per modul dan tes contract, dan [[t4-kartu]] memakai jalur ledger yang sama untuk otorisasi. ADR 12 direvisi di bagian service kedua. Database fisik terpisah punya pemicunya di [[t5-adr-60]], dan pool per modul belum dijadwalkan.
 
 ### Sengaja belum dilakukan
 
 | Yang ditunda | Kenapa ditunda | Muncul lagi di |
 |---|---|---|
 | Satu pool koneksi per modul | Lab belum membangunnya: monolith memakai satu role dan satu pool | Belum dijadwalkan |
-| Database fisik terpisah per modul | 21 kunci asing lintas schema harus dibuang. Tidak dijalankan | Belum dijadwalkan |
+| Database fisik terpisah per modul | 21 kunci asing lintas schema harus dibuang. Tidak dijalankan | [[t5-adr-60]] |
 | Memindahkan kode ledger lama ke `internal/modul/` | Batas compiler hanya untuk paket baru. Lab menjaga kode lama dengan tes `go list -deps` | Belum dijadwalkan |
 | Kontrak kolom untuk identitas, merchant, dan platform | Lab hanya menurunkan kontrak ledger ke akun | Belum dijadwalkan |
 | Pemeriksa ADR wajib dan review CODEOWNERS di CI | Fitur GitHub, Tidak dijalankan. Plan pemilik [perlu verifikasi] | [[t4-tim-infra]] |
-| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | Belum dijadwalkan |
+| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | [[t5-mtls]] |
 
 </Blok>
 

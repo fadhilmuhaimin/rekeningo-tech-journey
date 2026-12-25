@@ -163,7 +163,7 @@ export const KALIMAT_TERKUNCI: string[] = [
  "- Saat dukungan provider OpenTofu tertinggal dari yang dibutuhkan. Jalan keluarnya Terraform atau Vault, sesuai lisensinya.",
  "- Saat PRD menuntut app tetap hidup bila satu mesin mati. Itu instance kedua, yang ADR 33 tunda, dengan pembanding 65.000 kejadian uang per hari dalam satu jendela `pg_dump` (Hitungan atas Asumsi).",
  "- Saat jeda baca melebihi 30 detik atau operator menulis lambat, rotasi urutan terbalik menolak lebih dari ±17 kabar (0,579 × 30; Hitungan atas Asumsi). Itu juga terjadi bila laju puncak melebihi 0,579 top-up per detik.",
- "**Yang akan merevisinya.** [[t4-tim-infra]] menjalankan pemindai atas seluruh konfigurasi staging dan state IaC di pipeline. Batas umur pembacaan secret, instance OpenBao terpisah, dan proxy kedua belum dijadwalkan. BFF terpisah dari halaman lama [[B11.2]] tidak dibahas di sini, dan [[t4-adr-45]] menyebutnya.",
+ "**Yang akan merevisinya.** [[t4-tim-infra]] menjalankan pemindai atas file konfigurasi staging di pipeline, dan [[t5-tim-infra]] memperluasnya ke state IaC. Batas umur pembacaan secret, instance OpenBao terpisah, dan proxy kedua belum dijadwalkan. BFF terpisah dari halaman lama [[B11.2]] tidak dibahas di sini, dan [[t4-adr-45]] menyebutnya.",
  "### Sengaja belum dilakukan",
  "| Yang ditunda | Kenapa ditunda | Muncul lagi di |",
  "|---|---|---|",

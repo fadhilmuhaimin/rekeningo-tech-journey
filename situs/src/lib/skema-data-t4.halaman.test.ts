@@ -526,7 +526,7 @@ Top-up per hari adalah ${titik(aktif(a4))} × ${koma(TOPUP_RATIO, 2)} = ${titik(
 | Yang ditunda | Kenapa ditunda | Muncul lagi di |
 |---|---|---|
 | Partisi \`posting\` per bulan | ±${duaKoma(P4 / 1e6)} juta posting per tahun (Asumsi); belum ada rekaman lab dengan ${titik(P4)} posting | Tahap 5, saat \`posting\` diperkirakan ±${duaKoma(P5 / 1e6)} juta per tahun (Asumsi) |
-| Database fisik terpisah per modul | ${LINTAS} foreign key lintas schema masih ada, dan satu role monolith membaca ${W(NMODUL - 1)} modul | Belum dijadwalkan; lihat [[t4-modul]] |
+| Database fisik terpisah per modul | ${LINTAS} foreign key lintas schema masih ada, dan satu role monolith membaca ${W(NMODUL - 1)} modul | [[t5-adr-60]] |
 | Satu pool koneksi per modul | Lab t4-modul belum membangunnya; monolith memakai satu role dan satu pool | Belum dijadwalkan |
 
 </Blok>
