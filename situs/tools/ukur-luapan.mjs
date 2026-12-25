@@ -16,8 +16,8 @@
 // sedangkan tugas raster cc yang dibutuhkan aktivasi tidak pernah dijalankan lagi. Jadi ulang sekali dipertahankan sampai
 // Chromium Playwright yang baru lolos ulang tools/percobaan-macet.mjs tanpa macet.
 // CPU hanya diukur sesudah halaman lain dijeda (lib/giliran.mjs, keputusan 1813). Sebelumnya CPU itu ikut menghitung
-// halaman lain: sejak run ini lebih lama dari batas 30 s, halaman lain selalu masih berjalan saat batasnya habis, jadi
-// syaratnya tidak pernah terpenuhi dan setiap macet Chromium memerahkan CI. Diuji tools/uji-luapan-macet.mjs.
+// halaman lain. Satu run lebih lama dari batas 30 s, jadi syaratnya hanya terpenuhi bila yang macet kebetulan halaman
+// terakhir di antrean (5 dari 15 macet di run terjadwal); sisanya memerahkan CI. Diuji tools/uji-luapan-macet.mjs.
 //   node tools/ukur-luapan.mjs --url http://127.0.0.1:4321 [--halaman /tahap-1/cadangan/] [--rinci]
 import fs from "node:fs";
 import path from "node:path";
@@ -230,7 +230,7 @@ await Promise.all(UKURAN.map(async (u) => {
     await giliran.kerja(() => page.close());
   }));
   // Renderer yang diam bisa menahan penutupan; batas 10 s, sisanya ditutup bersama proses. Penutupan memakai CPU proses
-  // browser (0,21 sampai 0,76 s di tiga log merah), jadi ia juga menunggu giliran.
+  // browser (0,21 sampai 0,76 s di lima log merah), jadi ia juga menunggu giliran.
   await giliran.kerja(() => denganBatas(() => ctx.close(), "tutup konteks", { ms: 10_000 })).catch(() => {});
 }));
 await denganBatas(() => browser.close(), "tutup browser", { ms: 10_000 }).catch(() => {});
