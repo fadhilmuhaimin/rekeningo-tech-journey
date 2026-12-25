@@ -497,7 +497,7 @@ Polesan dari tinjauan Tahap 5 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - Paragraf `aman` di blok Coba menulis jawaban Tebak (SAN, bukan CN, 403) di bawah widget sebelum pembaca memilih (komponen Blok, berlaku untuk semua halaman Tahap 5).
 - "sertifikat daun" dan "kegunaan" sertifikat (extended key usage) dipakai di 5.19 tanpa arti di pemakaian pertama; 3.25 juga memakai "daun" tanpa definisi: satu kalimat arti atau baris glosarium.
 - "Empat sertifikat yang salah" di Mulai dan Paham juga menghitung pemanggil tanpa sertifikat: "empat penolakan" lebih tepat. Lima paragraf berkalimat lima (peringatan audit bahasa, 15 peringatan) bisa dipangkas.
-- Paragraf kunci bersama di 5.19 hampir sama dengan paragraf "Kunci bersama dari Tahap 4" di 5.18: pertimbangkan satu tempat dan tautan. 5.19 juga bisa menyebut bahwa 4.13 menaruh TLS antar service dan rotasi kunci layanan di Sengaja belum (belum dijadwalkan) dan ADR 53 menjawabnya.
+- Paragraf kunci bersama di 5.19 hampir sama dengan paragraf "Kunci bersama dari Tahap 4" di 5.18: pertimbangkan satu tempat dan tautan. 5.19 juga bisa menyebut bahwa 4.13 menaruh TLS antar service dan rotasi kunci layanan di Sengaja belum (belum dijadwalkan) dan ADR 53 menjawabnya. Sesudah #562, 4.13 menunjuk ke 5.19.
 - "Dokumentasi Istio dan Linkerd tidak dibuka" berlaku untuk halaman ini saja: 5.30 membuka halaman definisi Istio. Tulis "untuk halaman ini".
 - Kalimat "cert-manager membuat sertifikat TLS untuk workload" berasal dari halaman utama dokumentasi (cert-manager.io/docs/), bukan halaman Certificate yang ditautkan sesudahnya: tambahkan tautan atau pisahkan kalimat.
 - Kolom Kekurangan opsi B (token bisa dipakai ulang oleh pemegang mana pun) tanpa sumber; RFC 9449 bagian 1 menulis "the typical bearer token, which can be used by any party in possession of such a token".
@@ -599,3 +599,8 @@ Polesan dari tinjauan Tahap 5 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - Alat: `situs/tools/eval-coba.mjs` dengan selektor atribut `data-blok` berawalan `blok-coba` dan uji diri yang menghapus `aria-pressed`; parser `eval_tahap.py adr` yang membaca tabel satu opsi per baris (ADR 35 di 4.9 dan ADR 51 di 5.15 terbaca opsi 0).
 - Brief: `plan/BRIEF-SUBAGEN.md` menulis bahwa preload Chrome sistem hanya di depan satu perintah alat ukur (bukan `NODE_OPTIONS` global yang membuat langkah Vitest gerbang berhenti dengan exit 1), bahwa prasyarat halaman ditulis di registri (sinkron_cerita.py menulis ulang baris meta Prasyarat dari field `prasyarat`), dan bahwa teks tabel di berkas plan tidak memuat pola nama atribut, tanda sama dengan, lalu nilai (gitleaks menutup #533); tulis atribut dengan kata-kata.
 - Prompt EVAL-6: W2 untuk tahap tanpa lab ditulis sebagai telusur label (filter `lab` memberi 0 halaman) dan W7 tidak berlaku (naskah tanpa ERD).
+
+## Dari PR subagen (dilipat tools/lipat_masuk.py)
+
+- 5.11 "Yang akan merevisinya" menulis bahwa 5.30 mencatat pg_partman dan partisi `jurnal`. 5.30 tidak menyebut keduanya, dan tabel 5.11 sendiri menulis "Belum dijadwalkan". Tidak diubah di #562.
+- "Satu pool koneksi per modul" di 4.5, 4.13, dan 4.29: ADR 50 dan ADR 52 memberi tiap service satu role, dan pool server PgBouncer dihitung per role. Halaman Tahap 5 tidak menulis bahwa butir itu selesai. Perlu dinilai apakah ketiga tempat itu menunjuk ke 5.13 atau 5.17.
