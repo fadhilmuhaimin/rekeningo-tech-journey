@@ -439,7 +439,13 @@ describe("opsi, keputusan, dan opsi A yang dihitung dengan asumsi yang sama", ()
     sekali("Akibatnya, pemicu baris 4 dan 9 tidak punya ambang untuk dibandingkan. ADR 64 dan ADR 66 juga memilih satu primary per negara tanpa angka itu. Keduanya bersandar pada RPO dan residensi data, bukan pada bukti bahwa satu primary cukup.");
     const n = Number(cari(/2\.115 ÷ 15 = (\d+) per detik/, hal529, "pembayaran per detik")[1]);
     expect(hal529).toContain("Databasenya bersih dan tanpa replica");
-    sekali(`Rekaman terdekat adalah ${n} pembayaran per detik yang selesai di satu laptop ([[t5-m51]], Rekaman lab Tahap 5). Itu ${n} ÷ ${f(uang * BAGI[0], 1)} = ${persen(n, bulat(uang * BAGI[0], 1))} dari beban primary paling ramai. Rekaman itu menulis apa yang selesai, bukan batasnya, dan databasenya berjalan tanpa replica.`);
+    // Keputusan 1815: rekamannya memuat jumlah dan lama, jadi 141 adalah hitungan (sama dengan 5.29 dan 6.12), bukan keluaran lab.
+    const beban = baca("labs/api-t5/output/beban.txt");
+    const bayar = Number(cari(/^status: 200 x\d+, 201 x(\d+) /m, beban, "pembayaran di rekaman")[1]);
+    const lama = Number(cari(/^# --- A\. (\d+) detik pada /m, beban, "lama beban")[1]);
+    expect(bayar / lama).toBe(n);
+    expect(halaman).not.toMatch(/141[^.]*\(\[\[t5-m51\]\], Rekaman lab/);
+    sekali(`Rekaman terdekat adalah ${n} pembayaran per detik yang selesai di satu laptop, yaitu ${f(bayar, 0)} pembayaran selama ${lama} detik ([[t5-m51]], Hitungan atas Rekaman lab Tahap 5). Itu ${n} ÷ ${f(uang * BAGI[0], 1)} = ${persen(n, bulat(uang * BAGI[0], 1))} dari beban primary paling ramai. Rekaman itu menulis apa yang selesai, bukan batasnya, dan databasenya berjalan tanpa replica.`);
     expect(fs.readdirSync(path.join(akar, "labs")).filter((d) => /^(api-t6|t6-)/.test(d))).toEqual([]);
   });
 });
@@ -638,7 +644,7 @@ describe("registry, templat, tautan, label, Cek diri, dan riset", () => {
     for (const m of badan.matchAll(/\(Asumsi (\w+)/g)) expect(["cerita", "desain", "lab", "naskah", "produk"], badan.slice(m.index - 30, m.index + 30)).toContain(m[1]);
     for (const x of [halaman, JSON.stringify(rantaiMentah), JSON.stringify(banding), JSON.stringify(kartuT6)]) expect(x).not.toMatch(/\bR\d-\d+|keputusan \d{3,4}|#\d{3}\b/);
     for (const m of halaman.matchAll(/Rekaman lab( Tahap (\d))?/g)) expect(["3", "5"], halaman.slice(m.index - 30, m.index + 40)).toContain(m[2]);
-    for (const m of badan.matchAll(/Hitungan (\S+) (\S+)/g)) if (!["di", "koneksi"].includes(m[1]!)) expect([m[1], /^Asumsi/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
+    for (const m of badan.matchAll(/Hitungan (\S+) (\S+)/g)) if (!["di", "koneksi"].includes(m[1]!)) expect([m[1], /^(Asumsi|Rekaman)/.test(m[2]!)], badan.slice(m.index - 40, m.index + 40)).toEqual(["atas", true]);
   });
   test("paragraf Inti, sisa butir 1 dan 2, dan status", () => {
     for (const k of [

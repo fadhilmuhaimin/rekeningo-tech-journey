@@ -136,7 +136,7 @@ ADR 53 sudah memilih mTLS di kode Go: identitas pemanggil dibaca dari SAN pada s
 
 Service mesh adalah lapisan infrastruktur untuk keamanan, observability, dan lalu lintas antar service. Ia bekerja lewat proxy tanpa mengubah kode service ([Istio: The Istio service mesh](https://istio.io/latest/about/service-mesh/), halaman menulis Istio 1.31.3 di kakinya, dibuka 2026-11-06, Tidak dijalankan). Mesh menaruh satu komponen lagi di jalur tiap panggilan. ADR 53 sudah menimbang itu, dan ADR 60 menundanya sampai pemicunya terpenuhi ([[t5-adr-60]]).
 
-**Satu hal tetap terbuka: rotasi.** ADR 53 menulis bahwa pada tujuan kritis kedua, mesh atau SPIFFE (standar identitas untuk service) lebih ringan daripada rotasi sertifikat dengan tangan ([[t5-mtls]]). ADR 61 menyeragamkan cara memuat sertifikat dan tidak menulis cara merotasinya. Rotasi otomatis juga belum ada di Tahap 5 (Tidak dijalankan).
+**Satu hal tetap terbuka: mengerjakan rotasi.** ADR 53 aturan 6 sudah menulis bahwa sertifikat diputar otomatis, dan lab Tahap 5 tidak menjalankannya ([[t5-mtls]], Tidak dijalankan). Pada tujuan kritis kedua, ADR itu menulis mesh atau SPIFFE (standar identitas untuk service) lebih ringan daripada rotasi sertifikat dengan tangan. ADR 61 menyeragamkan cara memuat sertifikat dan tidak menulis cara merotasinya. [[t6-adr-69]] menulis rotasi sebagai pekerjaan tim Platform, dengan batas waktu tanggal habis sertifikat pertama.
 
 ### Yang tidak dijalankan
 
@@ -201,7 +201,7 @@ Service mesh adalah lapisan infrastruktur untuk keamanan, observability, dan lal
 |---|---|---|
 | Portal developer | Portal adalah kerangka, dan template serta pipeline harus ditulis lebih dulu | Belum dijadwalkan |
 | Service mesh penuh | Identitas dikerjakan di template dengan satu cara | [[t6-adr-69]] |
-| Rotasi sertifikat otomatis | ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya | Belum dijadwalkan |
+| Rotasi sertifikat otomatis | ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya. ADR 53 aturan 6 sudah menulis rotasi otomatis ([[t5-mtls]]), tetapi belum dikerjakan | [[t6-adr-69]] |
 | Definisi baku adopsi golden path | Dua sumber yang dibuka tidak menulisnya, dan 50% serta 90 hari adalah Asumsi | Belum dijadwalkan |
 | Template dan pipeline sungguhan | Tahap 6 tidak punya lab | Belum dijadwalkan |
 

@@ -694,7 +694,13 @@ describe("penutup celah mutasi: nomor, daftar, sel tabel, kata penentu, dan kuti
     const tanya = cari(/Cek \d pertanyaan<\/summary>\n\n([\s\S]*?)\n\nYakin/, badan, "tiga pertanyaan")[1]!.split("\n").map((x) => x.slice(3));
     const soal = [...blok("Kunci").matchAll(/^\*\*\d\.\*\* (.+)$/gm)].map((m) => m[1]!);
     expect(tanya[0]).toBe(soal[0]);
-    expect(tanya[1]!.replace("kunci untuk pseudonim", "kunci sinyal")).toBe(soal[1]);
+    // Keputusan 1815: KEK diartikan di pemakaian pertamanya, dengan arti yang sama dengan 6.1 dan kepanjangan dari glosarium.
+    const arti = "KEK (key encryption key) adalah kunci yang membungkus kunci data. ";
+    expect(tanya[1]!.startsWith(arti)).toBe(true);
+    expect((front + badan).indexOf("KEK")).toBe((front + badan).indexOf(arti));
+    expect(baca("situs/src/content/docs/tahap-6/prd-v6.mdx")).toContain("KEK adalah kunci yang membungkus kunci data.");
+    expect(baca("situs/data/glosarium.json")).toContain('"t": "KEK (key encryption key)"');
+    expect(tanya[1]!.replace(arti, "").replace("kunci untuk pseudonim", "kunci sinyal")).toBe(soal[1]);
     expect(tanya[2]).toBe(soal[2]);
   });
 

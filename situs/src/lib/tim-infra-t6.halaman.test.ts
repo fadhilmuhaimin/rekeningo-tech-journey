@@ -198,7 +198,9 @@ describe("tim dan rumpun dari naskah", () => {
     sekali(`Dibanding dua penjaga per tim di tabel di atas, empat rumpun pertama memotong waktu jaga tepat separuh. Rumpun ${ps.nama} memotongnya kira-kira separuh, dari ${persen(2 / orang("Platform"))} dan ${persen(2 / orang("SRE"))} menjadi ${persen(2 / ps.orang)} (Hitungan atas Asumsi cerita).`);
     expect(paham.indexOf("| Tim | Orang | Dijaga tim sendiri |")).toBeLessThan(paham.indexOf("di tabel di atas"));
     sekali("Dibanding bentuk satu penjaga itu, waktu jaga tidak turun. Yang bertambah adalah sekunder.");
-    sekali("Dua tim kecil berbagi satu giliran jaga, jadi waktu jaga tiap orang turun separuh.");
+    // Keputusan 1815: Inti menyebut pembandingnya di kalimat yang sama, karena dibanding satu penjaga per tim waktunya tidak turun.
+    sekali("Dua tim kecil berbagi satu giliran jaga, jadi waktu jaga tiap orang turun separuh dibanding dua penjaga per tim.");
+    expect(mdx).not.toContain("turun separuh.");
     // ADR 59: syarat salah dibaca ke halaman 5.28, dan janji 6.1 ("Dilanjutkan di") ditepati
     const batas59 = Number(cocok(t528, /\| Tim platform dan SRE melewati (\d+) orang \|/)[1]);
     expect(t61).toMatch(/\| 59 \(\[\[t5-onprem\]\]\)[^|]*\|[^|]*\|[^|]*\|[^|]*\[\[t6-tim-infra\]\] \|/);
@@ -244,7 +246,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
   test("tiap persamaan benar bila dihitung ulang dari angka yang tertulis", () => {
     for (const { kiri, kanan, pct } of persamaan) {
       const tok = kiri.split(" ");
-      const nilai = tok.filter((_, i) => i % 2 === 0).map((x) => num(x.replace("%", "")));
+      const nilai = tok.filter((_, i) => i % 2 === 0).map((x) => num(x.replace("%", "")) / (x.endsWith("%") ? 100 : 1));
       const op = tok.filter((_, i) => i % 2 === 1);
       const suku: number[] = [nilai[0]!];
       op.forEach((o, i) => {
@@ -284,6 +286,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "2 ÷ 7 = 28,6%": 2,
         "2 ÷ 8 = 25%": 4,
         "2 ÷ 9 = 22,2%": 1,
+        "2% × 43,2 = 0,864": 1,
         "2,0 ÷ 0,1 = 20": 1,
         "20 × 22 ÷ 360 = 1,2": 1,
         "20 × 22 ÷ 60 = 7,3": 1,
@@ -326,7 +329,10 @@ describe("hitungan di prosa, tabel, dan widget", () => {
     const anggaran = num(cocok(t61, /0,001 × 43\.200 = ([\d,]+) menit/)[1]!);
     const deteksi = num(cocok(t527, /2% × 43,2 = ([\d,]+) menit, atau ±52 detik/)[1]!);
     expect(bulat(deteksi * 60)).toBe(52);
-    sekali(`Pada kegagalan total dengan lalu lintas tetap, alert ADR 58 berbunyi sesudah ${String(deteksi).replace(".", ",")} menit, atau ±52 detik ([[t5-tim-infra]], Hitungan atas Asumsi).`);
+    // Keputusan 1815: rumus 0,864 ditulis di tempat. 2% dibaca dari tabel alert 5.27 (jendela 1 jam), 43,2 dari 6.1.
+    const bagianAlert = num(cocok(t527, /\| 1 jam \| 5 menit \| [\d,]+ \| (\d+)% \| memanggil orang \|/)[1]!);
+    expect(bulat((bagianAlert / 100) * anggaran, 3)).toBe(deteksi);
+    sekali(`Pada kegagalan total dengan lalu lintas tetap, alert ADR 58 berbunyi saat ${bagianAlert}% anggaran kegagalan habis. Anggaran itu ${String(anggaran).replace(".", ",")} menit per 30 hari, jadi ${bagianAlert}% × ${String(anggaran).replace(".", ",")} = ${String(deteksi).replace(".", ",")} menit, atau ±52 detik ([[t5-tim-infra]], Hitungan atas Asumsi).`);
     const jawab = Number(cocok(barisRiset(155), /"Typical values are (\d+) minutes for user-facing/)[1]);
     sekali(`Buku SRE menulis ${jawab} menit sebagai nilai umum`);
     sekali(`Bila primer tidak menjawab dalam ${jawab} menit, panggilan pindah ke sekunder (Asumsi desain).`);
@@ -375,7 +381,7 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "15,4": 1,
         "16,7": 1,
         "18,2": 8,
-        "2": 58,
+        "2": 60,
         "2,0": 3,
         "2,4": 1,
         "2,6": 1,
@@ -393,13 +399,13 @@ describe("hitungan di prosa, tabel, dan widget", () => {
         "3": 13,
         "3,3": 1,
         "3,8": 3,
-        "30": 4,
+        "30": 5,
         "33,3": 8,
         "35": 2,
         "360": 1,
         "4": 18,
         "40": 13,
-        "43,2": 1,
+        "43,2": 3,
         "44": 1,
         "47": 2,
         "48": 1,

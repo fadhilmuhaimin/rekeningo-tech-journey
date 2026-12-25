@@ -384,7 +384,7 @@ describe("registry, tautan, template blok, widget, kartu, tebakan, dan kata", ()
     for (const id of new Set(semua)) expect(hal.some((x) => x.id === id) || id === "A0", `id tidak ada di registry: ${id}`).toBe(true);
     const hitung: Record<string, number> = {};
     for (const id of semua) hitung[id] = (hitung[id] ?? 0) + 1;
-    expect(hitung).toEqual({ "t6-fitur-teknis": 2, "t5-tim-infra": 4, "t6-prd": 3, "t5-mtls": 6, "t5-adr-60": 3, "t5-onprem": 1, "t6-adr-69": 3, "t6-m53": 2, "t6-m54": 1, "t6-tim-infra": 1 });
+    expect(hitung).toEqual({ "t6-fitur-teknis": 2, "t5-tim-infra": 4, "t6-prd": 3, "t5-mtls": 7, "t5-adr-60": 3, "t5-onprem": 1, "t6-adr-69": 5, "t6-m53": 2, "t6-m54": 1, "t6-tim-infra": 1 });
     expect(dari("t6-prd").nomor).toBe("6.1");
     expect(dari("t6-fitur-teknis").prasyarat).toContain("t6-prd");
   });
@@ -656,8 +656,15 @@ describe("celah turunan dari tinjauan: Inti, nomor ADR per tautan, penulis per k
     expect(adr53).toContain("mesh atau SPIFFE lebih ringan daripada rotasi dengan tangan");
     expect(adr53).toContain("| Rotasi sertifikat otomatis |");
     expect(selAdr61[1]).not.toMatch(/rotasi/i);
-    expect(badan).toContain("ADR 53 menulis bahwa pada tujuan kritis kedua, mesh atau SPIFFE (standar identitas untuk service) lebih ringan daripada rotasi sertifikat dengan tangan ([[t5-mtls]]). ADR 61 menyeragamkan cara memuat sertifikat dan tidak menulis cara merotasinya.");
-    expect(badan).toContain("| Rotasi sertifikat otomatis | ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya | Belum dijadwalkan |");
+    // Keputusan 1815: halaman ini dulu menulis rotasi "belum ada di Tahap 5" dan "Belum dijadwalkan", padahal ADR 53 aturan 6 dan
+    // ADR 69 aturan 6 sudah menulisnya. Kedua aturan dibaca ke halamannya, dan kalimat lama tidak boleh kembali.
+    expect(adr53).toContain("6. Sertifikat berasal dari CA internal dan diputar otomatis.");
+    const adr69 = baca("situs/src/content/docs/tahap-6/sengaja-belum.mdx");
+    expect(adr69).toContain("6. Rotasi sertifikat bukan butir tunda. Ia pekerjaan terbuka tim Platform di template golden path, dan batas waktunya tanggal habis sertifikat pertama.");
+    expect(badan).toContain("**Satu hal tetap terbuka: mengerjakan rotasi.** ADR 53 aturan 6 sudah menulis bahwa sertifikat diputar otomatis, dan lab Tahap 5 tidak menjalankannya ([[t5-mtls]], Tidak dijalankan). Pada tujuan kritis kedua, ADR itu menulis mesh atau SPIFFE (standar identitas untuk service) lebih ringan daripada rotasi sertifikat dengan tangan. ADR 61 menyeragamkan cara memuat sertifikat dan tidak menulis cara merotasinya. [[t6-adr-69]] menulis rotasi sebagai pekerjaan tim Platform, dengan batas waktu tanggal habis sertifikat pertama.");
+    expect(badan).toContain("| Rotasi sertifikat otomatis | ADR 61 menulis cara memuat sertifikat, bukan cara merotasinya. ADR 53 aturan 6 sudah menulis rotasi otomatis ([[t5-mtls]]), tetapi belum dikerjakan | [[t6-adr-69]] |");
+    expect(badan).not.toMatch(/rotasi otomatis juga belum ada/i);
+    for (const b of badan.split("\n").filter((x) => /rotasi/i.test(x))) expect(b).not.toMatch(/belum dijadwalkan/i);
     expect(adr60).toContain('"Terpenuhi" berarti keadaan sama dengan pemicunya, dan tidak berarti komponennya terbukti perlu.');
     expect(badan).toContain("ADR 60 menulis bahwa pemicu yang terpenuhi tidak berarti komponennya terbukti perlu ([[t5-adr-60]]).");
   });
