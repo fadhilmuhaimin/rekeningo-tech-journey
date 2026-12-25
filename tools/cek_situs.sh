@@ -119,11 +119,11 @@ if [ "$MODE" != "--ukur" ]; then
   echo "== uji pemeriksa tautan (lolos palsu, keputusan 318)"; $PY tools/test_cek_tautan.py | tail -1
   echo "== Inti di halaman konsep: tiap halaman konsep punya <h2> Inti berisi prosa di blok Mulai (keputusan 1811)"; $PY tools/cek_inti.py
   echo "== uji pemeriksa Inti (lolos palsu, keputusan 1811)"; $PY tools/test_cek_inti.py | tail -1
-  echo "== uji pemeriksa rantai, ADR, gejala, dan daftar tahap gerbang (lolos palsu, keputusan 1129, 1696)"; $PY tools/test_eval_tahap.py | tail -1
-  # Tahap 1 sampai 5 wajib lengkap (semua halaman bernomornya ada); tahap sesudahnya (Tahap 6) ikut diperiksa begitu lengkap,
-  # tanpa ada yang perlu mengingat daftar ini. Tahap yang baru sebagian tidak diperiksa dan tidak menggagalkan (keputusan 1696).
-  TAHAP_WAJIB="1 2 3 4 5"
-  echo "== tahap lengkap yang dijaga rantai dan gejala (Tahap 1 sampai 5 wajib)"
+  echo "== uji pemeriksa rantai, ADR, gejala, dan daftar tahap gerbang (lolos palsu, keputusan 1129, 1696, 1810, 1812)"; $PY tools/test_eval_tahap.py | tail -1
+  # Keenam tahap wajib lengkap (semua halaman bernomornya ada). Tanpa Tahap 6 di daftar ini, halaman Tahap 6 yang kembali
+  # "segera" hanya membuat tahapnya "sebagian", lalu rantai dan gejalanya dilewati tanpa gagal (keputusan 1696, 1810).
+  TAHAP_WAJIB="1 2 3 4 5 6"
+  echo "== tahap lengkap yang dijaga rantai dan gejala (Tahap 1 sampai 6 wajib)"
   TAHAP_LENGKAP=$($PY tools/eval_tahap.py lengkap)
   for T in $TAHAP_WAJIB; do
     case " $TAHAP_LENGKAP " in *" $T "*) ;; *) echo "GAGAL: Tahap $T tidak lengkap (ada halaman bernomor yang belum ada), jadi rantai dan gejalanya tidak bisa diperiksa"; exit 1 ;; esac
@@ -134,10 +134,10 @@ if [ "$MODE" != "--ukur" ]; then
     if $PY tools/eval_tahap.py rantai "$T" >"$LOG" 2>&1; then tail -1 "$LOG"; rm -f "$LOG"
     else cat "$LOG"; rm -f "$LOG"; echo "GAGAL: rantai Berikutnya Tahap $T"; exit 1; fi
   done
-  echo "== gejala per tahap lengkap: tiap halaman Masalah punya blok Gejala, adegannya tanpa kalimat definisi (keputusan 1696)"
+  echo "== gejala per tahap lengkap: tiap masalah bernomor M di naskah punya halaman dengan adegan, dan adegannya tanpa kalimat definisi (keputusan 1696, 1812)"
   for T in $TAHAP_LENGKAP; do
     LOG=$(mktemp)
-    if $PY tools/eval_tahap.py gejala "$T" >"$LOG" 2>&1; then echo "gejala Tahap $T: $(wc -l <"$LOG" | tr -d ' ') halaman Masalah bersih"; rm -f "$LOG"
+    if $PY tools/eval_tahap.py gejala "$T" >"$LOG" 2>&1; then tail -1 "$LOG"; rm -f "$LOG"
     else cat "$LOG"; rm -f "$LOG"; echo "GAGAL: gejala Tahap $T"; exit 1; fi
   done
   echo "== kontras dua mode";          $PY tools/contrast.py | tail -1
