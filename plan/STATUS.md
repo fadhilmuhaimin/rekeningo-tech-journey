@@ -1,6 +1,6 @@
 # Status
 
-Diperbarui: 2026-12-25 (mode penyelesaian penuh; Tahap 1 sampai 6 selesai dan tercatat sampai #562, berikutnya LAPORAN-AKHIR; semula 2026-10-23 Tahap 2–6 dimulai; Tahap 1 selesai, tinjauan pemilik dilewati sampai akhir). Catatan singkat tentang keadaan panduan dan pekerjaan yang masih terbuka. Keputusan dan alasannya ada di [KEPUTUSAN.md](KEPUTUSAN.md).
+Diperbarui: 2026-12-25 (mode penyelesaian penuh; Tahap 1 sampai 6 selesai, dan `plan/LAPORAN-AKHIR.md` menunggu jawaban pemilik; semula 2026-10-23 Tahap 2–6 dimulai; Tahap 1 selesai, tinjauan pemilik dilewati sampai akhir). Catatan singkat tentang keadaan panduan dan pekerjaan yang masih terbuka. Keputusan dan alasannya ada di [KEPUTUSAN.md](KEPUTUSAN.md).
 
 ## Keadaan sekarang
 
