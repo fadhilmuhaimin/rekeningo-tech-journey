@@ -28,7 +28,7 @@ export const BARIS_MDX: string[] = [
  "<details class=\"question\">",
  "<summary>Sudah tahu? Cek 3 pertanyaan</summary>",
  "1. Tiga negara melihat 12, 14, dan 12 akun di empat perangkat yang sama. Hitungan apa yang harus digabung, dan data apa yang tetap di negaranya?",
- "2. KEK dipisah per wilayah, sedangkan kunci untuk pseudonim dipakai tiga negara. Apa beda akibatnya bila salah satunya bocor?",
+ "2. KEK (key encryption key) adalah kunci yang membungkus kunci data. KEK dipisah per wilayah, sedangkan kunci untuk pseudonim dipakai tiga negara. Apa beda akibatnya bila salah satunya bocor?",
  "3. Staf negara pertama ingin membuka data user negara kedua. Aturan negara mana yang berlaku, dan di mana catatannya ditulis?",
  "Yakin dengan ketiganya? Lompat ke [[t6-m57]].",
  "</details>",
@@ -446,5 +446,5 @@ export const BARIS_RISET: string[] = [
 ];
 export const KATA_KUNCI: string[] = ["tidak", "bukan", "belum", "hanya", "tanpa", "boleh", "bisa", "ditolak", "ditunda", "menolak", "sebelum", "sesudah", "semua", "tiap", "satu", "dua", "tiga", "empat", "lima", "pertama", "kedua", "ketiga", "asal", "pasangan", "pusat", "kek", "standby", "replica", "backup", "snapshot", "cadangan", "ciphertext", "terbuka", "rendah", "tinggi", "keluar", "kirana", "arga", "laras", "ratih", "security", "sre"];
 /** Jumlah tiap kata di KATA_KUNCI, urut sama. */
-export const KATA_PENENTU: Record<string, number[]> = {"halaman": [97, 15, 18, 18, 16, 9, 26, 9, 3, 5, 2, 6, 7, 40, 82, 20, 41, 11, 4, 12, 24, 10, 3, 19, 11, 26, 8, 7, 11, 8, 3, 4, 10, 1, 2, 10, 4, 4, 2, 2, 3, 3], "banding": [8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 0, 10, 2, 6, 0, 0, 1, 2, 0, 0, 3, 17, 12, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "rantai": [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]};
+export const KATA_PENENTU: Record<string, number[]> = {"halaman": [97, 15, 18, 18, 16, 9, 26, 9, 3, 5, 2, 6, 7, 40, 82, 20, 41, 11, 4, 12, 24, 10, 3, 19, 11, 27, 8, 7, 11, 8, 3, 4, 10, 1, 2, 10, 4, 4, 2, 2, 3, 3], "banding": [8, 0, 0, 0, 0, 0, 0, 0, 0, 1, 2, 0, 1, 0, 10, 2, 6, 0, 0, 1, 2, 0, 0, 3, 17, 12, 1, 0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "rantai": [1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]};
 export const SIDIK_RISET: Record<string, { kutipan: number[]; tanggal: string }> = {"R6-145": {"kutipan": [51, 205, 49, 276, 43, 71, 64, 59, 122], "tanggal": "2026-12-24 2025-12-05 2026-02-05 2026-12-24 v2.7.2 v2.7.2 2026-12-24 v2.7.4 2026-12-17 v2.7.2"}, "R6-146": {"kutipan": [34, 55, 125, 124, 82, 33, 175, 191, 63, 99, 129], "tanggal": "2026-12-24 2026-12-24 2026-12-24"}, "R6-147": {"kutipan": [15, 127, 79, 67, 118, 22], "tanggal": "2026-12-24 2026-12-24 2026-12-24 v1.23.3 2026-12-16 v1.23.3 2026-12-16 v1.22.1"}, "R6-148": {"kutipan": [16, 86, 122, 68, 50, 91], "tanggal": "2026-12-24 2026-12-24 2026-10-31"}, "R6-149": {"kutipan": [78, 42, 58, 81, 50, 59, 37, 31, 40, 93], "tanggal": "2026-12-24 2026-12-24"}};

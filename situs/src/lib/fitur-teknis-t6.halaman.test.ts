@@ -439,6 +439,12 @@ describe("blok Pertanyaan sebelum kode: tiga hal, versi pertama, tujuh kejadian,
     expect(adr45).toContain("**Keputusan: opsi C.** Enam aturan:");
     expect(adr45).toContain("2. Uang tidak dibaca dari salinan di luar primary.");
     expect(prd5).toContain("Angka yang saya tanda tangani harus dibaca dari catatan yang sama dengan yang menggerakkan uang. Salinan boleh untuk dilihat, bukan untuk memutuskan.");
+    // Keputusan 1815: prinsip naskah tetap, tetapi ADR 67 menilai transaksi dari salinan. Petunjuknya menempel di butir yang sama, dan
+    // isinya diturunkan dari 6.9, bukan putusan tentang syarat Pak Hadi (itu milik pemilik).
+    const hal69 = baca("situs/src/content/docs/tahap-6/m57-biaya-per-transaksi.mdx");
+    expect(hal69).toContain("Halaman ini membacanya lebih sempit, sebagai aturan untuk uang dan saldo (Penalaran).");
+    expect(hal69).toMatch(/^4\. Proses itu membaca salinan fitur baca-saja/m);
+    expect(blok).toContain("dengan jarak ketertinggalan dan batas wilayah yang disebut. Skor risiko di [[t6-m57|M57]] menilai transaksi dari salinan, dan halaman itu membaca syarat Pak Hadi hanya untuk uang dan saldo.\n");
     expect(naskah).toContain("Selisih pembulatan harus punya akun, dan tidak boleh ada saldo yang berubah tanpa kejadian.");
     expect(blok).toContain("Selisih pembulatan masuk akun sendiri, sesuai syarat Pak Hadi di [[t6-prd]].");
   });
@@ -482,7 +488,7 @@ describe("blok Pertanyaan sebelum kode: tiga hal, versi pertama, tujuh kejadian,
   test("kode M di sel tabel menunjuk halaman yang benar menurut judul registry: M52 sampai M57 dan Keamanan 13", () => {
     const tautan = [...blok.matchAll(/\[\[([^\]|\\]+)\\?\|([^\]]+)\]\]/g)].map((m) => [m[1]!, m[2]!]);
     const dalamTabel = tautan.filter(([, teks]) => /^(M\d\d|Keamanan 13)$/.test(teks!));
-    expect(dalamTabel.map(([id, teks]) => `${teks}=${id}`)).toEqual(["M56=t6-m56", "Keamanan 13=t6-residensi", "M55=t6-m55", "M53=t6-m53", "M52=t6-m52", "M54=t6-m54", "M57=t6-m57", "M56=t6-m56", "Keamanan 13=t6-residensi"]);
+    expect(dalamTabel.map(([id, teks]) => `${teks}=${id}`)).toEqual(["M57=t6-m57", "M56=t6-m56", "Keamanan 13=t6-residensi", "M55=t6-m55", "M53=t6-m53", "M52=t6-m52", "M54=t6-m54", "M57=t6-m57", "M56=t6-m56", "Keamanan 13=t6-residensi"]);
     for (const [id, teks] of dalamTabel) expect(dari(id!).judul.startsWith(`${teks}:`), `${teks} → ${id}`).toBe(true);
   });
   test("tiga pertanyaan yang ditanam: kalimat naskah, dan penunjuk ke 6.7, 6.8, dan 6.10 dari registry", () => {
@@ -966,6 +972,7 @@ describe("tautan, ID internal, kata per konsep, dan klaim universal", () => {
       "Uang bergerak hanya lewat [[t2-ledger|ledger]], dan jurnal seimbang per mata uang.",
       "Satu jurnal tidak pernah menjumlahkan dua mata uang.",
       "Salinan, ringkasan, dan sinyal hanya untuk dilihat, bukan untuk memutuskan (syarat Pak Hadi di [[t5-prd]]), dengan jarak ketertinggalan dan batas wilayah yang disebut.",
+      "Skor risiko di [[t6-m57|M57]] menilai transaksi dari salinan, dan halaman itu membaca syarat Pak Hadi hanya untuk uang dan saldo.",
       "Tak satu pun baris direkam di Tahap 6.",
       "Cara pertama itu memperlakukan semua negara, wilayah, dan tim seperti satu.",
       "Hasil rumus memakai label masukan terlemahnya, jadi seluruh tabel berlabel Asumsi.",
@@ -1121,7 +1128,7 @@ describe("kalimat prosa terkunci per paragraf", () => {
     "*Unit terkecil* adalah satuan paling kecil sebuah mata uang. Rupiah memakai eksponen 0, jadi Rp100.000 tetap bilangan bulat 100000 di ledger (Asumsi desain). Konversi bentuk hanya terjadi di batas dengan pihak luar, dan [[t6-m56|M56]] membahasnya.",
     "Tiga hal harus selalu benar di Tahap 6. Dua pertama melanjutkan Tahap 2 dan 5, dan yang ketiga baru:",
     "1. Uang bergerak hanya lewat [[t2-ledger|ledger]], dan jurnal seimbang per mata uang. Satu jurnal tidak pernah menjumlahkan dua mata uang. Tukar adalah dua jurnal yang terhubung. Selisih pembulatan masuk akun sendiri, sesuai syarat Pak Hadi di [[t6-prd]].",
-    "2. Data satu negara punya satu rumah, yaitu wilayah negara itu dan pasangan yang diizinkan. Uang tidak dibaca dari salinan di luar primary ([[t4-adr-45|ADR 45]] aturan 2). Salinan, ringkasan, dan sinyal hanya untuk dilihat, bukan untuk memutuskan (syarat Pak Hadi di [[t5-prd]]), dengan jarak ketertinggalan dan batas wilayah yang disebut.",
+    "2. Data satu negara punya satu rumah, yaitu wilayah negara itu dan pasangan yang diizinkan. Uang tidak dibaca dari salinan di luar primary ([[t4-adr-45|ADR 45]] aturan 2). Salinan, ringkasan, dan sinyal hanya untuk dilihat, bukan untuk memutuskan (syarat Pak Hadi di [[t5-prd]]), dengan jarak ketertinggalan dan batas wilayah yang disebut. Skor risiko di [[t6-m57|M57]] menilai transaksi dari salinan, dan halaman itu membaca syarat Pak Hadi hanya untuk uang dan saldo.",
     "3. Tiap service, data, dan giliran jaga punya satu pemilik yang tercatat. Perubahan oleh pemilik itu lewat jalur yang sama, dan tim lain membaca lewat API atau event, bukan lewat tabel.",
     "*Wilayah pasangan* adalah wilayah kedua yang menyimpan salinan sinkron data itu bila daftar izin negara mengizinkannya.",
     "**Versi pertama (minggu 2).** Arga menulis tiga database negara sebagai tiga salinan schema yang sama. Kirana mengusulkan satu graf akun-perangkat di wilayah pusat, yaitu daftar akun yang terhubung lewat perangkat yang sama.",

@@ -650,7 +650,7 @@ describe("struktur halaman, tebakan, banding, Rantai, dan kartu", () => {
     const hitung: Record<string, number> = {};
     for (const m of halaman.matchAll(/\[\[([^\]]+)\]\]/g)) hitung[m[1]!] = (hitung[m[1]!] ?? 0) + 1;
     for (const id of Object.keys(hitung)) expect(id === "berikutnya" || hal.some((x) => x.id === id), id).toBe(true);
-    expect(hitung).toEqual({ "t5-m47": 5, berikutnya: 1, "t2-idempotency": 1, "t4-adr-45": 1, "t5-service": 1, "t4-modul": 1, "t5-fitur-teknis": 1, "t5-adr-60": 3 });
+    expect(hitung).toEqual({ "t5-m47": 5, berikutnya: 1, "t2-idempotency": 1, "t4-adr-45": 1, "t5-service": 1, "t4-modul": 1, "t5-fitur-teknis": 1, "t5-adr-60": 3, "t6-adr-69": 1 });
   });
   test("template konsep: lima blok, dua pertama terbuka; Cek diri empat soal; satu Tebak sesudah Inti dan Cek 3 pertanyaan; satu banding sesudah Tebak; satu Rantai; noscript; SkripLama di akhir", () => {
     const b = daftarBlok(badan);
@@ -950,7 +950,8 @@ const PARAGRAF_UTUH: string[] = [
   "|---|---|---|",
   "| Service mesh penuh | Satu tujuan kritis, yaitu ledger, dipanggil tiga service | [[t5-adr-60]] |",
   "| SPIFFE/SPIRE | Disebut sebagai pelengkap bila jalur bertambah, dan Tidak dijalankan | Belum dijadwalkan |",
-  "| Rotasi sertifikat otomatis | Lab hanya merekam pembacaan ulang file server, bukan penerbitan atau penggantian | Belum dijadwalkan |",
+  // Keputusan 1815: ADR 69 aturan 6 menjadwalkannya sebagai pekerjaan tim Platform, jadi "Belum dijadwalkan" tidak lagi benar.
+  "| Rotasi sertifikat otomatis | Lab hanya merekam pembacaan ulang file server, bukan penerbitan atau penggantian | [[t6-adr-69]] |",
   "| NetworkPolicy dan jaringan penegaknya | Tidak dijalankan [perlu verifikasi] | Belum dijadwalkan |",
   "| Pencabutan sertifikat sebelum kedaluwarsa | Lab tidak menerbitkan CRL dan tidak menjawab OCSP: kata CRL di kode lab hanya muncul sebagai bit kegunaan kunci CA (pencarian 2026-11-04) | Belum dijadwalkan |",
   "| Rute ledger untuk kartu_tangkap, angsuran, tabungan, dan bayar | Izinnya tercatat, tetapi rutenya belum ada di lab | Belum dijadwalkan |",
