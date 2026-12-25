@@ -6,8 +6,10 @@
 //      tahap ukur (window.__tahap) dan readyState saat itu, serta jeda antardetak terlama di halaman itu;
 //   3. request yang belum selesai;
 //   4. sesi CDP yang sudah terpasang: Performance.getMetrics (ScriptDuration, LayoutDuration, RecalcStyleDuration,
-//      TaskDuration) dua kali berjarak 1 s, lalu Runtime.terminateExecution dan evaluate ulang;
-//   5. waktu CPU per proses renderer dari sesi CDP browser (SystemInfo.getProcessInfo), dalam jendela 1 s yang sama.
+//      TaskDuration) dua kali, lalu Runtime.terminateExecution dan evaluate ulang;
+//   5. waktu CPU per proses renderer dari sesi CDP browser (SystemInfo.getProcessInfo), dalam jendela yang sama. Panjang
+//      jendela diukur, bukan diandaikan: bila metrik tidak menjawab, batas 1 s-nya ikut masuk dan jendelanya ±2 s. Sebelum
+//      keputusan 1813 log menulis "selama 1 s", jadi 7,58 s CPU di sana berarti ±3,8 s per detik di runner empat vCPU.
 // Diuji lokal dengan loop sinkron tanpa akhir (Playwright 1.64.0, Chromium headless shell): evaluate tidak menjawab,
 // Performance.getMetrics menjawab dengan ScriptDuration naik ±1 s per detik, CPU renderer naik ±1 s per detik, dan
 // sesudah Runtime.terminateExecution evaluate menjawab lagi. Jadi: metrik menjawab dan ScriptDuration naik berarti
@@ -70,19 +72,48 @@ export const tertundaXhr = (j) => [...j.minta.keys()].filter((r) => ["xhr", "fet
 const METRIK = ["ScriptDuration", "LayoutDuration", "RecalcStyleDuration", "TaskDuration"];
 async function metrik(j) {
   const m = await atau(j.cdp.send("Performance.getMetrics"), 1000);
-  return typeof m === "object" ? Object.fromEntries(m.metrics.filter((x) => METRIK.includes(x.name)).map((x) => [x.name, x.value])) : null;
+  return typeof m === "object" ? { pada: Date.now(), nilai: Object.fromEntries(m.metrics.filter((x) => METRIK.includes(x.name)).map((x) => [x.name, x.value])) } : null;
 }
 async function cpu(j) {
   if (!j.sesiCdpBrowser) return null;
   const p = await atau(j.sesiCdpBrowser.send("SystemInfo.getProcessInfo"), 1000);
-  return typeof p === "object" ? Object.fromEntries(p.processInfo.map((x) => [`${x.type} ${x.id}`, x.cpuTime])) : null;
+  return typeof p === "object" ? { pada: Date.now(), nilai: Object.fromEntries(p.processInfo.map((x) => [`${x.type} ${x.id}`, x.cpuTime])) } : null;
+}
+
+// Selisih dua contoh CPU. semua dan perDetik mencakup setiap proses browser; naik hanya renderer, terbesar dulu.
+export function selisihCpu(c0, c1) {
+  const lama = Math.max(1, c1.pada - c0.pada);
+  const beda = Object.keys(c1.nilai).filter((k) => k in c0.nilai).map((k) => [k, c1.nilai[k] - c0.nilai[k]]);
+  const semua = beda.reduce((t, [, v]) => t + v, 0);
+  return { lama, semua, perDetik: semua / (lama / 1000), naik: beda.filter(([k]) => k.startsWith("renderer")).sort((a, b) => b[1] - a[1]) };
+}
+// Batas "diam": semua proses browser bersama-sama memakai kurang dari 0,2 s CPU per detik.
+export const DIAM_PER_DETIK = 0.2;
+
+// Contoh metrik dan CPU sampai jendelanya diam, thread utama menjawab, atau jumlah jendela habis.
+async function jendela(j, maks) {
+  const contoh = () => Promise.all([metrik(j), cpu(j)]);
+  let awal = await contoh(), hasil;
+  for (let n = 1; n <= maks; n++) {
+    await tidur(1000);
+    const akhir = await contoh();
+    const [m0, c0] = awal, [m1, c1] = akhir;
+    hasil = { m0, m1, cpu: c0 && c1 ? selisihCpu(c0, c1) : null, ke: n };
+    if ((m0 && m1) || !hasil.cpu || hasil.cpu.perDetik < DIAM_PER_DETIK) break;
+    awal = akhir;
+  }
+  return hasil;
 }
 
 // evaluasi: fungsi yang mengembalikan janji page.evaluate(diagnosa halaman). Hasilnya teks untuk pesan MACET.
 // Mengisi j.diam = true bila thread utama tertahan di luar JavaScript (metrik tidak menjawab) dan semua proses browser
-// hampir tidak memakai CPU (< 0,2 s dalam 1 s): renderer menunggu sesuatu yang tidak datang, bukan kode halaman yang
-// berputar dan bukan CPU yang kurang (pola semua macet di percobaan G2b, keputusan 364).
-export async function diagnosaJejak(j, evaluasi) {
+// hampir tidak memakai CPU (< 0,2 s per detik): renderer menunggu sesuatu yang tidak datang, bukan kode halaman yang
+// berputar dan bukan CPU yang kurang (pola semua macet di percobaan G2b, keputusan 364). Syarat CPU tidak boleh dibuang:
+// layout atau XPath yang berat juga membuat metrik tidak menjawab, dan yang membedakannya hanya CPU (keputusan 1813).
+// sepi (lib/giliran.mjs): menjeda halaman lain selama CPU diukur. Alat yang membuka halaman paralel dan memakai j.diam
+// wajib mengirimnya. Dengan sepi, sampai tiga jendela dicoba, karena proses browser bisa masih membereskan halaman yang
+// baru ditutup; renderer yang benar-benar sibuk tetap di atas batas di ketiganya.
+export async function diagnosaJejak(j, evaluasi, { sepi } = {}) {
   j.diam = false;
   const kini = Date.now();
   const bagian = [`langkah Node "${j.langkah}" sejak ${detik(kini - j.sejak)}`,
@@ -91,16 +122,14 @@ export async function diagnosaJejak(j, evaluasi) {
   bagian.push(tunda.length ? `request belum selesai: ${tunda.slice(0, 4).join(", ")}${tunda.length > 4 ? ` (+${tunda.length - 4})` : ""}` : "tanpa request tertunda");
   const jawab = await atau(evaluasi(), 2000);
   if (jawab !== TIDAK) return [...bagian, `halaman menjawab: ${jawab}`].join("; ");
-  const [m0, c0] = await Promise.all([metrik(j), cpu(j)]);
-  await tidur(1000);
-  const [m1, c1] = await Promise.all([metrik(j), cpu(j)]);
+  let sisa = null;
+  const { m0, m1, cpu: c, ke } = sepi ? await sepi((n) => { sisa = n; return jendela(j, 3); }) : await jendela(j, 1);
   bagian.push("evaluate tidak dijawab dalam 2 s");
-  bagian.push(m0 && m1 ? `selama 1 s ${METRIK.map((k) => `${k} +${(m1[k] - m0[k]).toFixed(2)} s`).join(", ")}` : "Performance.getMetrics tidak menjawab (thread tertahan di luar JavaScript)");
-  if (c0 && c1) {
-    const naik = Object.keys(c1).filter((k) => k.startsWith("renderer") && k in c0).map((k) => [k, c1[k] - c0[k]]).sort((a, b) => b[1] - a[1]);
-    const semua = Object.keys(c1).filter((k) => k in c0).reduce((s, k) => s + c1[k] - c0[k], 0);
-    bagian.push(`CPU ${naik.length} renderer selama 1 s: ${naik.slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(2)} s`).join(", ")}; semua proses ${semua.toFixed(2)} s`);
-    j.diam = !(m0 && m1) && semua < 0.2;
+  if (sisa !== null) bagian.push(sisa ? `${sisa} halaman lain masih berjalan saat CPU diukur` : "halaman lain dijeda selama CPU diukur");
+  bagian.push(m0 && m1 ? `selama ${detik(m1.pada - m0.pada)} ${METRIK.map((k) => `${k} +${(m1.nilai[k] - m0.nilai[k]).toFixed(2)} s`).join(", ")}` : "Performance.getMetrics tidak menjawab (thread tertahan di luar JavaScript)");
+  if (c) {
+    bagian.push(`CPU ${c.naik.length} renderer selama ${detik(c.lama)}${ke > 1 ? ` (jendela ke-${ke})` : ""}: ${c.naik.slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(2)} s`).join(", ")}; semua proses ${c.semua.toFixed(2)} s, ${c.perDetik.toFixed(2)} s per detik`);
+    j.diam = !(m0 && m1) && c.perDetik < DIAM_PER_DETIK;
   } else bagian.push("CPU proses tidak terbaca");
   if (m0 && m1) {
     if (TUMPUKAN) {
