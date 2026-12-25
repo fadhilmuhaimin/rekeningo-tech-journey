@@ -117,6 +117,8 @@ if [ "$MODE" != "--ukur" ]; then
   echo "== uji pemeriksa ID internal (lolos palsu, keputusan 1170, 1180)"; $PY tools/test_cek_id_tampil.py | tail -1
   echo "== tautan internal di dist: path, anchor, data widget (P6, keputusan 318)"; $PY tools/cek_tautan.py
   echo "== uji pemeriksa tautan (lolos palsu, keputusan 318)"; $PY tools/test_cek_tautan.py | tail -1
+  echo "== Inti di halaman konsep: tiap halaman konsep punya <h2> Inti berisi prosa di blok Mulai (keputusan 1811)"; $PY tools/cek_inti.py
+  echo "== uji pemeriksa Inti (lolos palsu, keputusan 1811)"; $PY tools/test_cek_inti.py | tail -1
   echo "== uji pemeriksa rantai, ADR, gejala, dan daftar tahap gerbang (lolos palsu, keputusan 1129, 1696)"; $PY tools/test_eval_tahap.py | tail -1
   # Tahap 1 sampai 5 wajib lengkap (semua halaman bernomornya ada); tahap sesudahnya (Tahap 6) ikut diperiksa begitu lengkap,
   # tanpa ada yang perlu mengingat daftar ini. Tahap yang baru sebagian tidak diperiksa dan tidak menggagalkan (keputusan 1696).
