@@ -5,8 +5,10 @@ di gerbang (keputusan 1164, 1696). Sebelum uji ini, hanya satu mutasi `rantai` y
 Di sini repo kecil Tahap 9 ditulis ke direktori sementara (naskah, registry, MDX, situs/dist, data widget) dan dibaca
 lewat EVAL_AKAR. Kasus dasar harus lolos di semua perintah; tiap mutasi mengubah satu hal dan perintahnya harus gagal
 (exit 1) dengan kata kunci di keluaran. Mutasi rantai mencakup tautan Berikutnya (hilang, melompat, ke tahap lain, 404, tautan
-akhir blok beda, jembatan) dan registry (nomor tertukar, prasyarat menunjuk halaman yang dilalui sesudahnya). Bagian
-terakhir memeriksa bahwa `tools/cek_situs.sh` benar-benar memanggil perintah itu untuk Tahap 1 sampai 5.
+akhir blok beda, jembatan) dan registry (nomor tertukar, prasyarat menunjuk halaman yang dilalui sesudahnya). Mutasi gejala
+mencakup halaman kejadian berjenis `konsep` dan tahap yang memeriksa 0 halaman (keputusan 1812). Bagian terakhir memeriksa
+bahwa `tools/cek_situs.sh` benar-benar memanggil perintah itu untuk Tahap 1 sampai 6, lalu menjalankan potongan gerbangnya
+dengan registry sungguhan yang satu halaman Tahap 6-nya dikembalikan ke "segera" (keputusan 1810).
 
     python3 tools/test_eval_tahap.py
 """
@@ -147,9 +149,64 @@ Arti label Rekaman lab ada di [[A0]], yaitu keluaran program.
 """
 
 
+B = "situs/src/content/docs/tahap-9/b.mdx"
+
+
 def masalah(akar, tambah=""):
     registry_ubah(akar, lambda d: tandai(d, "t9-b", jenis="masalah"))
-    tulis(akar, "situs/src/content/docs/tahap-9/b.mdx", GEJALA.format(tambah=tambah))
+    tulis(akar, B, GEJALA.format(tambah=tambah))
+    naskah_m(akar)
+
+
+def naskah_m(akar, nomor="9.2"):
+    """Naskah mencatat masalah M99 di halaman `nomor` (kolom judul `M99: ...`)."""
+    f = akar / "plan/CERITA-TAHAP-9.md"
+    f.write_text(re.sub(rf"^\| {re.escape(nomor)} \| – \| ", f"| {nomor} | 4 | M99: ", f.read_text(encoding="utf-8"), flags=re.M), encoding="utf-8")
+
+
+# Bentuk Tahap 6: halaman kejadian berjenis `konsep`, adegannya di `### Gejala` di blok Mulai sesudah Inti.
+KONSEP_KEJADIAN = """---
+title: "9.2 M99: konsep dengan adegan"
+---
+<Blok nama="Mulai" buka>
+
+## Inti
+
+Kalimat Inti, yaitu definisi yang memang boleh ada di sini.
+
+### Gejala
+
+Minggu 4. Budi membuka app dan saldonya tidak muncul.
+
+{tambah}Ani bertanya kepada Raka kenapa layarnya berputar.
+
+*Satu istilah di cerita:* layar berputar adalah tanda app menunggu.
+
+<details class="question">
+<summary>Cek</summary>
+
+Apa artinya layar berputar, dan apa yang disebut timeout?
+
+</details>
+
+</Blok>
+<Blok nama="Paham">
+
+### Yang sebenarnya
+
+Timeout adalah batas waktu tunggu.
+
+</Blok>
+"""
+
+
+def konsep_kejadian(akar, tambah="", ubah=None):
+    teks = KONSEP_KEJADIAN.format(tambah=tambah)
+    if ubah:
+        assert ubah[0] in teks, f"kasus uji rusak: {ubah[0]!r}"
+        teks = teks.replace(ubah[0], ubah[1], 1)
+    tulis(akar, B, teks)
+    naskah_m(akar)
 
 
 def tandai(d, id_, **kv):
@@ -167,6 +224,15 @@ def tahap10_ada(akar, tautan_c):
     registry_ubah(akar, u)
     tulis(akar, "situs/dist/tahap-10/prd/index.html", halaman_html("PRD 10", "/tahap-9/a/"))
     tulis(akar, "situs/dist/tahap-9/c/index.html", halaman_html("Halaman c", tautan_c))
+
+
+# Satu-satunya izin di DIKETAHUI (halaman 6.5): halaman 9.2 di repo kecil memakai id yang sama supaya izinnya berlaku.
+KALIMAT_DIKETAHUI = "Pertanyaan Dewi menyentuh pertanyaan ketiga di PRD v6, yaitu siapa yang tahu perubahan mana yang merusak ([[t6-prd]])."
+
+
+def diketahui(akar, kalimat):
+    konsep_kejadian(akar, kalimat + "\n\n")
+    registry_ubah(akar, lambda d: tandai(d, "t9-b", id="t6-m54"))
 
 
 ADR_PM = "**Pre-mortem.** Bayangkan keputusan ini gagal 6 bulan lagi. Tiga penyebab yang paling mungkin:"
@@ -214,9 +280,35 @@ KASUS = [
      lambda a: registry_ubah(a, lambda d: tandai(d, "t9-b", ada=False)), 0, ["tahap lengkap: - | tahap sebagian: 9 (2 dari 3 halaman ada), 10 (0 dari 1 halaman ada)"]),
     ("lengkap: tahap 10 ikut begitu semua halaman bernomornya ada", "lengkap",
      lambda a: registry_ubah(a, lambda d: tandai(d, "t10-prd", ada=True)), 0, ["tahap lengkap: 9 10 | tahap sebagian: -"]),
-    ("gejala: adegan bersih, catatan label dengan kata penanda dilewati", "gejala", lambda a: masalah(a), 0, ["9.2 | Konsep uji | 2 paragraf adegan", "| ok"]),
+    ("gejala: adegan bersih, catatan label dengan kata penanda dilewati", "gejala", lambda a: masalah(a), 0, ["9.2 | Konsep uji | blok Gejala | 2 paragraf adegan", "| ok", "1 halaman diperiksa, 1 masalah bernomor M di naskah, 0 kekurangan"]),
     ("gejala: kalimat definisi di dalam adegan", "gejala", lambda a: masalah(a, "Pemeriksaan password adalah saat server membandingkan hash.\n\n"), 1, ["DEFINISI: Pemeriksaan password adalah"]),
-    ("gejala: halaman bukan masalah tidak diperiksa", "gejala", lambda a: (masalah(a, "Pemeriksaan password adalah saat server membandingkan hash.\n\n"), registry_ubah(a, lambda d: tandai(d, "t9-b", jenis="konsep"))), 0, ["| ok"] if False else []),
+    ("gejala: tahap tanpa masalah bernomor M boleh memeriksa 0 halaman", "gejala", None, 0, ["0 halaman diperiksa, 0 masalah bernomor M di naskah (tahap ini memang tidak punya), 0 kekurangan"]),
+    ("gejala: naskah memuat M99 tetapi halamannya konsep tanpa adegan (Tahap 6 sebelum keputusan 1812)", "gejala",
+     lambda a: naskah_m(a), 1, ["9.2 | Konsep uji | TANPA BLOK Gejala", "(naskah: M99)", "0 halaman diperiksa, padahal naskahnya memuat 1 masalah bernomor M (M99)"]),
+    ("gejala: halaman konsep dengan ### Gejala di blok Mulai diperiksa; definisi di Inti, catatan, lipatan, dan Paham dilewati", "gejala",
+     lambda a: konsep_kejadian(a), 0, ["9.2 | Konsep uji | ### Gejala di blok Mulai | 2 paragraf adegan", "1 halaman diperiksa"]),
+    ("gejala: kalimat definisi di ### Gejala halaman konsep", "gejala",
+     lambda a: konsep_kejadian(a, "Timeout adalah batas waktu tunggu.\n\n"), 1, ["DEFINISI: Timeout adalah"]),
+    ("gejala: ### Gejala hanya ada di blok kode", "gejala",
+     lambda a: konsep_kejadian(a, ubah=("### Gejala\n\nMinggu 4.", "```md\n### Gejala\n\nMinggu 4.\n```\n\n")), 1, ["TANPA BLOK Gejala"]),
+    ("gejala: ### Gejala hanya ada di komentar MDX", "gejala",
+     lambda a: konsep_kejadian(a, ubah=("### Gejala\n", "{/*\n### Gejala\n\nMinggu 4. Budi menunggu.\n*/}\n")), 1, ["TANPA BLOK Gejala"]),
+    ("gejala: ### Gejala ada tetapi isinya hanya catatan", "gejala",
+     lambda a: konsep_kejadian(a, ubah=("Minggu 4. Budi membuka app dan saldonya tidak muncul.\n\nAni bertanya kepada Raka kenapa layarnya berputar.\n", "")), 1, ["0 paragraf adegan", "TANPA BLOK Gejala"]),
+    ("gejala: berkas halaman kejadian tidak ada", "gejala", lambda a: (konsep_kejadian(a), hapus(a, B)), 1, ["BERKAS TIDAK ADA"]),
+    ("gejala: naskah memuat M di nomor yang tidak ada di registry", "gejala",
+     lambda a: (naskah_m(a, "9.3"), registry_ubah(a, lambda d: d["halaman"].pop(2))), 1, ["registry tidak punya halaman bernomor 9.3"]),
+    ("gejala: tabel peta halaman hilang dari naskah", "gejala",
+     lambda a: ganti(a, "plan/CERITA-TAHAP-9.md", "## Peta halaman Tahap 9", "## Daftar"), 1, ["tidak terbaca di plan/CERITA-TAHAP-9.md"]),
+    ("gejala: naskah tahap itu tidak ada", "gejala", lambda a: hapus(a, "plan/CERITA-TAHAP-9.md"), 1, ["tidak terbaca di plan/CERITA-TAHAP-9.md"]),
+    ("gejala: kalimat berpenanda yang sudah diketahui tidak menggagalkan, dan tetap dicetak jumlahnya", "gejala",
+     lambda a: diketahui(a, KALIMAT_DIKETAHUI), 0, ["1 kalimat berpenanda sudah diketahui"]),
+    ("gejala: kalimat lain di halaman yang punya izin tetap menggagalkan", "gejala",
+     lambda a: diketahui(a, KALIMAT_DIKETAHUI + " Skor adalah angka risiko."), 1, ["DEFINISI: Skor adalah angka risiko."]),
+    ("gejala: kalimat yang hanya mirip dengan izin tetap menggagalkan", "gejala",
+     lambda a: diketahui(a, KALIMAT_DIKETAHUI + " " + KALIMAT_DIKETAHUI.replace("Dewi", "Bayu")), 1, ["DEFINISI: Pertanyaan Bayu"]),
+    ("gejala: izin yang kalimatnya sudah tidak ada di halaman", "gejala",
+     lambda a: diketahui(a, "Budi menunggu."), 1, ["IZIN USANG"]),
     ("gejala: halaman masalah tanpa blok Gejala tidak lolos diam-diam", "gejala",
      lambda a: (masalah(a), ganti(a, "situs/src/content/docs/tahap-9/b.mdx", 'nama="Gejala"', 'nama="Kejadian"')), 1, ["TANPA BLOK Gejala"]),
     ("gejala: penanda yaitu di dalam adegan", "gejala", lambda a: masalah(a, "Timeout, yaitu batas waktu tunggu, lewat.\n\n"), 1, ["DEFINISI: Timeout, yaitu"]),
@@ -244,8 +336,8 @@ def periksa_gerbang(teks):
     """Kekurangan di tools/cek_situs.sh: tanpa ini semua kasus di atas lolos walau gerbang kembali ke `for T in 1 2 3`."""
     salah = []
     m = re.search(r'^\s*TAHAP_WAJIB="([0-9 ]+)"$', teks, re.M)
-    if not m or not {"1", "2", "3", "4", "5"} <= set(m.group(1).split()):
-        salah.append("TAHAP_WAJIB tidak memuat Tahap 1 sampai 5")
+    if not m or not {"1", "2", "3", "4", "5", "6"} <= set(m.group(1).split()):
+        salah.append("TAHAP_WAJIB tidak memuat Tahap 1 sampai 6")
     if "$($PY tools/eval_tahap.py lengkap)" not in teks:
         salah.append("gerbang tidak menjalankan eval_tahap.py lengkap")
     if not re.search(r'for T in \$TAHAP_WAJIB; do\n[^\n]*case " \$TAHAP_LENGKAP " in [^\n]*exit 1', teks):
@@ -263,9 +355,9 @@ teks_gerbang = GERBANG.read_text(encoding="utf-8")
 # nama, teks gerbang setelah mutasi (None = apa adanya), apakah periksa_gerbang harus menemukan kekurangan
 MUTASI_GERBANG = [
     ("gerbang: apa adanya", None, False),
-    ("gerbang: Tahap 5 hilang dari daftar wajib", teks_gerbang.replace('TAHAP_WAJIB="1 2 3 4 5"', 'TAHAP_WAJIB="1 2 3 4"'), True),
-    ("gerbang: Tahap 1 hilang dari daftar wajib", teks_gerbang.replace('TAHAP_WAJIB="1 2 3 4 5"', 'TAHAP_WAJIB="2 3 4 5"'), True),
-    ("gerbang: daftar lengkap tidak dibaca", teks_gerbang.replace("$($PY tools/eval_tahap.py lengkap)", "1 2 3 4 5"), True),
+    ("gerbang: Tahap 6 hilang dari daftar wajib", teks_gerbang.replace('TAHAP_WAJIB="1 2 3 4 5 6"', 'TAHAP_WAJIB="1 2 3 4 5"'), True),
+    ("gerbang: Tahap 1 hilang dari daftar wajib", teks_gerbang.replace('TAHAP_WAJIB="1 2 3 4 5 6"', 'TAHAP_WAJIB="2 3 4 5 6"'), True),
+    ("gerbang: daftar lengkap tidak dibaca", teks_gerbang.replace("$($PY tools/eval_tahap.py lengkap)", "1 2 3 4 5 6"), True),
     ("gerbang: tahap wajib yang tidak lengkap tidak menggagalkan", teks_gerbang.replace("for T in $TAHAP_WAJIB; do", "for T in; do"), True),
     ("gerbang: rantai kembali ke daftar tetap", teks_gerbang.replace("for T in $TAHAP_LENGKAP; do\n    LOG=$(mktemp)\n    if $PY tools/eval_tahap.py rantai", "for T in 1 2 3; do\n    LOG=$(mktemp)\n    if $PY tools/eval_tahap.py rantai"), True),
     ("gerbang: gejala tidak dijalankan", teks_gerbang.replace('$PY tools/eval_tahap.py gejala "$T"', '$PY tools/eval_tahap.py peta "$T"'), True),
@@ -281,6 +373,36 @@ for nama, teks, harap_salah in MUTASI_GERBANG:
     ok = bool(salah) == harap_salah
     gagal += not ok
     print(f"{'OK  ' if ok else 'GAGAL'} {nama}" + (f"; kekurangan: {salah}" if salah and not harap_salah else "" if ok else "; tidak terdeteksi"))
-jumlah = len(KASUS) + len(MUTASI_GERBANG)
+
+
+# Potongan gerbang dijalankan sungguhan dengan registry sungguhan: halaman yang kembali "segera" harus menghentikannya.
+POTONGAN = re.search(r'^  TAHAP_WAJIB=.*?^  done$', teks_gerbang, re.M | re.S)
+REGISTRY_ASLI = json.loads((GERBANG.parent.parent / "situs/data/cerita.json").read_text(encoding="utf-8"))
+
+
+def jalankan_potongan(teks, segera=None):
+    d = json.loads(json.dumps(REGISTRY_ASLI))
+    if segera:
+        assert any(h["id"] == segera and h.get("ada") for h in d["halaman"]), f"kasus uji rusak: {segera} tidak ada di registry"
+        tandai(d, segera, ada=False)
+    with tempfile.TemporaryDirectory() as t:
+        tulis(pathlib.Path(t), "situs/data/cerita.json", json.dumps(d))
+        p = subprocess.run(["bash", "-c", f"set -euo pipefail\nPY={sys.executable!r}\n{teks}\necho lanjut"], capture_output=True, text=True,
+                           cwd=GERBANG.parent.parent, env=dict(os.environ, EVAL_AKAR=t))
+    return p.returncode, p.stdout
+
+
+HALAMAN_ASLI = REGISTRY_ASLI["halaman"]
+KASUS_POTONGAN = [
+    ("gerbang dijalankan: keenam tahap lengkap", None, 0, "lanjut"),
+    ("gerbang dijalankan: satu halaman Tahap 6 kembali segera", next(h["id"] for h in HALAMAN_ASLI if h.get("nomor") == "6.12"), 1, "GAGAL: Tahap 6 tidak lengkap"),
+    ("gerbang dijalankan: satu halaman Tahap 1 kembali segera", next(h["id"] for h in HALAMAN_ASLI if h.get("nomor") == "1.1"), 1, "GAGAL: Tahap 1 tidak lengkap"),
+]
+for nama, segera, harap, wajib in KASUS_POTONGAN:
+    kode, keluar = jalankan_potongan(POTONGAN.group(0), segera) if POTONGAN else (-1, "potongan TAHAP_WAJIB tidak ditemukan di cek_situs.sh")
+    ok = kode == harap and wajib in keluar
+    gagal += not ok
+    print(f"{'OK  ' if ok else 'GAGAL'} exit {kode} (harap {harap}) {nama}" + ("" if ok else f"\n{keluar[-500:]}"))
+jumlah = len(KASUS) + len(MUTASI_GERBANG) + len(KASUS_POTONGAN)
 print(f"{jumlah - gagal}/{jumlah} kasus uji eval_tahap lolos")
 sys.exit(1 if gagal else 0)
