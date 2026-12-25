@@ -216,7 +216,7 @@ Top-up per hari adalah 20.000 × 0,25 = 5.000 (0,25 top-up per user aktif per ha
 | Yang ditunda | Kenapa ditunda | Muncul lagi di |
 |---|---|---|
 | Partisi `posting` per bulan | ±44 juta posting per tahun (Asumsi); belum ada rekaman lab dengan 43.800.000 posting | Tahap 5, saat `posting` diperkirakan ±440 juta per tahun (Asumsi) |
-| Database fisik terpisah per modul | 21 foreign key lintas schema masih ada, dan satu role monolith membaca lima modul | Belum dijadwalkan; lihat [[t4-modul]] |
+| Database fisik terpisah per modul | 21 foreign key lintas schema masih ada, dan satu role monolith membaca lima modul | [[t5-adr-60]] |
 | Satu pool koneksi per modul | Lab t4-modul belum membangunnya; monolith memakai satu role dan satu pool | Belum dijadwalkan |
 
 </Blok>

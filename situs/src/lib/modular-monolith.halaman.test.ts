@@ -177,7 +177,7 @@ describe("rekaman dan kode: nilai turunan yang dipakai halaman", () => {
     expect(readme).toContain("Dokumentasi resmi (bab hak akses, `ddl-priv`) hanya menyebut hak REFERENCES untuk membuat constraint");
     harus("README lab mencatat bahwa dokumentasi resmi hanya menyebut hak REFERENCES untuk membuat constraint.");
     harus(`Untuk baris baru di \`topup_bank\`, itu tabel yang dirujuk (\`ri_PlanCheck\` dan \`ri_PerformCheck\` di \`ri_triggers.c\`, cabang REL_17_STABLE, dibuka 2026-10-29; Tidak dijalankan: dibaca dari kode sumber).`);
-    harus(`| Database fisik terpisah per modul | ${total} kunci asing lintas schema harus dibuang. Tidak dijalankan | Belum dijadwalkan |`);
+    harus(`| Database fisik terpisah per modul | ${total} kunci asing lintas schema harus dibuang. Tidak dijalankan | [[t5-adr-60]] |`); // keputusan 1816: ADR 60 butir 3 menulis pemicunya
     harus(`Pada ${total} kunci asing lintas schema di lab, pemisahan lewat database berbeda akan memutus semuanya.`);
     expect(readme).toContain(`Kunci asing lintas schema tetap ada. Memisahkan database fisik memerlukan membuangnya; Tidak dijalankan.`);
   });
@@ -496,6 +496,7 @@ describe("rujukan [[ID]], registry, struktur lima blok, dan data widget", () => 
     const peran: [string, string][] = [
       ["t4-m32", "m32"], ["t1-adr-12", "sengaja belum"], ["t4-webhook", "webhook masuk"], ["t4-skema", "skema data"], ["t2-idempotency", "idempotency"],
       ["t4-tim-infra", "pipeline per modul"], ["t4-prd", "prd v4"], ["t4-kartu", "kartu virtual"], ["t4-breaker", "circuit breaker"], ["t2-skema-tanpa-downtime", "ubah skema tanpa downtime"],
+      ["t5-adr-60", "adr 60"], ["t5-mtls", "mtls"], // keputusan 1816: dua baris Sengaja belum dijawab di Tahap 5
     ];
     for (const [id, k] of peran) expect(entri(id)!.judul.toLowerCase(), id).toContain(k);
     expect([...new Set(semua)].sort()).toEqual(peran.map((p) => p[0]).sort());
@@ -515,7 +516,7 @@ describe("rujukan [[ID]], registry, struktur lima blok, dan data widget", () => 
       "| Pemeriksa ADR wajib dan review CODEOWNERS di CI | Fitur GitHub, Tidak dijalankan. Plan pemilik [perlu verifikasi] | [[t4-tim-infra]] |",
     ]) harus(kalimat);
     const hitung = Object.fromEntries([...new Set(semua)].map((id) => [id, semua.filter((x) => x === id).length]));
-    expect(hitung).toEqual({ "t4-m32": 4, "t1-adr-12": 2, "t4-webhook": 2, "t4-skema": 1, "t2-idempotency": 1, "t4-tim-infra": 3, "t4-prd": 1, "t4-kartu": 2, "t4-breaker": 1, "t2-skema-tanpa-downtime": 1 });
+    expect(hitung).toEqual({ "t4-m32": 4, "t1-adr-12": 2, "t4-webhook": 2, "t4-skema": 1, "t2-idempotency": 1, "t4-tim-infra": 3, "t4-prd": 1, "t4-kartu": 2, "t4-breaker": 1, "t2-skema-tanpa-downtime": 1, "t5-adr-60": 2, "t5-mtls": 1 });
     expect(semua[0]).toBe("t4-m32");
     expect(entri("t4-webhook")!.judul).toContain("ADR 34");
     expect(entri("t4-webhook")!.ada).toBe(true);
@@ -695,7 +696,7 @@ describe("penutup celah turunan: versi, tanggal akses, sel tabel, struktur data,
     harus("| Satu pool koneksi per modul | Lab belum membangunnya: monolith memakai satu role dan satu pool | Belum dijadwalkan |");
     harus("| Memindahkan kode ledger lama ke `internal/modul/` | Batas compiler hanya untuk paket baru. Lab menjaga kode lama dengan tes `go list -deps` | Belum dijadwalkan |");
     harus("| Kontrak kolom untuk identitas, merchant, dan platform | Lab hanya menurunkan kontrak ledger ke akun | Belum dijadwalkan |");
-    harus("| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | Belum dijadwalkan |");
+    harus("| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | [[t5-mtls]] |");
     harus("| Yang ditunda | Kenapa ditunda | Muncul lagi di |");
     expect(readme).toContain("Kontrak kolom hanya diturunkan untuk yang dipakai kode lab (ledger ke akun); kontrak identitas, merchant, dan platform belum.");
     expect(readme).toContain("Kunci layanan di header `X-Layanan-Kunci` adalah data lab");

@@ -203,7 +203,7 @@ export const KALIMAT_TERKUNCI: string[] = [
   "|---|---|---|",
   "| `ANY 1` dengan dua kandidat di lab | Lab memakai satu kandidat sinkron | Belum dijadwalkan |",
   "| Patroni atau CloudNativePG | Tidak ada perangkat deteksi atau fencing di lab, dan produksi sendiri atau terkelola belum diputuskan | [[t5-onprem]] |",
-  "| Fencing dan `pg_rewind` | Lab tidak mematikan primary lama dan tidak membangun ulang standby | Belum dijadwalkan |",
+  "| Fencing dan `pg_rewind` | Lab tidak mematikan primary lama dan tidak membangun ulang standby | [[t6-m55]] untuk fencing antar wilayah. Fencing satu mesin dan `pg_rewind` belum dijadwalkan |",
   "| Waktu pulih terukur | Lab tidak mengukur RTO, dan 23 menit adalah Ilustrasi | Latihan bulanan SRE ([[t5-tim-infra]]) |",
   "| Sinkron lintas wilayah | Jeda antar wilayah tidak diukur | [[t5-adr-60]] |",
   "</Blok>",

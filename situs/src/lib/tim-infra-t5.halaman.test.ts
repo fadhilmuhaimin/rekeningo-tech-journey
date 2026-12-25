@@ -289,7 +289,7 @@ describe("GitOps dan pemindai kunci: Argo CD v3.5.6 dari baris riset, state Open
     expect(stateTxt).toContain("state memuat nilai password dari random_password: ya");
     expect(stateTxt).toContain("state memuat nilai kunci dari variabel TF_VAR_kunci_gateway: ya");
     const hal4 = baca("situs/src/content/docs/tahap-4/tim-infra.mdx");
-    expect(hal4).toContain("| Pemindai kunci produksi atas seluruh konfigurasi staging dan state IaC | Rekaman hanya dua file contoh ([[t4-infra-secret]]). Tidak dijalankan | Belum dijadwalkan |");
+    expect(hal4).toContain("| Pemindai kunci produksi atas seluruh konfigurasi staging dan state IaC | Rekaman hanya dua file contoh ([[t4-infra-secret]]). Tidak dijalankan | [[t5-tim-infra]] |"); // keputusan 1816: ADR 58 menutup butir ini
     expect(hal4).toContain("Memindai state IaC dan seluruh repositori Tidak dijalankan: rekaman hanya dua file contoh.");
     expect(naskah).toContain("pemindai kunci produksi atas state IaC dan konfigurasi, karena repo konfigurasi GitOps menambah permukaan yang sama");
     expect(adr58).toContain("pemindai kunci berjalan atas repo konfigurasi dan state IaC");

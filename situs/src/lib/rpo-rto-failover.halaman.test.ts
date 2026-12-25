@@ -222,7 +222,7 @@ const TABEL_SENGAJA: string[][] = [
   [
     "Fencing dan `pg_rewind`",
     "Lab tidak mematikan primary lama dan tidak membangun ulang standby",
-    "Belum dijadwalkan"
+    "[[t6-m55]] untuk fencing antar wilayah. Fencing satu mesin dan `pg_rewind` belum dijadwalkan"
   ],
   [
     "Waktu pulih terukur",
@@ -498,15 +498,15 @@ describe("registry, meta, susunan blok, dan tautan", () => {
   });
   test("tautan [[id]]: himpunan sama dengan yang diharapkan; nomor dan judul sama dengan registry dan peta naskah", () => {
     const id = [...new Set([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!))].sort();
-    expect(id).toEqual(["berikutnya", "t2-race-lock", "t3-adr-33", "t3-pool", "t4-modul", "t4-webhook", "t5-lag", "t5-m42", "t5-m46", "t5-onprem", "t5-pooler", "t5-prd", "t5-read-replica", "t5-tim-infra", "t5-adr-60"].sort());
+    expect(id).toEqual(["berikutnya", "t2-race-lock", "t3-adr-33", "t3-pool", "t4-modul", "t4-webhook", "t5-lag", "t5-m42", "t5-m46", "t5-onprem", "t5-pooler", "t5-prd", "t5-read-replica", "t5-tim-infra", "t5-adr-60", "t6-m55"].sort()); // t6-m55: keputusan 1816
     // jumlah kemunculan tiap tautan (mutan satu tautan ke id lain tidak mengubah himpunan di atas)
     const jumlah: Record<string, number> = {};
     for (const m of badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)) jumlah[m[1]!] = (jumlah[m[1]!] ?? 0) + 1;
-    expect(jumlah).toEqual({ berikutnya: 1, "t2-race-lock": 1, "t3-adr-33": 2, "t3-pool": 1, "t4-modul": 2, "t4-webhook": 1, "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 7, "t5-m46": 1, "t5-onprem": 4, "t5-pooler": 1, "t5-prd": 3, "t5-read-replica": 2, "t5-tim-infra": 2 });
+    expect(jumlah).toEqual({ berikutnya: 1, "t2-race-lock": 1, "t3-adr-33": 2, "t3-pool": 1, "t4-modul": 2, "t4-webhook": 1, "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 7, "t5-m46": 1, "t5-onprem": 4, "t5-pooler": 1, "t5-prd": 3, "t5-read-replica": 2, "t5-tim-infra": 2, "t6-m55": 1 });
     const sesuai: [string, string, string][] = [
       ["t2-race-lock", "2.11", "Race condition dan lock"], ["t3-adr-33", "3.30", "ADR 33"], ["t3-pool", "3.8", "Connection pool"], ["t4-modul", "4.13", "Modular monolith"], ["t4-webhook", "4.7", "Webhook masuk"],
       ["t5-lag", "5.7", "Replication lag dan read-your-writes"], ["t5-m42", "5.8", "M42"], ["t5-m46", "5.16", "M46"], ["t5-onprem", "5.28", "On-prem lawan cloud"],
-      ["t5-pooler", "5.17", "Pooler koneksi"], ["t5-prd", "5.1", "PRD v5"], ["t5-read-replica", "5.5", "Read replica dan model baca"], ["t5-tim-infra", "5.27", "Tim dan infra Tahap 5"], ["t5-adr-60", "5.30", "ADR 60"],
+      ["t5-pooler", "5.17", "Pooler koneksi"], ["t5-prd", "5.1", "PRD v5"], ["t5-read-replica", "5.5", "Read replica dan model baca"], ["t5-tim-infra", "5.27", "Tim dan infra Tahap 5"], ["t5-adr-60", "5.30", "ADR 60"], ["t6-m55", "6.6", "M55"],
     ];
     for (const [idh, nomor, awal] of sesuai) {
       expect(dari(idh).nomor, idh).toBe(nomor);
@@ -748,7 +748,7 @@ describe("angka di badan: himpunan token angka dan jumlahnya dikunci; tiap token
     for (const m of bersih.matchAll(/(?<![\w.-])[A-Za-z][A-Za-z-]*\d[\w-]*(?![\w])/g)) pengenal.set(m[0], (pengenal.get(m[0]) ?? 0) + 1);
     expect(Object.fromEntries([...pengenal].sort(([a], [b]) => a.localeCompare(b)))).toEqual({
       M42: 3, "api-t5": 1, p95: 1, r1: 4, r2: 4, s1: 2, s2: 2, t0: 1, t1: 1, t2: 1, "t2-race-lock": 1, t3: 1, "t3-adr-33": 2, "t3-pool": 1, t4: 1, "t4-modul": 2, "t4-webhook": 1, t5: 1,
-      "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 7, "t5-m46": 1, "t5-onprem": 4, "t5-pooler": 1, "t5-prd": 3, "t5-read-replica": 2, "t5-tim-infra": 2, v1: 1, v4: 1, v5: 7,
+      "t5-adr-60": 1, "t5-lag": 1, "t5-m42": 7, "t5-m46": 1, "t5-onprem": 4, "t5-pooler": 1, "t5-prd": 3, "t5-read-replica": 2, "t5-tim-infra": 2, "t6-m55": 1, v1: 1, v4: 1, v5: 7,
     });
     expect([...bersih.matchAll(/(?<![\w.])\d+[A-Za-z]\w*/g)].map((m) => m[0])).toEqual(["2xx", "2xx"]);
     // aturan 1 ADR 48 memakai nilai persis dari naskah; 2xx webhook dari halaman 4.7

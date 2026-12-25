@@ -136,9 +136,11 @@ describe("registry, meta, blok, dan tautan", () => {
   });
   test("tautan [[id]]: himpunan yang diharapkan; nomor dan judul sama dengan peta naskah", () => {
     const id = [...new Set([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!))].filter((x) => x !== "berikutnya").sort();
-    expect(id).toEqual(["t3-adr-33", "t3-at-least-once", "t3-dua-instance", "t3-dua-tempat", "t3-estimasi", "t3-m18", "t3-observability", "t3-outbox", "t3-prd", "t3-tim-infra"]);
+    expect(id).toEqual(["t3-adr-33", "t3-at-least-once", "t3-dua-instance", "t3-dua-tempat", "t3-estimasi", "t3-m18", "t3-observability", "t3-outbox", "t3-prd", "t3-tim-infra", "t4-breaker"]);
     const peta = [...naskah.matchAll(/^\| (3\.\d+) \| [^|]+ \| ([^|]+) \| [^|]+ \|/gm)].map((m) => [m[1]!, m[2]!.trim()] as const);
-    for (const idh of id) {
+    // Keputusan 1816: circuit breaker dijawab ADR 36 di 4.11, jadi satu tautan keluar dari peta naskah Tahap 3.
+    expect([dari("t4-breaker").nomor, dari("t4-breaker").adr]).toEqual(["4.11", [36]]);
+    for (const idh of id.filter((x) => x !== "t4-breaker")) {
       const h = dari(idh);
       const p = peta.find((x) => x[0] === h.nomor);
       expect(p, `peta naskah ${h.nomor} untuk ${idh}`).toBeDefined();
@@ -714,7 +716,7 @@ describe("setiap kalimat di halaman punya asal", () => {
     expect(p[2]).toBe("[[t3-adr-33]]");
     const cb = sb("Circuit breaker");
     expect(cb[1]).toContain("hanya menahan worker");
-    expect(cb[2]).toBe("Belum dijadwalkan di naskah");
+    expect(cb[2]).toBe("[[t4-breaker]]"); // keputusan 1816: ADR 36 aturan 4 menjaga jalur queue dengan breaker (belum-dijadwalkan.test.ts)
     const uk = sb("Mengubah ukuran pool dari L terukur");
     expect(uk[1]).toContain("0,35 koneksi (Asumsi)");
     expect(uk[2]).toBe("[[t3-estimasi]]");
@@ -859,7 +861,7 @@ const KALIMAT_PENULIS: string[] = [
   "[[t3-adr-33]]",
   "Circuit breaker",
   "Push di luar transaction membuat penyedia yang gagal hanya menahan worker, bukan pembayaran",
-  "Belum dijadwalkan di naskah",
+  "[[t4-breaker]]",
   "Mengubah ukuran pool dari L terukur",
   "L seluruh request 0,35 koneksi (Asumsi), jauh dari 9; angkanya belum diukur di server sungguhan",
   "[[t3-estimasi]]",

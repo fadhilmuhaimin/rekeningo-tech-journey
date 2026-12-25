@@ -222,12 +222,13 @@ describe("registry, meta, susunan blok, dan tautan", () => {
   });
   test("tautan [[id]]: himpunan sama dengan yang diharapkan; nomor dan judul sama dengan registry", () => {
     const id = [...new Set([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1]!))].sort();
-    expect(id).toEqual(["C3", "E1", "berikutnya", "t1-adr-12", "t1-secret", "t2-skema-tanpa-downtime", "t3-tim-infra", "t4-adr-45", "t4-audit", "t4-breaker", "t4-infra-secret", "t4-kartu", "t4-m32", "t4-m34", "t4-modul", "t4-prd", "t4-rekonsiliasi", "t4-ssrf"]);
+    expect(id).toEqual(["C3", "E1", "berikutnya", "t1-adr-12", "t1-secret", "t2-skema-tanpa-downtime", "t3-tim-infra", "t4-adr-45", "t4-audit", "t4-breaker", "t4-infra-secret", "t4-kartu", "t4-m32", "t4-m34", "t4-modul", "t4-prd", "t4-rekonsiliasi", "t4-ssrf", "t5-adr-60", "t5-rollout", "t5-tim-infra"]);
     const sesuai: [string, string, string][] = [
       ["C3", "1.31", "Deployment dan rollback"], ["E1", "1.33", "App versi lama"], ["t1-adr-12", "1.40", "Sengaja belum dilakukan"], ["t1-secret", "1.35", "Secret di repo dan di server"],
       ["t2-skema-tanpa-downtime", "2.22", "Ubah skema tanpa downtime"], ["t3-tim-infra", "3.27", "Tim dan infra Tahap 3"], ["t4-adr-45", "4.29", "ADR 45"], ["t4-audit", "4.25", "Keamanan 9"],
       ["t4-breaker", "4.11", "Timeout, retry"], ["t4-infra-secret", "4.17", "Secret manager, IaC"], ["t4-kartu", "4.23", "Kartu virtual"], ["t4-m32", "4.12", "M32"], ["t4-m34", "4.16", "M34"],
       ["t4-modul", "4.13", "Modular monolith"], ["t4-prd", "4.1", "PRD v4"], ["t4-rekonsiliasi", "4.9", "Rekonsiliasi dengan gateway"], ["t4-ssrf", "4.21", "Keamanan 8"],
+      ["t5-adr-60", "5.30", "ADR 60"], ["t5-rollout", "5.23", "Progressive delivery"], ["t5-tim-infra", "5.27", "Tim dan infra Tahap 5"],
     ];
     for (const [idh, nomor, awal] of sesuai) {
       expect(dari(idh).nomor, idh).toBe(nomor);
@@ -696,7 +697,7 @@ describe("ADR 44: tiga opsi, sembilan aturan, pre-mortem, kapan salah, sengaja b
     expect(sengaja.map((r) => r[0])).toEqual(["Yang ditunda", "Keyless signing, Fulcio, dan Rekor", "Provenance SLSA", "Atestasi app", "Workflow GitHub Actions per modul, branch protection, dan CODEOWNERS", "Mencocokkan isi response server dengan kontrak", "Aturan \"jalankan semua\" untuk kode bersama", "Menaikkan Go ke 1.27.3", "Client Dart yang dijalankan", "Tempat flag kill switch kartu di luar proses", "Rilis kartu bertahap 1%, 5%, 25%, 100%", "Pemindai kunci produksi atas seluruh konfigurasi staging dan state IaC"]);
     expect(sengaja.every((r) => r.length === 3)).toBe(true);
     expect(sengaja[2]).toEqual(["Provenance SLSA", "Hanya disebut di naskah, Tidak dijalankan", "[[t4-adr-45]]"]);
-    expect(sengaja[3]).toEqual(["Atestasi app", "Hanya disebut di naskah, Tidak dijalankan", "Belum dijadwalkan"]);
+    expect(sengaja[3]).toEqual(["Atestasi app", "Hanya disebut di naskah, Tidak dijalankan", "[[t5-adr-60]]"]); // keputusan 1816: ADR 60 butir 10 menulis pemicunya
     expect(naskah).toContain("provenance SLSA, atestasi app, dan semua layanan terkelola");
     expect(barisAdr45).toContain("provenance SLSA dan HTTP Message Signatures (hanya disebut)");
     expect(barisAdr45).not.toContain("atestasi");
@@ -966,7 +967,9 @@ describe("kalimat bernomor di halaman diturunkan: versi alat, nomor masalah, bab
   test("urutan tautan [[id]] di seluruh halaman, satu per satu", () => {
     expect([...badan.matchAll(/\[\[([^\]|]+)(?:\|[^\]]*)?\]\]/g)].map((m) => m[1])).toEqual([
       "t4-modul", "t3-tim-infra", "berikutnya", "t4-modul", "t4-modul", "t4-modul", "t4-modul", "t4-modul", "t1-adr-12", "E1", "E1", "t4-audit", "t3-tim-infra", "t4-rekonsiliasi", "t4-breaker",
-      "t3-tim-infra", "t4-m32", "t4-m34", "t4-prd", "t4-m34", "t4-infra-secret", "t4-ssrf", "t3-tim-infra", "C3", "t1-secret", "t2-skema-tanpa-downtime", "t4-modul", "t4-kartu", "t4-m32", "t4-adr-45", "t4-adr-45", "t4-infra-secret",
+      "t3-tim-infra", "t4-m32", "t4-m34", "t4-prd", "t4-m34", "t4-infra-secret", "t4-ssrf", "t3-tim-infra", "C3", "t1-secret", "t2-skema-tanpa-downtime", "t4-modul", "t4-kartu", "t4-m32", "t4-adr-45", "t4-adr-45",
+      // keputusan 1816: empat baris Sengaja belum menunjuk halaman Tahap 5 yang menjawabnya, menurut tabel "Butir di 4.26" di 5.30
+      "t5-adr-60", "t5-rollout", "t5-rollout", "t4-infra-secret", "t5-tim-infra",
     ]);
   });
   test("versi cosign dan oasdiff di kalimat sama dengan README; nomor masalah di Status sama dengan registry; kejadian M32 dan M34", () => {
@@ -1000,15 +1003,15 @@ describe("kalimat bernomor di halaman diturunkan: versi alat, nomor masalah, bab
     for (const baris of [
       "| Keyless signing, Fulcio, dan Rekor | Lab memakai kunci sendiri. Keyless Tidak dijalankan | Belum dijadwalkan |",
       "| Provenance SLSA | Hanya disebut di naskah, Tidak dijalankan | [[t4-adr-45]] |",
-      "| Atestasi app | Hanya disebut di naskah, Tidak dijalankan | Belum dijadwalkan |",
+      "| Atestasi app | Hanya disebut di naskah, Tidak dijalankan | [[t5-adr-60]] |",
       "| Workflow GitHub Actions per modul, branch protection, dan CODEOWNERS | Fitur GitHub, lab tidak menjalankan CI. Plan pemilik [perlu verifikasi] | Belum dijadwalkan |",
       "| Mencocokkan isi response server dengan kontrak | Lab hanya mencocokkan rute dengan kontrak | Belum dijadwalkan |",
       "| Aturan \"jalankan semua\" untuk kode bersama | Belum diputuskan | Bila PR kode bersama lolos tanpa tes |",
       "| Menaikkan Go ke 1.27.3 | Mengubah api-t4 dan semua rekamannya | Sebelum dibuka ke publik |",
       "| Client Dart yang dijalankan | Hanya kode hasil generasi yang dibaca | Belum dijadwalkan |",
-      "| Tempat flag kill switch kartu di luar proses | Lab memakai flag di memori satu proses, dan tempatnya belum diputuskan | Belum dijadwalkan |",
-      "| Rilis kartu bertahap 1%, 5%, 25%, 100% | Asumsi naskah. Tidak dijalankan | Belum dijadwalkan |",
-      "| Pemindai kunci produksi atas seluruh konfigurasi staging dan state IaC | Rekaman hanya dua file contoh ([[t4-infra-secret]]). Tidak dijalankan | Belum dijadwalkan |",
+      "| Tempat flag kill switch kartu di luar proses | Lab memakai flag di memori satu proses, dan tempatnya belum diputuskan | [[t5-rollout]] |",
+      "| Rilis kartu bertahap 1%, 5%, 25%, 100% | Asumsi naskah. Tidak dijalankan | [[t5-rollout]] |",
+      "| Pemindai kunci produksi atas seluruh konfigurasi staging dan state IaC | Rekaman hanya dua file contoh ([[t4-infra-secret]]). Tidak dijalankan | [[t5-tim-infra]] |",
     ]) harus(baris);
     expect(baca("labs/api-t4/README.md")).toContain("go1.27.3");
   });

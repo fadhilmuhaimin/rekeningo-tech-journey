@@ -283,7 +283,7 @@ describe("rekaman rentan.txt, idempoten.txt, dan mtls.txt: nilai turunan dari be
     expect(ledgerT4[nT4A + 3]).not.toContain("X-Layanan-Kunci");
     expect(ledgerT4[nT4A + 4]).toBe("HTTP/1.1 401 Unauthorized");
     expect(ledgerT4[nT4A + 7]).toBe('{"alasan":"kunci-layanan"}');
-    expect(modul4).toContain("| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | Belum dijadwalkan |");
+    expect(modul4).toContain("| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | [[t5-mtls]] |");
     harus("**Kunci bersama dari Tahap 4.** API ledger Tahap 4 sudah menuntut kunci bersama di header `X-Layanan-Kunci`, dan permintaan tanpa kunci dijawab 401 (Rekaman lab Tahap 4, `ledger.txt` bagian A, [[t4-modul]]). Kunci bersama menunjukkan bahwa pemanggil memegang kunci itu, bukan service mana yang memegangnya (penalaran).");
     expect(kodeHandler).toContain("func PasangLedger(mux *http.ServeMux, svc service.Service, kunciLayanan string, catat bool)");
   });

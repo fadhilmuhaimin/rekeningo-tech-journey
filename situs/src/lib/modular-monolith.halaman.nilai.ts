@@ -194,16 +194,16 @@ export const KALIMAT_TERKUNCI: string[] = [
  "- Saat review CODEOWNERS menunggu lebih dari satu hari (Asumsi).",
  "- Saat kegagalan di tengah panggilan pembayaran ke ledger menghasilkan selisih yang tidak tertutup rekonsiliasi dalam satu hari kerja. Rekaman `proses-mati.txt` bagian C menunjukkan jurnal kedua sesudah 25 jam. SQL rekonsiliasi yang sama membaca Rp150.000 dari Rp300.000 (job-nya Tidak dijalankan).",
  "- Saat satu modul punya profil beban atau tim yang membuat deploy bersama tidak lagi masuk akal. Dari 13 developer dan 6,94 transaksi uang per detik, itu belum terlihat (Asumsi).",
- "**Yang akan merevisinya.** [[t4-tim-infra]] menambah pipeline per modul dan tes contract, dan [[t4-kartu]] memakai jalur ledger yang sama untuk otorisasi. ADR 12 direvisi di bagian service kedua. Pool per modul dan database fisik terpisah belum dijadwalkan.",
+ "**Yang akan merevisinya.** [[t4-tim-infra]] menambah pipeline per modul dan tes contract, dan [[t4-kartu]] memakai jalur ledger yang sama untuk otorisasi. ADR 12 direvisi di bagian service kedua. Database fisik terpisah punya pemicunya di [[t5-adr-60]], dan pool per modul belum dijadwalkan.",
  "### Sengaja belum dilakukan",
  "| Yang ditunda | Kenapa ditunda | Muncul lagi di |",
  "|---|---|---|",
  "| Satu pool koneksi per modul | Lab belum membangunnya: monolith memakai satu role dan satu pool | Belum dijadwalkan |",
- "| Database fisik terpisah per modul | 21 kunci asing lintas schema harus dibuang. Tidak dijalankan | Belum dijadwalkan |",
+ "| Database fisik terpisah per modul | 21 kunci asing lintas schema harus dibuang. Tidak dijalankan | [[t5-adr-60]] |",
  "| Memindahkan kode ledger lama ke `internal/modul/` | Batas compiler hanya untuk paket baru. Lab menjaga kode lama dengan tes `go list -deps` | Belum dijadwalkan |",
  "| Kontrak kolom untuk identitas, merchant, dan platform | Lab hanya menurunkan kontrak ledger ke akun | Belum dijadwalkan |",
  "| Pemeriksa ADR wajib dan review CODEOWNERS di CI | Fitur GitHub, Tidak dijalankan. Plan pemilik [perlu verifikasi] | [[t4-tim-infra]] |",
- "| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | Belum dijadwalkan |",
+ "| TLS antar service dan rotasi kunci layanan | Kunci layanan di header adalah data lab | [[t5-mtls]] |",
  "</Blok>",
  "<Blok nama=\"Kunci\">",
  "### Cek diri",
@@ -596,6 +596,6 @@ export const KUNCI_JSON = {
   "Enam schema, matriks hak enam role, SQL M32 ditolak, dan impor internal ditolak compiler."
  ]
 };
-export const SIDIK_HALAMAN: Record<string, number> = {"tidak":84,"bukan":21,"belum":19,"hanya":27,"tanpa":20,"sesudah":18,"sebelum":4,"juga":3,"setiap":1,"semua":4,"lebih dari":6,"paling banyak":0,"selalu":0,"sama":15,"satu":84,"dua":13,"tiga":9,"lima":8,"enam":5,"bila":13,"karena":10};
+export const SIDIK_HALAMAN: Record<string, number> = {"tidak":84,"bukan":21,"belum":17,"hanya":27,"tanpa":20,"sesudah":18,"sebelum":4,"juga":3,"setiap":1,"semua":4,"lebih dari":6,"paling banyak":0,"selalu":0,"sama":15,"satu":84,"dua":13,"tiga":9,"lima":8,"enam":5,"bila":13,"karena":10};
 export const SIDIK_JSON: Record<string, Record<string, number>> = {"rantai":{"tidak":1,"bukan":0,"belum":0,"hanya":0,"tanpa":3,"sesudah":0,"sebelum":0,"juga":0,"setiap":0,"semua":0,"lebih dari":0,"paling banyak":0,"selalu":0,"sama":0,"satu":2,"dua":0,"tiga":0,"lima":0,"enam":0,"bila":0,"karena":0},"arsitektur":{"tidak":1,"bukan":1,"belum":0,"hanya":0,"tanpa":0,"sesudah":0,"sebelum":0,"juga":0,"setiap":0,"semua":0,"lebih dari":0,"paling banyak":0,"selalu":0,"sama":0,"satu":3,"dua":0,"tiga":0,"lima":1,"enam":0,"bila":0,"karena":0},"tebak":{"tidak":9,"bukan":2,"belum":2,"hanya":1,"tanpa":6,"sesudah":3,"sebelum":1,"juga":0,"setiap":0,"semua":1,"lebih dari":0,"paling banyak":0,"selalu":0,"sama":0,"satu":3,"dua":0,"tiga":0,"lima":0,"enam":1,"bila":2,"karena":2},"banding":{"tidak":5,"bukan":0,"belum":0,"hanya":3,"tanpa":2,"sesudah":0,"sebelum":1,"juga":0,"setiap":0,"semua":2,"lebih dari":0,"paling banyak":0,"selalu":0,"sama":2,"satu":17,"dua":0,"tiga":0,"lima":0,"enam":0,"bila":0,"karena":1},"istilah":{"tidak":0,"bukan":2,"belum":1,"hanya":4,"tanpa":1,"sesudah":0,"sebelum":0,"juga":0,"setiap":0,"semua":0,"lebih dari":0,"paling banyak":0,"selalu":0,"sama":0,"satu":8,"dua":0,"tiga":0,"lima":1,"enam":3,"bila":1,"karena":0}};
 export const JUMLAH_LABEL: Record<string, number> = {"rekamanLab":13,"tidakDijalankan":24,"asumsi":10,"ilustrasi":10,"hitungan":4,"perluVerifikasi":5};

@@ -375,7 +375,7 @@ describe("rujukan [[ID]], registry, struktur lima blok, widget pilah, dan Rantai
   test("setiap [[ID]] ada di registry dan menunjuk halaman yang dimaksud", () => {
     const tujuan: Record<string, string> = {
       "t4-m34": "4.16", "t3-dua-instance": "3.15", "t3-adr-33": "3.30", "t1-secret": "1.35", "t4-prd": "4.1", "t4-m30": "4.8",
-      "t4-rekonsiliasi": "4.9", "t4-tim-infra": "4.26", "t4-adr-45": "4.29",
+      "t4-rekonsiliasi": "4.9", "t4-tim-infra": "4.26", "t4-adr-45": "4.29", "t5-tim-infra": "5.27",
     };
     const dipakai = new Set([...halaman.matchAll(/\[\[([^\]]+)\]\]/g)].map((m) => m[1]!));
     for (const id of dipakai) {
@@ -662,7 +662,9 @@ describe("penutup tanpa kunci: nomor ADR, M34, status HTTP, versi dokumentasi, S
       ["batas waktu pulih atau jendela kehilangan data ([[t4-prd]]).", ["t4-prd"]],
       ["**Kebutuhan.** [[t4-m34]] menunjukkan", ["t4-m34"]],
       ["dan akses data sendiri ([[t4-prd]]). Satu VPS", ["t4-prd"]],
-      ["**Yang akan merevisinya.** [[t4-tim-infra]] menjalankan", ["t4-tim-infra"]],
+      // Keputusan 1816: kalimat ini dulu menulis 4.26 memindai state IaC, padahal ADR 44 aturan 4 hanya memindai file konfigurasi staging.
+      // Yang memperluasnya ke state IaC adalah ADR 58 di 5.27.
+      ["**Yang akan merevisinya.** [[t4-tim-infra]] menjalankan pemindai atas file konfigurasi staging di pipeline, dan [[t5-tim-infra]] memperluasnya ke state IaC.", ["t4-tim-infra", "t5-tim-infra"]],
       ["halaman lama [[B11.2]] tidak dibahas di sini, dan [[t4-adr-45]] menyebutnya", ["B11.2", "t4-adr-45"]],
       ["Tidak dijalankan | [[t3-adr-33]] |", ["t3-adr-33"]],
       ["Rekaman hanya dua file contoh | [[t4-tim-infra]] |", ["t4-tim-infra"]],

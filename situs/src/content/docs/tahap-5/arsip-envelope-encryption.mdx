@@ -295,15 +295,15 @@ Satu varian aturan 5 ditolak oleh rekaman: `trim` sebelum semua arsip dibungkus 
 
 **Belum diputuskan.** Tiga hal ini pertanyaan terbuka, bukan aturan. Pertama, tempat KEK dan tempat file arsip di produksi supaya satu salinan tidak membawa keduanya. Kedua, tempat jangkar yang tidak bisa ditulis pihak yang menulis database. Ketiga, hak `UPDATE` dua kolom untuk role aplikasi, dan job yang menjalankan `rewrap`.
 
-**Yang akan merevisinya.** Naskah Tahap 5 belum menugaskan ADR berikutnya untuk merevisi keputusan ini. Tiga pertanyaan di atas menunggu keputusan pemilik.
+**Yang akan merevisinya.** ADR 66 di [[t6-residensi]] menjawab sebagian pertanyaan pertama: tiap negara punya KEK di KMS wilayahnya (Tidak dijalankan). Sisanya menunggu keputusan pemilik.
 
 ### Sengaja belum dilakukan
 
 | Yang ditunda | Kenapa ditunda | Muncul lagi di |
 |---|---|---|
-| OpenBao mode produksi: penyimpanan persisten, unseal, audit, dan cadangan KEK | Lab memakai mode dev di memori dan token root | Belum dijadwalkan |
+| OpenBao mode produksi: penyimpanan persisten, unseal, audit, dan cadangan KEK | Lab memakai mode dev di memori dan token root | [[t6-residensi]] untuk unseal dan cadangan KEK. Sisanya belum dijadwalkan |
 | Enkripsi berpotongan untuk file lebih besar dari memori | Lab membaca satu file 1.282.072 byte sebagai satu pesan | Belum dijadwalkan |
-| Enkripsi cadangan database | Lab hanya mengenkripsi file arsip partisi | Belum dijadwalkan |
+| Enkripsi cadangan database | Lab hanya mengenkripsi file arsip partisi | [[t6-residensi]] |
 | Kunci utama di HSM lewat PKCS#11 | SoftHSM adalah tiruan, dan client Go-nya [perlu verifikasi] | Belum dijadwalkan |
 | Pemasangan kembali arsip terenkripsi dengan `ATTACH PARTITION` | Rekaman berhenti di dekripsi file | [[t5-partisi]] |
 | Rotasi otomatis KEK dan pemindai kerentanan | Rotasi lab dijalankan operator, dan govulncheck serta grype Tidak dijalankan di lab ini | Belum dijadwalkan |

@@ -483,7 +483,11 @@ describe("blok Paham: tabel lima bentuk daftar standby dari dokumentasi PostgreS
     }
     // ADR 48 memakai ANY 1 untuk dua standby dan hanya menyebut wilayah di tabel Sengaja belum (lingkup: satu berkas halaman ADR 48)
     expect(adr48).toContain("`synchronous_standby_names = 'ANY 1 (r1, r2)'`");
-    expect(adr48.split("\n").filter((b) => /wilayah/i.test(b)), "baris yang menyebut wilayah di halaman ADR 48").toEqual(["| Sinkron lintas wilayah | Jeda antar wilayah tidak diukur | [[t5-adr-60]] |"]);
+    expect(adr48.split("\n").filter((b) => /wilayah/i.test(b)), "baris yang menyebut wilayah di halaman ADR 48").toEqual([
+      // keputusan 1816: ADR 48 kini menunjuk aturan 5 ADR 64 di halaman ini untuk fencing antar wilayah
+      "| Fencing dan `pg_rewind` | Lab tidak mematikan primary lama dan tidak membangun ulang standby | [[t6-m55]] untuk fencing antar wilayah. Fencing satu mesin dan `pg_rewind` belum dijadwalkan |",
+      "| Sinkron lintas wilayah | Jeda antar wilayah tidak diukur | [[t5-adr-60]] |",
+    ]);
     expect(adr48).toContain("| Sinkron lintas wilayah | Jeda antar wilayah tidak diukur |");
     expect(paham).toContain("Halaman itu menunda replikasi sinkron lintas wilayah, karena jeda antar wilayah tidak diukur.");
     expect(paham).toContain("*Kuorum* adalah jumlah standby paling sedikit yang harus menjawab sebelum commit dilepas.");
