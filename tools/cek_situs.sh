@@ -189,7 +189,10 @@ jalan_ukur() {
       (cd situs && node tools/ukur-kontras.mjs --url "$URL") ;;
     luapan)
       echo "== luapan horizontal seluruh halaman 360 dan 375, chip di dalam wadahnya (K2d)"
-      (cd situs && node tools/ukur-luapan.mjs --url "$URL") ;;
+      (cd situs && node tools/ukur-luapan.mjs --url "$URL") || return 1
+      # Ujinya memakai situs mini sendiri, jadi pilihan halaman di PR tidak mengubahnya (±50 s lokal).
+      echo "== uji ulangan halaman macet di alat luapan: pulih lolos, macet terus dan luapan nyata tetap gagal (keputusan 1813)"
+      (cd situs && node tools/uji-luapan-macet.mjs) ;;
     rantai)
       echo "== simpul dan panah Rantai di dalam figure 360 dan 375 (P10)"
       (cd situs && node tools/ukur-rantai.mjs --url "$URL") ;;
