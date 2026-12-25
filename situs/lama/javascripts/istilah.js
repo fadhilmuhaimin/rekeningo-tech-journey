@@ -131,8 +131,11 @@
     current = null;
   }
 
+  // Pewaktu lama dibatalkan dulu: blur dan mouseleave istilah yang sama menjadwalkan dua kali, dan pewaktu yang
+  // terlupa menutup popover istilah berikutnya (keputusan 1814).
   function scheduleHide() {
     clearTimeout(showTimer);
+    clearTimeout(hideTimer);
     hideTimer = setTimeout(hide, 220);
   }
 
@@ -194,6 +197,12 @@
       ab.addEventListener("focus", function () { if (!diam) show(ab, root); });
       ab.addEventListener("blur", scheduleHide);
       ab.addEventListener("keydown", function (e) {
+        // Sesudah Esc fokus tetap di istilah; tanpa ini pembaca keyboard harus pergi dan kembali untuk membukanya lagi.
+        if ((e.key === "Enter" || e.key === " ") && !(current === ab && pop && !pop.hidden)) {
+          e.preventDefault();
+          show(ab, root);
+          return;
+        }
         if (e.key !== "Tab" || e.shiftKey || current !== ab) return;
         var t = tautanPop();
         if (!t.length) return;
@@ -201,9 +210,19 @@
         clearTimeout(hideTimer);
         t[0].focus();
       });
+      // Satu ketukan mengirim pointerdown, focus, lalu click. Focus sudah membuka popover, jadi click tidak boleh
+      // membaca keadaan sekarang: ketukan pertama akan langsung menutupnya lagi. Yang dibaca adalah keadaan sebelum
+      // jari menyentuh. Klik mouse tidak pernah menutup: popovernya sudah terbuka karena hover (keputusan 1814).
+      var tutupDenganKetuk = false;
+      ab.addEventListener("pointerdown", function (e) {
+        tutupDenganKetuk = e.pointerType === "touch" && current === ab && !!pop && !pop.hidden;
+      });
       ab.addEventListener("click", function (e) {
         e.preventDefault();
-        if (current === ab && pop && !pop.hidden) hide(); else show(ab, root);
+        var tutup = tutupDenganKetuk;
+        tutupDenganKetuk = false;
+        clearTimeout(showTimer);
+        if (tutup) hide(); else show(ab, root);
       });
     });
 

@@ -43,7 +43,7 @@ class El {
 }
 
 /** Menjalankan istilah.js atas `abbr` (daftar {teks, arti}); mengembalikan elemen abbr, body, dan halaman. */
-function jalankan(daftar, { adaData = true } = {}) {
+function jalankan(daftar, { adaData = true, jam } = {}) {
   const body = new El("body");
   const artikel = new El("article");
   const abbr = daftar.map(({ teks, arti }) => {
@@ -66,7 +66,7 @@ function jalankan(daftar, { adaData = true } = {}) {
     documentElement: { clientWidth: 1000 },
     activeElement: null,
   };
-  const konteks = { document, location: { pathname: "/tahap-5/rekap/" }, setTimeout, clearTimeout, Node: { DOCUMENT_POSITION_FOLLOWING: 4 } };
+  const konteks = { document, location: { pathname: "/tahap-5/rekap/" }, setTimeout: jam?.pasang ?? setTimeout, clearTimeout: jam?.batal ?? clearTimeout, Node: { DOCUMENT_POSITION_FOLLOWING: 4 } };
   konteks.window = konteks;
   konteks.window.addEventListener = () => {};
   konteks.window.innerHeight = 800;
@@ -124,4 +124,99 @@ test("arti bawaan dan arti halaman dalam satu bagian tampil keduanya (kunci berb
   assert.equal(abbr[1].pengganti, null);
   buka(abbr[1]);
   assert.equal(popover(body).istilah, "Token");
+});
+
+// Urutan kejadian browser per istilah (keputusan 1814). Direkam di Chromium: satu ketukan = pointerdown, mouseenter,
+// focus, click; blur istilah sebelumnya datang sebelum focus istilah baru. Jam tiruan supaya pewaktu 120 dan 220 ms
+// diuji tanpa menunggu.
+function buatJam() {
+  let kini = 0, nomor = 0;
+  const antre = new Map();
+  return {
+    pasang: (f, ms) => { antre.set(++nomor, { f, pada: kini + ms }); return nomor; },
+    batal: (id) => { antre.delete(id); },
+    maju(ms) {
+      const sampai = kini + ms;
+      for (;;) {
+        const [id, x] = [...antre].filter(([, v]) => v.pada <= sampai).sort((a, b) => a[1].pada - b[1].pada)[0] ?? [];
+        if (!x) break;
+        antre.delete(id); kini = x.pada; x.f();
+      }
+      kini = sampai;
+    },
+  };
+}
+const kirim = (a, jenis, isi = {}) => {
+  let dicegah = false;
+  for (const f of a.pengendali[jenis] ?? []) f({ key: "", shiftKey: false, preventDefault() { dicegah = true; }, ...isi });
+  return dicegah;
+};
+const ketuk = (a, sebelum) => {
+  kirim(a, "pointerdown", { pointerType: "touch" });
+  if (sebelum !== a) { if (sebelum) kirim(sebelum, "mouseleave"); kirim(a, "mouseenter"); if (sebelum) kirim(sebelum, "blur"); kirim(a, "focus"); }
+  kirim(a, "click");
+};
+const klikMouse = (a, sebelum) => {
+  kirim(a, "pointerdown", { pointerType: "mouse" });
+  if (sebelum) kirim(sebelum, "blur");
+  kirim(a, "focus");
+  kirim(a, "click");
+};
+const terbuka = (body) => (body.anak[0] && !body.anak[0].hidden ? body.anak[0].anak[0].textContent : null);
+const tiga = () => {
+  const jam = buatJam();
+  return { jam, ...jalankan([{ teks: "token", arti: "Token LSN" }, { teks: "router", arti: "Router database" }, { teks: "router", arti: "Traffic router" }], { jam }) };
+};
+
+test("satu ketukan membuka popover dan tetap terbuka, juga saat popover istilah lain sedang terbuka", () => {
+  const { abbr, body, jam } = tiga();
+  const nama = ["Token LSN", "Router database", "Traffic router"];
+  abbr.forEach((a, i) => {
+    ketuk(a, abbr[i - 1]);
+    assert.equal(terbuka(body), nama[i], "langsung sesudah ketukan");
+    jam.maju(1000);
+    assert.equal(terbuka(body), nama[i], "sesudah semua pewaktu istilah sebelumnya habis");
+  });
+});
+
+test("ketukan kedua di istilah yang sama menutup popover, ketukan ketiga membukanya lagi", () => {
+  const { abbr, body, jam } = tiga();
+  ketuk(abbr[0]); jam.maju(1000);
+  ketuk(abbr[0], abbr[0]); jam.maju(1000);
+  assert.equal(terbuka(body), null);
+  ketuk(abbr[0], abbr[0]); jam.maju(1000);
+  assert.equal(terbuka(body), "Token LSN");
+});
+
+test("klik mouse sesudah hover tidak menutup popover yang sudah terbuka", () => {
+  const { abbr, body, jam } = tiga();
+  kirim(abbr[0], "mouseenter"); jam.maju(400);
+  assert.equal(terbuka(body), "Token LSN");
+  klikMouse(abbr[0]); jam.maju(1000);
+  assert.equal(terbuka(body), "Token LSN");
+  kirim(abbr[0], "mouseleave"); kirim(abbr[1], "mouseenter"); jam.maju(400);
+  klikMouse(abbr[1], abbr[0]); jam.maju(1000);
+  assert.equal(terbuka(body), "Router database");
+});
+
+test("mouseleave lalu blur istilah lama tidak menutup popover istilah baru, dan popover tetap tertutup saat ditinggal", () => {
+  const { abbr, body, jam } = tiga();
+  kirim(abbr[0], "mouseenter"); jam.maju(400);
+  kirim(abbr[0], "mouseleave"); jam.maju(50); kirim(abbr[0], "blur");
+  kirim(abbr[1], "focus"); jam.maju(1000);
+  assert.equal(terbuka(body), "Router database");
+  kirim(abbr[1], "blur"); jam.maju(1000);
+  assert.equal(terbuka(body), null);
+});
+
+test("Enter dan spasi membuka lagi popover yang tertutup tanpa memindahkan fokus; saat terbuka keduanya tidak dicegat", () => {
+  const { abbr, body, jam } = tiga();
+  kirim(abbr[0], "focus"); kirim(abbr[0], "blur"); jam.maju(1000);
+  assert.equal(terbuka(body), null);
+  for (const key of ["Enter", " "]) {
+    assert.equal(kirim(abbr[0], "keydown", { key }), true);
+    assert.equal(terbuka(body), "Token LSN");
+    assert.equal(kirim(abbr[0], "keydown", { key }), false);
+    kirim(abbr[0], "blur"); jam.maju(1000);
+  }
 });
