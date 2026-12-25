@@ -9,11 +9,11 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 ## Dari PR subagen (dilipat tools/lipat_masuk.py)
 
 - Penjaga Vitest Tahap 6 sudah ditambah peninjau (keputusan 1806, `situs/src/lib/registri.test.ts`). Yang sengaja belum dijaga: `status` tugas, `menit` target, dan kalimat pengecualian 6.1 di BRIEF-HALAMAN.
-- `eval_tahap.py peta` tidak membandingkan jenis dan `gejala` hanya membaca jenis `masalah`: bila pemilik menyetujui jenis `konsep` untuk masalah, pemeriksa `gejala` perlu membaca blok Mulai pada halaman bergejala.
+- `eval_tahap.py peta` tidak membandingkan jenis dan `gejala` hanya membaca jenis `masalah`: bila pemilik menyetujui jenis `konsep` untuk masalah, pemeriksa `gejala` perlu membaca blok Mulai pada halaman bergejala. Bagian `gejala` selesai di #557 (keputusan 1812).
 - `situs/tools/sidebar.mjs`, `Beranda.astro`, dan `sinkron_cerita.py` mengiterasi `tahap`; tahap proyeksi tidak mendapat grup, tabel daftar masalah, atau tautan halaman pertama tanpa perubahan kode.
 - `NASKAH-6` tetap antre di ANTREAN walau #537 merge: pengatur menandainya di batch pencatat bila PR ini belum merge.
 - `tools/sinkron_cerita.py` `cek_angka` melempar KeyError untuk label "(Tahap 6)" dan membandingkan tabel Tahap 6 dengan asumsi Tahap 5 pada halaman yang memuat `tahap={5}`: perbaikannya di tugas `cerita-tahap-6`, dengan tes (belum ada `tools/test_sinkron_cerita.py`).
-- `eval_tahap.py gejala 6` lolos tanpa memeriksa halaman dan `peta 6` keluar 1 selama ada halaman "segera" serta tidak membandingkan judul atau jenis: keduanya bukan gerbang Tahap 6 sampai diperluas (`gejala` membaca blok Mulai halaman berlabel Masalah atau Keamanan).
+- `eval_tahap.py gejala 6` lolos tanpa memeriksa halaman dan `peta 6` keluar 1 selama ada halaman "segera" serta tidak membandingkan judul atau jenis: keduanya bukan gerbang Tahap 6 sampai diperluas (`gejala` membaca blok Mulai halaman berlabel Masalah atau Keamanan). Bagian `gejala` selesai di #557 (keputusan 1812): 8 halaman diperiksa. Bagian `peta` tetap terbuka.
 - Beranda (pencarian masalah) dan `/alat/peta-cerita/` (indeks masalah) menampilkan halaman "segera" lewat field `masalah` (keputusan 450): ringkasan T6-siap menulis hanya indeks topik.
 - Field `masalah` halaman 6.8 di registry (tampil di indeks topik dan pencarian beranda) menulis "data satu negara harus tinggal di wilayahnya" tanpa label, padahal naskah menyebutnya Asumsi produk tanpa klaim hukum: pelaksana 6.8 menulis "aturan produk meminta" saat memperbarui entri registrinya.
 - `audit_bahasa.py` menandai 9 error pada blok ANTREAN Tahap 6 ("berkas" dan "user" dalam teks plan/); gerbang hanya memeriksa RINGKAS di `plan/`.
@@ -66,7 +66,7 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - Kalimat "fungsi `RecordTransactionCommit` memuat satu komentar": tulis "memuat satu komentar yang menyebut hal ini".
 - Tebakan kalkulator 6.2 adalah satu pembagian (6.000.000 ÷ 1.000.000) dengan semua masukan di pertanyaan; pertimbangkan tebakan yang bergantung dua masukan (mis. negara pertama dengan Aktif 10%). `role=status` kalkulator memuat sampai empat kalimat sesudah Negara pertama dipilih, dan tombol tebak dan skenario tampil tetapi mati tanpa JavaScript (noscript menjelaskan): polesan widget bersama yang sudah tercatat.
 - 6.3: `PEMAKAI_TOOLTIP` di `istilah-tahap-6.ts` berubah di tiap PR halaman Tahap 6 (baris indeks topik jadi tautan), jadi PR halaman berdekatan bisa konflik di berkas itu; pertimbangkan menurunkan daftarnya dari sapuan HTML build.
-- Gerbang: `templat.test.ts` atau `layar.mjs` menolak halaman jenis `konsep` tanpa `## Inti` di Mulai; sekarang hanya info, jadi 6.3 lolos CI tanpa Inti.
+- Gerbang: `templat.test.ts` atau `layar.mjs` menolak halaman jenis `konsep` tanpa `## Inti` di Mulai; sekarang hanya info, jadi 6.3 lolos CI tanpa Inti. Selesai di #557 (keputusan 1811, `tools/cek_inti.py`).
 - `eval_tahap.py bocor`, `adr`, dan `coba` berhenti dengan traceback di halaman pertama yang belum ada bila tahap baru sebagian.
 - 6.3: pencegahan pre-mortem 1 (tim produk mengubah template lewat pull request) belum menjadi aturan ADR 61.
 - 6.3: tiga kalimat lebih dari 25 kata karena tautan sumber ada di dalam kalimat (peringatan `audit_bahasa.py`).
@@ -86,7 +86,7 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - Widget alur tanpa JavaScript menampilkan enam tombol mati di atas `<noscript>` (pola alur bersama, semua halaman alur).
 - Pre-mortem ADR 63 tidak ada di naskah; halaman menulis tiga penyebab (sampel langkah 1%, perubahan di luar pipeline, dua canary bertumpuk): tinjau apakah pemilik setuju.
 - Sampel canary dihitung hanya untuk langkah 1% (kegagalan 0,1%); langkah 5%, 25%, dan 100% tidak dihitung.
-- Tidak ada gerbang yang menolak halaman `konsep` tanpa Inti: `templat.test.ts` hanya memeriksa nama blok, dan `layar.mjs` mencetak "tanpa Inti" dengan exit 0.
+- Tidak ada gerbang yang menolak halaman `konsep` tanpa Inti: `templat.test.ts` hanya memeriksa nama blok, dan `layar.mjs` mencetak "tanpa Inti" dengan exit 0. Selesai di #557 (keputusan 1811).
 - Tabel opsi ADR 63 punya lima kolom opsi dan enam kolom total: di HP ia bergulir horizontal di dalam wadahnya.
 - "SLO tiap tim" (naskah M54, judul registry, Paham) lawan "SLO per service" (ADR 63 dan hitungan): satu kata per konsep.
 - Catatan "yang dikira" di widget memuat rincian di luar naskah (catatan tim Risiko, flag tanpa pemilik dan tanpa tanggal berakhir), berlabel Penalaran dan Ilustrasi.
@@ -125,7 +125,7 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - `eval_tahap.py adr 6` dan `bocor 6` berhenti dengan FileNotFoundError selama ada halaman Tahap 6 yang belum ditulis.
 - Kepala widget banding menulis "Pilih fitur, lihat siapa yang mengerjakannya", padahal di 6.11 pilihannya nilai K. Teksnya ada di `banding.js` dan dipakai semua halaman.
 - Tabel estimasi 6.11 punya sel rumus yang patah menjadi 8 sampai 10 baris di 375 px. Tabelnya tidak meluap, tetapi lebih enak dibaca bila rumusnya pindah ke bawah tabel.
-- 6.3 menulis rotasi sertifikat sebagai "Belum dijadwalkan". Sesudah 6.11 merge, kolom itu bisa menunjuk ke [[t6-adr-69]].
+- 6.3 menulis rotasi sertifikat sebagai "Belum dijadwalkan". Sesudah 6.11 merge, kolom itu bisa menunjuk ke [[t6-adr-69]]. Selesai di #558 (keputusan 1815), bersama 5.19.
 - Catatan banding 6.11 sampai empat kalimat dalam satu wilayah `aria-live`, sedangkan skill visualisasi meminta satu. Banding lain di Tahap 5 dan 6 memakai dua atau tiga.
 - Rantai Inti 6.11 menaruh panah di antara dua hal yang tidak berurutan (Identitas service dan Aktif-pasif, 6 belum terukur dan 4 menunggu). Panahnya bawaan komponen.
 - Nilai K yang sama berlabel Ilustrasi di 5.30 dan Asumsi di 6.11 (diminta blok tugas). Pilih satu.
@@ -134,7 +134,24 @@ Polesan dari tinjauan Tahap 6 yang sengaja tidak dikerjakan (lingkup dibekukan).
 - 6.12: judul kecil `banding.js` ("Pilih fitur, lihat siapa yang mengerjakannya") tidak cocok untuk dimensi. Halaman menambal dengan satu kalimat, seperti 6.9 dan 6.10.
 - 6.12: baris Rantai "Uang" memakai panah untuk tiga pertanyaan yang tidak harus berurutan, dan di 360 dan 375 px Rantai menjadi tiga garis (delapan dari sebelas halaman Tahap 6 lebih dari dua garis).
 - "Asumsi desain" dipakai di sepuluh halaman Tahap 6 lain (6.10 menjelaskannya sendiri), padahal tidak ada di `/cara-pakai/`. Usul: tambahkan artinya di sana, atau ganti menjadi Asumsi.
-- `tools/cek_situs.sh`: `TAHAP_WAJIB` masih `1 2 3 4 5`. Rantai Tahap 6 diperiksa karena tahapnya lengkap, tetapi halaman Tahap 6 yang kembali "segera" tidak menggagalkan gerbang. Usul untuk DIRI-6: tambahkan 6, dan perluas `gejala` ke halaman `konsep` yang memuat kejadian.
-- 1.38 dan 2.5 masih menulis bahwa Tahap 6 belum punya asumsi (beban), padahal 6.2 dan 6.11 menulisnya sebagai Asumsi naskah. Yang benar: registry belum punya `asumsi` Tahap 6.
+- `tools/cek_situs.sh`: `TAHAP_WAJIB` masih `1 2 3 4 5`. Rantai Tahap 6 diperiksa karena tahapnya lengkap, tetapi halaman Tahap 6 yang kembali "segera" tidak menggagalkan gerbang. Usul untuk DIRI-6: tambahkan 6, dan perluas `gejala` ke halaman `konsep` yang memuat kejadian. Selesai di #557 (keputusan 1810 dan 1812).
+- 1.38 dan 2.5 masih menulis bahwa Tahap 6 belum punya asumsi (beban), padahal 6.2 dan 6.11 menulisnya sebagai Asumsi naskah. Yang benar: registry belum punya `asumsi` Tahap 6. Selesai di #558 (keputusan 1815). Koreksi: halaman yang ditulis 2.5 di sini, di TODO MEMORI, dan di putaran 1 EVAL-6 sebenarnya 2.9 (`tahap-2/skema-data`).
 - `eval_tahap.py coba` dan `bocor` berhenti dengan FileNotFoundError bila satu halaman tahap itu masih "segera".
 - `eval_tahap.py adr 6` mencetak 6.6 "opsi 0, KURANG", karena tabel opsinya disusun per baris, bukan per kolom.
+
+## Dari PR subagen (dilipat tools/lipat_masuk.py)
+
+- Popover istilah bisa menindih istilah lain di baris berikutnya di 375x667 (4 dari 15 ketukan uji). Pembaca harus menutupnya dulu. Ini akibat letaknya, bukan cacat klik.
+- Ketuk di Safari iOS belum diuji di perangkat nyata.
+- 6.5 `m54-sembilan-perubahan.mdx`: kalimat "Pertanyaan Dewi menyentuh pertanyaan ketiga di PRD v6, yaitu siapa yang tahu perubahan mana yang merusak" memakai penanda definisi di adegan. Tulis ulang tanpa "yaitu", lalu hapus barisnya dari `DIKETAHUI` di `tools/eval_tahap.py` (keputusan 1812).
+- 6.2 blok "Dari fitur ke pekerjaan" memakai "KEK per wilayah" di tabel tanpa arti di tempat; tooltip dan 6.1 mengartikannya.
+- Flake G2d: hitung ulang peluang merah dan jumlah ULANG dari ±40 run terjadwal sesudah keputusan 1813 merge (garis dasar 26466f82: 10 dari 47 run merah, 5 dari 35 log hijau memuat ULANG).
+- 5.26 `tahap-5/arsip-envelope-encryption.mdx` baris 298, 304, dan 306: unseal, cadangan KEK, dan enkripsi cadangan database menulis "Belum dijadwalkan" atau "menunggu keputusan pemilik". Tunjuk ke 6.8 (ADR 66 aturan 2). Selesai di #562 (keputusan 1816).
+- 5.23 `tahap-5/progressive-delivery.mdx` baris 290: canary 1% dan 25%. Tunjuk ke 6.5 (ADR 63). Selesai di #562 (keputusan 1816).
+- 5.9 `tahap-5/rpo-rto-failover.mdx` baris 282: fencing. Tunjuk ke 6.6 (ADR 64 aturan 5); `pg_rewind` tetap belum dijadwalkan. Selesai di #562 (keputusan 1816).
+- 6.3 dan 5.19: baris "Rotasi sertifikat otomatis" ada di tabel yang ditunda, sedangkan 6.11 menulis bahwa ia tidak ikut ditunda.
+- 6.11 baris 167: "34%" tidak berlabel, sedangkan 6.12 melabelinya Hitungan atas Rekaman lab Tahap 5 dan Asumsi.
+- Popover istilah di 375x667 menindih istilah berikutnya di 8 dari 30 titik uji. Ketukan di tempat kosong menutupnya.
+- Alat: subperintah `eval_tahap.py tunda` (kalimat "belum" yang mungkin sudah dijawab ADR kemudian; "Belum dijadwalkan" ada 197 kali di 59 halaman, dan 185 kali di 58 halaman sesudah #562) dan `eval_tahap.py abbr N` (tooltip per tahap, gagal bila nol). `plan/USULAN-PERBAIKAN.md` bagian DIRI-6 butir 2 dan 7.
+- Alat: uji browser popover istilah dengan tap, klik, dan Tab, memakai `istilah.js` lama sebagai uji diri; Safari di iPhone belum diuji. Butir 6.
+- Brief: daftar skill hanya memuat skill yang filenya dibuka, dan klaim tentang halaman lain membawa path dan nomor baris. Butir 1 dan 8.
